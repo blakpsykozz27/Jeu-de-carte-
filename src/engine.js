@@ -96,8 +96,17 @@ const CARDS={
  chacal:{n:'Chacal des ombres',st:'Bête',t:'creature',el:'vent',e2:'tenebres',c:2,a:2,h:2,kw:{drain:1},r:'c'},
  rite:{n:'Rite de la meute',st:'Sacrifice',t:'rituel',el:'terre',e2:'tenebres',c:3,tx:'Sacrifie une de tes créatures : crée deux jetons Loup des steppes 2/2.',r:'u'},
  hurleur:{n:'Hurleur nocturne',st:'Bête',t:'creature',el:'terre',e2:'tenebres',c:3,a:2,h:1,tx:'Dernier souffle : crée un jeton Loup des steppes 2/2.',r:'u'},
- zephine:{n:'Zéphine, alchimiste du chaos',st:'Alchimiste',t:'creature',cmd:1,el:'eau',e2:'chaos',c:0,a:5,h:6,r:'m',tx:'Arrivée : inflige 3 dégâts répartis au hasard entre les créatures adverses.',ord:'Au hasard : rends 2 PV à ton joueur, ou inflige 1 dégât au joueur adverse.',wk:'Ton cimetière contient au moins 5 cartes.'},
+ zephine:{n:'Zéphine, alchimiste du chaos',st:'Alchimiste',t:'creature',cmd:1,el:'eau',e2:'chaos',c:0,a:5,h:6,r:'m',tx:'Arrivée : retire toute ta Vapeur et inflige autant de dégâts répartis au hasard entre les créatures adverses.',ord:'Gagne 1 Vapeur.',wk:'Tu as au moins 5 Vapeur.'},
  morvak:{n:'Morvak, seigneur de la meute',st:'Seigneur',t:'creature',cmd:1,el:'terre',e2:'tenebres',c:0,a:4,h:5,kw:{drain:1},r:'m',tx:'Arrivée : crée deux jetons Loup des steppes 2/2.',ord:'Un de tes jetons au hasard gagne +1 ATK et +1 PV.',wk:'Tu contrôles au moins 3 créatures (jetons compris).'},
+ bouilloire:{n:'Bouilloire vivante',st:'Élémentaire',t:'creature',el:'eau',arch:'zephine',c:2,a:1,h:3,tx:'Au début de ton tour : gagne 1 Vapeur.',r:'c'},
+ source:{n:'Source chaude',st:'Lieu',t:'artefact',el:'eau',arch:'zephine',c:2,tx:'Au début de ton tour : gagne 1 Vapeur. Activer (retire 2 Vapeur, une fois par tour) : pioche 1 carte.',r:'u'},
+ forgeron:{n:'Forgeron de vapeur',st:'Artisan',t:'creature',el:'feu',arch:'zephine',c:3,a:2,h:3,tx:'Activer (retire 2 Vapeur, une fois par tour) : place un marqueur +1/+1 sur une de tes créatures.',r:'c'},
+ golempression:{n:'Golem à pression',st:'Golem',t:'creature',el:'feu',arch:'zephine',c:4,a:3,h:3,tx:'Arrivée : retire toute ta Vapeur. Il reçoit autant de marqueurs +1/+1.',r:'u'},
+ jet:{n:'Jet brûlant',st:'Sort',t:'ephemere',el:'feu',arch:'zephine',c:1,tg:'anyC',tx:'Inflige 1 dégât à une créature. Gagne 1 Vapeur.',r:'c'},
+ distillation:{n:'Distillation',st:'Sort',t:'ephemere',el:'eau',arch:'zephine',c:1,tx:'Retire jusqu\'à 3 Vapeur : pioche autant de cartes.',r:'c'},
+ nuage:{n:'Nuage brûlant',st:'Sort',t:'ephemere',el:'eau',e2:'feu',arch:'zephine',c:3,tx:'Gagne 2 Vapeur, puis inflige 1 dégât à chaque créature adverse.',r:'u'},
+ surpression:{n:'Surpression',st:'Sacrifice',t:'rituel',el:'feu',e2:'chaos',arch:'zephine',c:1,tx:'Sacrifie une de tes créatures : gagne 3 Vapeur.',r:'u'},
+ chaudiere:{n:'Chaudière ambulante',st:'Machine',t:'creature',el:'eau',e2:'feu',arch:'zephine',c:5,a:4,h:5,tx:'Attaque : si tu as au moins 1 Vapeur, retire-la pour infliger 2 dégâts au joueur adverse.',r:'r'},
  titanTok:{n:'Titan de magma',st:'Géant',t:'creature',el:'feu',c:0,a:7,h:7,kw:{gardien:1},token:1},
  salamTok:{n:'Salamandrin',st:'Salamandre',t:'creature',el:'feu',c:0,a:1,h:1,token:1},
  loupTok:{n:'Loup des steppes',st:'Bête',t:'creature',el:'terre',c:0,a:2,h:2,token:1},
@@ -109,9 +118,9 @@ const EXTRA_COUNTS={hydre:2,colosse:2,leviathan:2,wyverne:2,phenix:2};
 const expand=o=>Object.entries(o).flatMap(([k,n])=>Array(n).fill(k));
 const CMDS=['pyra','vaelis','borak','sylfe','zephine','morvak'];
 // Archétype de chaque commandant : deux éléments primaires, dont le sien.
-const ARCH={pyra:{n:'Coulée de lave',el:['feu','terre']},vaelis:{n:'Brumes',el:['eau','vent']},borak:{n:'Marécage',el:['terre','eau']},sylfe:{n:'Tempête de cendres',el:['vent','feu']},zephine:{n:'Vapeur',el:['eau','feu']},morvak:{n:'Meute',el:['terre','vent']}};
+const ARCH={pyra:{n:'Coulée de lave',el:['feu','terre']},vaelis:{n:'Brumes',el:['eau','vent']},borak:{n:'Marécage',el:['terre','eau']},sylfe:{n:'Tempête de cendres',el:['vent','feu']},zephine:{n:'Vapeur',el:['eau','feu'],list:{bouilloire:3,source:2,forgeron:3,golempression:3,jet:3,distillation:3,nuage:2,surpression:2,chaudiere:1,elemvap:3,follet:3,chaudron:2,trait:2,boule:2,ondine:3,maree:2,salamandre:2,lezard:2,crabe:2,meduse:2,loup:2,diablotin:2,corail:2,serpent:1,djinn:1,reflux:2,miroir:1,prisme:1,titan:1}},morvak:{n:'Meute',el:['terre','vent']}};
 const MAXCOPIES=3;
-function deckList(cmd){const A=ARCH[cmd];if(!A)return null;const pool=Object.keys(CARDS).filter(i=>{const d=CARDS[i];const s2=CARDS[cmd].e2;return!d.token&&!d.cmd&&d.t!=='fusion'&&A.el.includes(d.el)&&(!d.e2||d.e2===s2||A.el.includes(d.e2))});
+function deckList(cmd){const A=ARCH[cmd];if(!A)return null;if(A.list)return{...A.list};const pool=Object.keys(CARDS).filter(i=>{const d=CARDS[i];const s2=CARDS[cmd].e2;return!d.arch&&!d.token&&!d.cmd&&d.t!=='fusion'&&A.el.includes(d.el)&&(!d.e2||d.e2===s2||A.el.includes(d.e2))});
  const n={};for(const i of pool)n[i]={c:3,u:2,r:1,m:1}[CARDS[i].r]||1;let tot=()=>Object.values(n).reduce((a,b)=>a+b,0);
  for(const r of['u','r','m'])for(const i of pool){if(tot()>=60)break;if(CARDS[i].r===r&&n[i]<(r==='m'?1:r==='r'?2:MAXCOPIES))n[i]++}
  const order=[...pool].sort((a,b)=>CARDS[b].c-CARDS[a].c);let k=0;while(tot()>60){const i=order[k++%order.length];if(n[i]>1)n[i]--}
@@ -143,6 +152,9 @@ const MAXZ=7; // zones de terrain (créatures, jetons et artefacts)
 // Jetons : créatures créées par un effet, hors deck. Un jeton qui quitte le terrain disparaît.
 function makeToken(g,p,id,n=1){const P=g.pl[p];let k=0;for(let i=0;i<n;i++){if(slots(P)>=MAXZ)break;const c=mkC(g,id);if(c.kw.celerite)c.sick=false;P.board.push(c);k++}
  if(k)log(g,`${P.name} crée ${k} jeton${k>1?'s':''} ${D(id).n}.`);return k}
+const MAXVAP=10;
+function gainVap(g,p,n){const P=g.pl[p];P.vap=Math.min(MAXVAP,(P.vap||0)+n);log(g,`${P.name} gagne ${n} Vapeur (${P.vap}).`)}
+function mark(c,n){c.mk=(c.mk||0)+n;c.atk+=n;c.hp+=n;c.max+=n}
 function hurt(g,p,c,n){const k=Math.max(0,n-c.arm);c.hp-=k;return k}
 function heal(g,p,n){const P=g.pl[p];P.hp=Math.min(30,P.hp+n)}
 function cleanup(g){const dead=[];
@@ -170,12 +182,17 @@ const CRI={
  aigle(g,p){draw(g,p)},
  clerc(g,p){heal(g,p,2);log(g,`${g.pl[p].name} récupère 2 PV.`)},
  elemvap(g,p){const e=g.pl[1-p].board;if(!e.length)return;const d=e[rnd(e.length)];hurt(g,1-p,d,1);log(g,`La vapeur ébouillante ${D(d.id).n}.`)},
- zephine(g,p){for(let i=0;i<3;i++){const e=g.pl[1-p].board.filter(x=>x.hp>0);if(!e.length)break;hurt(g,1-p,e[rnd(e.length)],1)}log(g,'Zéphine déchaîne le chaos sur les créatures adverses.')},
+ zephine(g,p){const n=g.pl[p].vap||0;g.pl[p].vap=0;for(let i=0;i<n;i++){const e=g.pl[1-p].board.filter(x=>x.hp>0);if(!e.length)break;hurt(g,1-p,e[rnd(e.length)],1)}log(g,'Zéphine déchaîne le chaos sur les créatures adverses.')},
  morvak(g,p){makeToken(g,p,'loupTok',2)},
+ golempression(g,p,c){const n=g.pl[p].vap||0;g.pl[p].vap=0;if(n){mark(c,n);log(g,`Le Golem à pression absorbe ${n} Vapeur : +${n}/+${n}.`)}},
  phenix(g,p){g.pl[1-p].hp-=2;log(g,`Le Phénix brûle ${g.pl[1-p].name} (−2 PV).`)}
 };
 const SPELL={
  appel(g,p){makeToken(g,p,'loupTok',2)},
+ jet(g,p,t){const[q,d]=findC(g,t.u);hurt(g,q,d,1);gainVap(g,p,1)},
+ distillation(g,p){const P=g.pl[p],n=Math.min(3,P.vap||0);P.vap-=n;draw(g,p,n);log(g,`Distillation : ${n} Vapeur → ${n} carte${n>1?'s':''}.`)},
+ nuage(g,p){gainVap(g,p,2);for(const d of g.pl[1-p].board)hurt(g,1-p,d,1)},
+ surpression(g,p){gainVap(g,p,3)},
  boule(g,p,t){const[q,d]=findC(g,t.u);hurt(g,q,d,4)},
  maree(g,p){draw(g,p,2);heal(g,p,2)},
  seisme(g,p){for(let q=0;q<2;q++)for(const d of g.pl[q].board)if(!d.kw.vol)hurt(g,q,d,3)},
@@ -199,12 +216,15 @@ const DEATH={
  ancien(g,p){draw(g,p,2)}
 };
 const ONATK={
+ chaudiere(g,p){const P=g.pl[p];if((P.vap||0)>0){P.vap--;g.pl[1-p].hp-=2;log(g,`La Chaudière crache sa vapeur : ${g.pl[1-p].name} −2 PV.`)}},
  bruleur(g,p){g.pl[1-p].hp-=1;log(g,`Le Brûleur incendie ${g.pl[1-p].name} (−1 PV).`)},
  oiseautonnerre(g,p){const e=g.pl[1-p].board;if(!e.length)return;const d=e[rnd(e.length)];hurt(g,1-p,d,1);log(g,`L'Oiseau-tonnerre foudroie ${D(d.id).n}.`)},
  chevaucheur(g,p){const e=g.pl[1-p].board;if(!e.length)return;const d=e[rnd(e.length)];hurt(g,1-p,d,1);log(g,`Le Chevaucheur foudroie ${D(d.id).n}.`)},
  berserker(g,p,c){c.atk++;log(g,'Le Berserker gagne +1 ATK.')}
 };
 const START={
+ bouilloire(g,p){gainVap(g,p,1)},
+ source(g,p){gainVap(g,p,1)},
  chaudron(g,p){if(rnd(2)){draw(g,p);log(g,`Chaudron : ${g.pl[p].name} pioche 1 carte.`)}else{g.pl[0].hp--;g.pl[1].hp--;log(g,'Chaudron : chaque joueur perd 1 PV.')}},
  nid(g,p){makeToken(g,p,'salamTok',1)},
  sanctuaire(g,p){heal(g,p,2);log(g,`Sanctuaire : ${g.pl[p].name} +2 PV.`)},
@@ -252,6 +272,7 @@ function whyNot(g,p,i){const P=g.pl[p],d=D(P.hand[i]);
  if(!targetsFor(g,p,d).length)return needT(d)==='ownC'?'Il te faut une créature':'Aucune cible possible';return''}
 function playable(g,p,i){return whyNot(g,p,i)?[]:targetsFor(g,p,D(g.pl[p].hand[i]))}
 function play(g,p,i,t){const P=g.pl[p],id=P.hand[i],d=D(id);P.en-=d.c;P.hand.splice(i,1);
+ if(P.cmd&&P.cmd.id==='zephine'&&!P.vapT){P.tEl=P.tEl||{};for(const e of els(d))P.tEl[e]=1;if(P.tEl.eau&&P.tEl.feu){P.vapT=1;gainVap(g,p,1)}}
  if(d.t==='creature')summon(g,p,id);
  else if(d.t==='piege'){P.trap=id;log(g,`${P.name} pose un piège face cachée.`)}
  else if(d.t==='enchant'){if(t&&t.k==='e'){const old=P.ench.splice(t.i,1)[0];P.grave.push(old);log(g,`${P.name} sacrifie ${D(old).n}.`)}P.ench.push(id);log(g,`${P.name} pose ${d.n}.`)}
@@ -309,7 +330,9 @@ const ABIL={
  vaelis:{c:0,run(g,p){heal(g,p,1);log(g,`Ordre de Vaëlis : ${g.pl[p].name} +1 PV.`)}},
  borak:{c:0,run(g,p){heal(g,p,1);for(const c of g.pl[p].board)c.hp=Math.min(c.max,c.hp+1);log(g,'Ordre de Borak : tes créatures récupèrent 1 PV.')}},
  sylfe:{c:0,why:(g,p)=>g.pl[1-p].board.length?'':'Aucune créature adverse.',run(g,p){const e=g.pl[1-p].board;const c=e[rnd(e.length)];hurt(g,1-p,c,1);log(g,`Ordre de Sylfe : 1 dégât à ${D(c.id).n}.`)}},
- zephine:{c:0,run(g,p){if(rnd(2)){heal(g,p,2);log(g,`Ordre de Zéphine : ${g.pl[p].name} +2 PV.`)}else{g.pl[1-p].hp-=1;log(g,`Ordre de Zéphine : ${g.pl[1-p].name} −1 PV.`)}}},
+ zephine:{c:0,run(g,p){gainVap(g,p,1)}},
+ source:{c:0,v:2,run(g,p){draw(g,p);log(g,`${g.pl[p].name} retire 2 Vapeur : pioche 1 carte.`)}},
+ forgeron:{c:0,v:2,tg:'ownC',run(g,p,t){const[,c]=findC(g,t.u);mark(c,1);log(g,`${D(c.id).n} reçoit un marqueur +1/+1.`)}},
  morvak:{c:0,why:(g,p)=>g.pl[p].board.some(c=>D(c.id).token)?'':'Il te faut un jeton.',run(g,p){const t=g.pl[p].board.filter(c=>D(c.id).token);const c=t[rnd(t.length)];c.atk++;c.hp++;c.max++;log(g,`Ordre de Morvak : ${D(c.id).n} gagne +1/+1.`)}},
  cercle:{c:0,tg:'ownC',run(g,p,t){const[,c]=findC(g,t.u);log(g,`${g.pl[p].name} sacrifie ${D(c.id).n} au Cercle : −3 PV pour ${g.pl[1-p].name}.`);removeC(g,p,c,'grave');g.pl[1-p].hp-=3}}
 };
@@ -320,10 +343,10 @@ function abilTargets(g,p,k){const A=ABIL[abilId(g,p,k)],P=g.pl[p];if(A.tg==='own
  if(A.tg==='ink'){const seen=new Set(),T=[];P.ink.forEach((id,i)=>{if(!seen.has(id)){seen.add(id);T.push({k:'i',i})}});return T}return[null]}
 function abilWhy(g,p,k){const id=abilId(g,p,k),P=g.pl[p];if(!id)return'Effet introuvable';const A=ABIL[id];
  if(g.over!=null||g.turn!==p)return'Seulement pendant ton tour.';if((P.used||[]).includes(k))return'Déjà activé ce tour-ci.';
- if(A.c>P.en)return'Pas assez d\'énergie.';const w=A.why?A.why(g,p):'';if(w)return w;if(!abilTargets(g,p,k).length)return A.tg==='ownC'?'Il te faut une créature.':'Aucune cible possible.';return''}
-function activate(g,p,k,t){const id=abilId(g,p,k),A=ABIL[id],P=g.pl[p];P.en-=A.c;(P.used=P.used||[]).push(k);A.run(g,p,t);cleanup(g)}
+ if(A.c>P.en)return'Pas assez d\'énergie.';if(A.v&&(P.vap||0)<A.v)return`Il te faut ${A.v} Vapeur.`;const w=A.why?A.why(g,p):'';if(w)return w;if(!abilTargets(g,p,k).length)return A.tg==='ownC'?'Il te faut une créature.':'Aucune cible possible.';return''}
+function activate(g,p,k,t){const id=abilId(g,p,k),A=ABIL[id],P=g.pl[p];P.en-=A.c;if(A.v)P.vap-=A.v;(P.used=P.used||[]).push(k);A.run(g,p,t);cleanup(g)}
 
-const WAKE={pyra:(g,p)=>g.pl[p].grave.length>=3,vaelis:(g,p)=>maxEn(g.pl[p])>=6,borak:(g,p)=>slots(g.pl[p])>=3,sylfe:(g,p)=>g.pl[1-p].hp<=10,zephine:(g,p)=>g.pl[p].grave.length>=5,morvak:(g,p)=>g.pl[p].board.length>=3};
+const WAKE={pyra:(g,p)=>g.pl[p].grave.length>=3,vaelis:(g,p)=>maxEn(g.pl[p])>=6,borak:(g,p)=>slots(g.pl[p])>=3,sylfe:(g,p)=>g.pl[1-p].hp<=10,zephine:(g,p)=>(g.pl[p].vap||0)>=5,morvak:(g,p)=>g.pl[p].board.length>=3};
 function wakeWhy(g,p){const P=g.pl[p],C=P.cmd;if(!C)return'Pas de commandant.';if(C.at!=='zone')return'Il est déjà sur le terrain.';if(g.over!=null||g.turn!==p)return'Seulement pendant ton tour.';
  if((P.used||[]).includes('cmd'))return'Il est engagé : tu as déjà utilisé son Ordre ce tour-ci.';if(C.tired)return`Il se remet de sa défaite : encore ${C.tired} tour${C.tired>1?'s':''} avant de pouvoir s'éveiller.`;
  if(slots(P)>=MAXZ)return'Plus de place sur le terrain.';if(!WAKE[C.id](g,p))return'Condition d\'éveil pas encore remplie : '+D(C.id).wk;return''}
@@ -331,7 +354,7 @@ function wake(g,p){const P=g.pl[p];P.cmd.at='field';(P.used=P.used||[]).push('cm
 function startTurn(g,p){g.turn=p;g.turnNo++;const P=g.pl[p];P.inked=false;P.en=maxEn(P);if(g.turnNo>1)draw(g,p);if(g.over!=null)return;
  for(const c of P.board){c.sick=false;c.done=false;c.noAtk=c.frozen;c.frozen=false}
  for(const Q of g.pl)for(const c of Q.board)c.blk=false;
- P.used=[];if(P.cmd&&P.cmd.tired)P.cmd.tired--;
+ P.used=[];if(P.cmd&&P.cmd.tired)P.cmd.tired--;P.tEl={};P.vapT=0;
  for(const id of [...P.ench,...P.arts.map(a=>a.id)])if(START[id])START[id](g,p);
  for(const c of [...P.board])if(START[c.id]&&c.hp>0)START[c.id](g,p,c);cleanup(g)}
 function canInk(g,p){const P=g.pl[p];return g.over==null&&g.turn===p&&!P.inked&&P.hand.length>0}
@@ -347,7 +370,7 @@ function evalS(g,p,hard){if(g.over!=null)return g.over===p?1e6:-1e6;const M=g.pl
  s+=M.board.reduce((a,c)=>a+cval(g,p,c),0)-O.board.reduce((a,c)=>a+cval(g,1-p,c),0)*1.1;
  s+=M.hand.length*.7-O.hand.length*.3;
  const supV=P=>P.ench.length*3.2+P.arts.length*3.2+(P.trap?2.2:0)+P.ink.length*1.5;s+=supV(M)-supV(O);
- s+=O.board.filter(c=>c.frozen).length*1.2;
+ s+=O.board.filter(c=>c.frozen).length*1.2;s+=((M.vap||0)-(O.vap||0))*.6;
  if(hard){const guard=M.board.some(c=>c.kw.gardien);const threat=O.board.reduce((a,c)=>a+(c.frozen||(guard&&!c.kw.vol)?0:atkOf(g,1-p,c)),0);
   if(threat>=M.hp)s-=60;else s-=threat*.4;
   const mine=M.board.reduce((a,c)=>a+(c.frozen?0:atkOf(g,p,c)),0);if(mine>=O.hp&&!O.board.some(c=>c.kw.gardien))s+=25}
