@@ -3,7 +3,7 @@ const EL={eau:['Eau','#2f7de1'],feu:['Feu','#e24a2b'],terre:['Terre','#a0703a'],
 const BEATS={eau:'feu',feu:'vent',vent:'terre',terre:'eau',lumiere:'tenebres',tenebres:'lumiere'};
 const TY={creature:'Créature',ephemere:'Éphémère',enchant:'Enchantement magique',piege:'Piège',rituel:'Rituel',artefact:'Artefact',equip:'Artefact équipement',fusion:'Fusion'};
 const KW={gardien:'Gardien',vol:'Vol',celerite:'Célérité',armure:'Armure',drain:'Drain',gel:'Gel'};
-const KWT={gardien:'Doit être attaquée en premier (sauf par une créature avec Vol).',vol:'Ignore les Gardiens adverses.',celerite:'Peut attaquer dès son arrivée.',armure:'Réduit chaque dégât subi de 1.',drain:'Les dégâts qu\'elle inflige te rendent autant de PV.',gel:'La créature qu\'elle blesse ne peut pas attaquer à son prochain tour.'};
+const KWT={gardien:'Tant qu\'elle n\'est pas engagée, elle doit être attaquée en premier (sauf par une créature avec Vol).',vol:'Ignore les Gardiens adverses.',celerite:'Pas de mal d\'invocation : peut attaquer dès son arrivée.',armure:'Réduit chaque dégât subi de 1.',drain:'Les dégâts qu\'elle inflige te rendent autant de PV.',gel:'La créature qu\'elle blesse ne peut pas attaquer à son prochain tour.'};
 const CARDS={
  salamandre:{n:'Salamandre des braises',t:'creature',el:'feu',c:1,a:2,h:1},
  loup:{n:'Loup de cendre',t:'creature',el:'feu',c:3,a:3,h:3,tx:'Arrivée : inflige 1 dégât au joueur adverse.'},
@@ -64,7 +64,7 @@ function log(g,m){if(!g.sim){g.log.push(m);if(g.log.length>80)g.log.shift()}}
 function draw(g,p,n=1){const P=g.pl[p];for(let i=0;i<n;i++){
  if(!P.deck.length){log(g,`${P.name} doit piocher dans un deck vide : partie perdue.`);if(g.over==null)g.over=1-p;return}
  const id=P.deck.pop();if(P.hand.length>=10){P.grave.push(id);log(g,`${P.name} a la main pleine : ${D(id).n} est détruite.`)}else P.hand.push(id)}}
-function mkC(g,id){const d=D(id);return{u:g.uid++,id,atk:d.a,hp:d.h,max:d.h,arm:(d.kw&&d.kw.armure)||0,kw:{...(d.kw||{})},sick:true,done:false,frozen:false,noAtk:false,eq:[]}}
+function mkC(g,id){const d=D(id);return{u:g.uid++,id,atk:d.a,hp:d.h,max:d.h,arm:(d.kw&&d.kw.armure)||0,kw:{...(d.kw||{})},sick:true,done:false,blk:false,frozen:false,noAtk:false,eq:[]}}
 function findC(g,u){for(let p=0;p<2;p++){const c=g.pl[p].board.find(x=>x.u===u);if(c)return[p,c]}return[-1,null]}
 function atkOf(g,p,c){return c.atk+g.pl[p].ench.filter(id=>id==='aura').length}
 function hurt(g,p,c,n){const k=Math.max(0,n-c.arm);c.hp-=k;return k}
@@ -135,16 +135,34 @@ function play(g,p,i,t){const P=g.pl[p],id=P.hand[i],d=D(id);P.en-=d.c;P.hand.spl
  cleanup(g)}
 
 function canAtk(g,p,c){return g.over==null&&g.turn===p&&!c.done&&!c.noAtk&&!c.sick&&atkOf(g,p,c)>0}
-function atkTargets(g,p,c){if(!canAtk(g,p,c))return[];const o=1-p,en=g.pl[o].board,gu=en.filter(x=>x.kw.gardien);
+// On ne peut attaquer que les créatures adverses non engagées (une créature qui a attaqué reste engagée jusqu'à son prochain tour).
+function atkTargets(g,p,c){if(!canAtk(g,p,c))return[];const o=1-p,en=g.pl[o].board.filter(x=>!x.done),gu=en.filter(x=>x.kw.gardien);
  if(gu.length&&!c.kw.vol)return gu.map(x=>({k:'c',u:x.u}));return[{k:'p',p:o},...en.map(x=>({k:'c',u:x.u}))]}
-function attack(g,p,u,t){const[,c]=findC(g,u),o=1-p;c.done=true;const nm=D(c.id).n;
- if(trap(g,o,'attack',{c,p})||!g.pl[p].board.includes(c)){cleanup(g);return}
- if(t.k==='p'){const n=atkOf(g,p,c);g.pl[o].hp-=n;log(g,`${nm} attaque ${g.pl[o].name} : −${n} PV.`);if(c.kw.drain)heal(g,p,n)}
- else{const[,d]=findC(g,t.u);if(!d){cleanup(g);return}
-  const a1=atkOf(g,p,c)+adv(c,d),a2=atkOf(g,o,d)+adv(d,c),x=hurt(g,o,d,a1),y=hurt(g,p,c,a2);
-  log(g,`${nm} attaque ${D(d.id).n} : ${x} dégât${x>1?'s':''} infligé${x>1?'s':''}, ${y} reçu${y>1?'s':''}.`);
-  if(c.kw.drain)heal(g,p,x);if(d.kw.drain)heal(g,o,y);if(c.kw.gel&&x>0)d.frozen=true;if(d.kw.gel&&y>0)c.frozen=true}
+// Attaque en deux temps : déclaration (pièges), puis blocage éventuel et résolution.
+function canBlock(g,o,b,c){return !b.done&&!b.blk&&!b.frozen&&(!c.kw.vol||!!b.kw.vol)}
+function blockersFor(g,o,c){return g.pl[o].board.filter(b=>canBlock(g,o,b,c))}
+function preview(g,p,c,o,d){return{x:Math.max(0,atkOf(g,p,c)+adv(c,d)-d.arm),y:Math.max(0,atkOf(g,o,d)+adv(d,c)-c.arm)}}
+function fight(g,p,c,o,d,blocked){const nm=D(c.id).n,a1=atkOf(g,p,c)+adv(c,d),a2=atkOf(g,o,d)+adv(d,c),x=hurt(g,o,d,a1),y=hurt(g,p,c,a2);
+ log(g,blocked?`${D(d.id).n} bloque ${nm} : ${y} dégât${y>1?'s':''} infligé${y>1?'s':''}, ${x} reçu${x>1?'s':''}.`:`${nm} attaque ${D(d.id).n} : ${x} dégât${x>1?'s':''} infligé${x>1?'s':''}, ${y} reçu${y>1?'s':''}.`);
+ if(c.kw.drain)heal(g,p,x);if(d.kw.drain)heal(g,o,y);if(c.kw.gel&&x>0)d.frozen=true;if(d.kw.gel&&y>0)c.frozen=true}
+function declareAttack(g,p,u){const[,c]=findC(g,u);if(!c)return false;c.done=true;const stop=trap(g,1-p,'attack',{c,p});cleanup(g);return !stop&&g.pl[p].board.includes(c)&&c.hp>0&&g.over==null}
+function resolveAttack(g,p,u,t,blk){const[,c]=findC(g,u),o=1-p;if(!c||g.over!=null)return;
+ if(t.k==='p'){const b=blk!=null?findC(g,blk)[1]:null;
+  if(b&&g.pl[o].board.includes(b)&&canBlock(g,o,b,c)){b.blk=true;fight(g,p,c,o,b,true)}
+  else{const n=atkOf(g,p,c);g.pl[o].hp-=n;log(g,`${D(c.id).n} attaque ${g.pl[o].name} : −${n} PV.`);if(c.kw.drain)heal(g,p,n)}}
+ else{const[,d]=findC(g,t.u);if(d)fight(g,p,c,o,d,false)}
  cleanup(g)}
+function attack(g,p,u,t,blk){if(!declareAttack(g,p,u))return;const c=findC(g,u)[1];
+ if(blk===undefined)blk=t.k==='p'?botBlock(g,1-p,c,p):null;resolveAttack(g,p,u,t,blk)}
+// Choix de blocage d'un bot (sert aussi à prévoir la réaction du joueur en simulation).
+function botBlock(g,o,c,p){const B=blockersFor(g,o,c);if(!B.length)return null;const L=g.level,O=g.pl[o],dmg=atkOf(g,p,c);
+ if(L==='facile')return Math.random()<.35?B[rnd(B.length)].u:null;
+ const danger=dmg>=O.hp?100:(L==='difficile'&&O.hp-dmg<=5?4:0);let best=null,bv=1;
+ for(const b of B){const{x,y}=preview(g,p,c,o,b);let v=dmg*.8+danger+(y>=c.hp?cval(g,p,c):0)-(x>=b.hp?cval(g,o,b):0);if(L==='normal')v+=Math.random()*1.5;if(v>bv){bv=v;best=b.u}}
+ return best}
+// « Attaquer avec tout » : prochaine attaque (le joueur si possible, sinon le Gardien le plus fragile).
+function nextAllAttack(g,p){for(const c of g.pl[p].board){const T=atkTargets(g,p,c);if(!T.length)continue;
+ const pt=T.find(t=>t.k==='p');if(pt)return{u:c.u,t:pt};return{u:c.u,t:T.reduce((m,t)=>findC(g,t.u)[1].hp<findC(g,m.u)[1].hp?t:m)}}return null}
 
 function cval(g,p,c){const k=c.kw;return atkOf(g,p,c)*1.3+c.hp+(k.gardien?1.5:0)+(k.vol?1.2:0)+c.arm*1.5+(k.drain?1:0)+(k.gel?.8:0)}
 function fuseMats(g,p,f){const d=D(f),P=g.pl[p];if(g.over!=null||g.turn!==p||!P.fusion.includes(f)||d.c>P.en)return null;
@@ -155,6 +173,7 @@ function fuse(g,p,f){const m=fuseMats(g,p,f),P=g.pl[p];P.en-=D(f).c;P.fusion.spl
 
 function startTurn(g,p){g.turn=p;g.turnNo++;const P=g.pl[p];P.inked=false;P.en=maxEn(P);if(g.turnNo>1)draw(g,p);if(g.over!=null)return;
  for(const c of P.board){c.sick=false;c.done=false;c.noAtk=c.frozen;c.frozen=false}
+ for(const Q of g.pl)for(const c of Q.board)c.blk=false;
  for(const id of [...P.ench,...P.arts.map(a=>a.id)])if(START[id])START[id](g,p);cleanup(g)}
 function canInk(g,p){const P=g.pl[p];return g.over==null&&g.turn===p&&!P.inked&&P.hand.length>0}
 function inkCard(g,p,i){const P=g.pl[p],id=P.hand.splice(i,1)[0];P.ink.push(id);P.inked=true;P.en++;log(g,`${P.name} pose une carte en énergie (${maxEn(P)}).`)}

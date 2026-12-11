@@ -40,8 +40,10 @@ L'installation ne marche que sur une adresse en `https://`, ce que Netlify et Cl
 
 L'appli est faite avec [Capacitor](https://capacitorjs.com) à partir du dossier `docs/`
 (icônes et écran de démarrage dans `assets/`).
-À chaque envoi, GitHub Actions compile l'APK (version de test, signée avec une clé de debug)
-et le publie ici : https://github.com/blakpsykozz27/Jeu-de-carte-/releases/download/appli/eclats-elementaires.apk
+À chaque envoi, GitHub Actions compile l'APK, le signe et le publie ici :
+https://github.com/blakpsykozz27/Jeu-de-carte-/releases/download/appli/eclats-elementaires.apk
 
-La clé de debug change à chaque compilation : pour installer une nouvelle version, il faut
-d'abord désinstaller l'ancienne. Une clé fixe (stockée en secret GitHub) réglera ça plus tard.
+La clé de signature est créée une seule fois puis gardée dans le cache GitHub Actions, pour que
+chaque nouvelle version s'installe par-dessus l'ancienne. Si le cache est vidé (plus de 7 jours
+sans compilation), une nouvelle clé est créée et il faut désinstaller l'appli une fois.
+Pour une clé définitive (indispensable avant le Play Store), il faudra la mettre en secret GitHub.

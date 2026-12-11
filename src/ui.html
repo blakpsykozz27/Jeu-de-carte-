@@ -11,79 +11,123 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: veillée de jeu, mystérieuse mais lisible d'un coup d'oeil sur un petit écran.
-   IDEA: une table de jeu en feutre sombre, les cartes sont des éclats de couleur élémentaire.
-   PICTURE: le plateau lui-même, deux rangées de créatures face à face, la main en éventail en bas.
-   COLOUR and TYPE: fond aubergine nuit, chaque carte prend la couleur de ses deux éléments ; Cinzel pour les noms, Inter pour les chiffres.
-   LAYOUT: colonne unique plein écran, adversaire en haut, toi en bas, la main défile à l'horizontale. */
-:root{color-scheme:dark;--bg:#16121d;--felt:#211a2b;--felt2:#2a2236;--ink:#f3eee6;--mute:#a99fb8;--gold:#f0c75e;--red:#ef5a4a;--blue:#58a6ff;--line:#3a3049}
+   IDEA: une table de jeu en feutre sombre, les cartes sont des éclats de couleur élémentaire dans un cadre doré.
+   LAYOUT: colonne unique plein écran, adversaire en haut, toi en bas ; chaque camp a ses 5 zones de terrain
+   et une rangée Énergie / Enchantement / Enchantement / Piège ; la main défile à l'horizontale. */
+:root{color-scheme:dark;--bg:#16121d;--felt:#211a2b;--felt2:#2a2236;--ink:#f3eee6;--mute:#a99fb8;--gold:#f0c75e;--red:#ef5a4a;--blue:#58a6ff;--line:#3a3049;--frame:#d9b866}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 #app{height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:radial-gradient(120% 60% at 50% 50%,var(--felt2),var(--bg) 75%)}
-.bar{display:flex;align-items:center;gap:10px;padding:6px 12px;min-height:50px}
-.av{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:999px;background:#0006;border:2px solid transparent;transition:border-color .2s}
-.av .pic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:800 14px Cinzel,serif;background:linear-gradient(145deg,#6b4fa0,#2c2140)}
+.bar{display:flex;align-items:center;gap:8px;padding:4px 10px;min-height:46px}
+.av{display:flex;align-items:center;gap:7px;padding:3px 10px 3px 3px;border-radius:999px;background:#0006;border:2px solid transparent;transition:border-color .2s}
+.av .pic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:800 14px Cinzel,serif;background:linear-gradient(145deg,#6b4fa0,#2c2140)}
 .me .av .pic{background:linear-gradient(145deg,#d7863b,#7a2f1d)}
-.hpv{font-weight:800;font-size:22px;line-height:1}.hpv small{font-size:11px;color:var(--mute);font-weight:600;margin-left:2px}
+.hpv{font-weight:800;font-size:21px;line-height:1}.hpv small{font-size:11px;color:var(--mute);font-weight:600;margin-left:2px}
 .hpv.low{color:var(--red)}
-.meta{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:12px;color:var(--mute)}
-.pips{display:flex;gap:3px;align-items:center}.pips i{width:9px;height:9px;border-radius:50%;background:#ffffff1c;border:1px solid #ffffff30}.pips i.on{background:var(--blue);border-color:#9fd0ff;box-shadow:0 0 6px #58a6ffaa}
-.pips b{color:var(--ink);font-size:12px;margin-left:4px}
-.fuse{padding:8px 12px;border-radius:10px;background:#3b2a55;font-weight:700;font-size:13px;border:1px solid #6a4f93;min-height:40px}
-.fuse.ready{background:linear-gradient(135deg,#7b3fc4,#c0483a);border-color:#f0c75e;box-shadow:0 0 12px #c0483a88}
-.sup{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:2px 12px;height:34px}
-.sp{border-radius:8px;border:1px dashed var(--line);font-size:11px;color:#ffffff40;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 6px;line-height:1.1;overflow:hidden}
-.sp.full{color:var(--ink);border:1px solid color-mix(in srgb,var(--c1) 70%,#fff 0%);background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 45%,#16121d),color-mix(in srgb,var(--c2) 35%,#16121d));font-weight:600}
-.sp.down{background:repeating-linear-gradient(45deg,#3a2c50,#3a2c50 6px,#30243f 6px,#30243f 12px);border:1px solid #6a4f93;color:#d8c8f0;font-weight:700}
-.board{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:6px 10px;max-height:190px;min-height:92px}
-.slot{border-radius:10px;border:1px dashed #ffffff14}
-.cr{position:relative;border-radius:10px;padding:5px 5px 4px;display:flex;flex-direction:column;background:linear-gradient(160deg,color-mix(in srgb,var(--c1) 80%,#000),color-mix(in srgb,var(--c2) 55%,#120e18) 85%);border:2px solid #ffffff22;box-shadow:0 3px 0 #0007;transition:transform .15s,box-shadow .2s,opacity .2s;overflow:hidden}
-.cr .nm{font:700 10px/1.1 Cinzel,serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 2px #000}
-.cr .tg{font-size:9px;color:#fffc;margin-top:2px;line-height:1.1}
-.cr .st,.card .st{margin-top:auto;display:flex;justify-content:space-between;gap:2px}
-.at,.hp{min-width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-weight:800;font-size:13px;padding:0 4px}
-.at{background:#f0c75e;color:#2a1a00}.hp{background:#e0473b;color:#fff}.hp.hurt{background:#ff8a3d;color:#2a0d00}
-.cr.ready{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 14px #f0c75e77}
-.cr.sick{opacity:.78}.cr.frozen::after{content:"Gelée";position:absolute;inset:auto 0 30px;text-align:center;font-size:9px;font-weight:800;color:#06303c;background:#bdf0ffcc;padding:1px 0}
-.cr.art{border-style:dashed;justify-content:space-between}.cr.art .tg{margin-top:auto;font-weight:700}
-.cr .eqd{position:absolute;top:3px;right:3px;width:14px;height:14px;border-radius:4px;background:#d8dde4;color:#222;font:800 9px/14px Inter;text-align:center;font-style:normal}
-.tgt{animation:pulse 1s infinite alternate;border-color:#ff6b5a!important;cursor:crosshair}
-.sel{transform:translateY(-4px);border-color:#fff!important}
-@keyframes pulse{from{box-shadow:0 0 0 2px #ff6b5a,0 0 6px #ff6b5a}to{box-shadow:0 0 0 3px #ff6b5a,0 0 18px #ff6b5a}}
-@media (prefers-reduced-motion:reduce){.tgt{animation:none;box-shadow:0 0 0 3px #ff6b5a}}
-.mid{display:flex;align-items:center;flex:0 1 110px;max-height:110px;gap:8px;padding:4px 12px;min-height:56px;border-block:1px solid #ffffff10;background:#0003}
-#log{flex:1;font-size:12px;color:var(--mute);line-height:1.3;max-height:48px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;text-align:left}
-#log div:last-child{color:var(--ink)}
-#log .turn{color:var(--gold);font-weight:700}
-.btn{min-height:44px;padding:0 16px;border-radius:12px;font-weight:800;background:var(--gold);color:#2a1a00;box-shadow:0 3px 0 #9b7a26}
+.meta{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:11.5px;color:var(--mute);text-align:right}
+.fuse{padding:6px 10px;border-radius:10px;background:#3b2a55;font-weight:700;font-size:12.5px;border:1px solid #6a4f93;min-height:38px}
+.fuse.ready{background:linear-gradient(135deg,#7b3fc4,#c0483a);border-color:var(--gold);box-shadow:0 0 12px #c0483a88}
+/* rangée de soutien : Énergie, 2 Enchantements, Piège */
+.sup{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:6px;padding:3px 10px;height:66px}
+.zone{position:relative;border-radius:9px;border:1.5px dashed #ffffff30;background:#00000038;display:flex;align-items:center;justify-content:center;overflow:visible;padding:14px 4px 4px}
+.zone>.lb{position:absolute;top:2px;left:6px;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.zone.en{border-color:#58a6ff77}.zone.en>.lb{color:#9fd0ff}
+.zone.ec{border-color:#c88cff77}.zone.ec>.lb{color:#d9b3ff}
+.zone.tr{border-color:#ff8f7a77}.zone.tr>.lb{color:#ffb3a8}
+.zone .vide{font-size:10px;color:#ffffff38}
+.zone.full{border-style:solid}
+.zone .mini{width:100%;height:100%;border-radius:6px;font:700 9.5px/1.1 Cinzel,serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px 4px;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 70%,#16121d),color-mix(in srgb,var(--c2) 50%,#16121d));border:1.5px solid var(--frame);text-shadow:0 1px 2px #000}
+.pile{position:relative;width:34px;height:44px;flex:none}
+.pile .cb{position:absolute;inset:0;font-size:4.4px}
+.enc{margin-left:6px;font-weight:800;font-size:15px;line-height:1;color:#9fd0ff}.enc small{display:block;font-size:9px;color:var(--mute);font-weight:600}
+.zone .cb.trap{position:relative;width:32px;height:44px;font-size:4.4px}
+/* terrain */
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:4px 10px;flex:1 1 106px;min-height:80px;max-height:150px}
+.slot{border-radius:9px;border:1.5px dashed #ffffff16;display:flex;align-items:center;justify-content:center;font-size:9px;color:#ffffff24}
+.board .cf{width:100%;height:100%;font-size:9.5px}
+.mid{display:flex;align-items:center;flex:0 0 auto;min-height:56px;gap:6px;padding:4px 10px;border-block:1px solid #ffffff10;background:#0003}
+#log{flex:1;font-size:11.5px;color:var(--mute);line-height:1.25;overflow:hidden;display:flex;flex-direction:column;justify-content:center;text-align:left;cursor:pointer;max-height:100%}
+#log .hint{color:var(--gold);font-weight:700}
+#log .last{color:var(--ink)}
+.btn{min-height:44px;padding:0 14px;border-radius:12px;font-weight:800;background:var(--gold);color:#2a1a00;box-shadow:0 3px 0 #9b7a26;font-size:14px;white-space:nowrap}
 .btn:disabled{background:#4a4058;color:#9a90a8;box-shadow:none}
 .btn.ghost{background:#ffffff14;color:var(--ink);box-shadow:none;border:1px solid #ffffff22}
-.hand{display:flex;gap:8px;overflow-x:auto;padding:8px 12px 12px;min-height:150px;scroll-snap-type:x proximity}
-.card{flex:none;width:98px;height:136px;border-radius:12px;padding:6px;display:flex;flex-direction:column;text-align:left;position:relative;background:linear-gradient(160deg,color-mix(in srgb,var(--c1) 80%,#000),color-mix(in srgb,var(--c2) 55%,#120e18) 90%);border:2px solid #ffffff22;box-shadow:0 4px 0 #0008;scroll-snap-align:start;transition:transform .15s}
-.card.ok{border-color:#9fd0ff;box-shadow:0 4px 0 #0008,0 0 10px #58a6ff66}
-.card:not(.ok){filter:saturate(.55) brightness(.8)}
-.card .cost{position:absolute;top:-1px;left:-1px;width:26px;height:26px;border-radius:0 0 10px 0;background:#1d6fd6;font-weight:800;display:grid;place-items:center;border:2px solid #9fd0ff}
-.card .cn{font:700 11px/1.15 Cinzel,serif;overflow-wrap:anywhere;hyphens:auto;margin:2px 0 0 26px;min-height:26px;text-shadow:0 1px 2px #000}
-.card .ct{font-size:9.5px;color:#fffd;margin-top:4px;text-transform:none}
-.card .cx{font-size:9.5px;line-height:1.2;color:#fffe;margin-top:3px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.dots{display:flex;gap:3px;margin-top:3px}.dots i{width:9px;height:9px;border-radius:50%;border:1px solid #fff8}
+.btn.red{background:#d9493a;color:#fff;box-shadow:0 3px 0 #8a2a20}
+.btn.sm{min-height:42px;padding:0 10px;font-size:13px}
+.hand{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;padding:8px 12px 10px;height:148px;flex:none;scroll-snap-type:x proximity;align-items:flex-start}
+.hand .cf{font-size:12.4px;scroll-snap-align:start}
 .empty{color:var(--mute);font-size:13px;align-self:center;padding:0 8px}
-/* feuilles et menus */
+/* ===== cadre de carte (tout en em : même dessin pour la main, le terrain et le zoom) ===== */
+.cf{width:7.2em;height:10em;border-radius:.65em;position:relative;padding:.3em;flex:none;text-align:left;color:#fff;
+ background:linear-gradient(155deg,#f3dc95,#a5812f 30%,#e9cd7c 55%,#7a5b1f 80%,#d9b866);box-shadow:0 .25em 0 #0009,0 0 0 .08em #0008;transition:transform .15s,box-shadow .2s,filter .2s;line-height:1.15}
+.cf .in{position:absolute;inset:.3em;border-radius:.42em;overflow:hidden;display:flex;flex-direction:column;
+ background:linear-gradient(170deg,color-mix(in srgb,var(--c1) 82%,#000),color-mix(in srgb,var(--c2) 58%,#0d0a12) 95%)}
+.cf .nb{font:800 .78em/1.1 Cinzel,serif;padding:.3em .35em .25em 2.1em;background:#0000006b;min-height:2.6em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 .1em .2em #000;overflow-wrap:anywhere}
+.cf .cost{position:absolute;top:.05em;left:.05em;width:1.85em;height:1.85em;border-radius:50%;z-index:3;display:grid;place-items:center;font-weight:800;font-size:1em;
+ background:radial-gradient(circle at 35% 30%,#a9d4ff,#1d5fc0 70%);border:.13em solid var(--frame);box-shadow:0 .1em .2em #000a}
+.cf .art{position:relative;flex:1;margin:.25em .3em 0;border-radius:.3em;border:.09em solid #f0d58a99;min-height:1.6em;overflow:hidden;
+ background:radial-gradient(70% 80% at 50% 40%,color-mix(in srgb,var(--c1) 55%,#fff 20%),color-mix(in srgb,var(--c2) 70%,#000) 90%)}
+.cf .art::before{content:"";position:absolute;left:50%;top:50%;width:38%;height:72%;transform:translate(-50%,-50%);clip-path:polygon(50% 0,100% 38%,72% 100%,28% 100%,0 38%);
+ background:linear-gradient(160deg,#fff 0%,var(--c1) 35%,var(--c2) 100%);opacity:.9;filter:drop-shadow(0 0 .3em #fff8)}
+.cf .ty{font-size:.6em;padding:.2em .5em;margin:.3em .45em 0;border-radius:.35em;background:#0008;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f5ecd8}
+.cf .dots{position:absolute;top:.35em;right:.35em;display:flex;gap:.2em;z-index:2}.cf .dots i{width:.55em;height:.55em;border-radius:50%;border:.08em solid #fff9}
+.cf .tx{display:none}
+.cf .foot{height:1.55em}
+.cf .at,.cf .hp{position:absolute;bottom:.1em;z-index:3;min-width:1.75em;height:1.75em;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.02em;padding:0 .2em;border:.12em solid var(--frame);box-shadow:0 .1em .2em #000a}
+.cf .at{left:.1em;background:radial-gradient(circle at 35% 30%,#ffe9a6,#d79b1d);color:#2a1a00}
+.cf .hp{right:.1em;background:radial-gradient(circle at 35% 30%,#ff9d8e,#c42e22);color:#fff}
+.cf .hp.hurt{background:radial-gradient(circle at 35% 30%,#ffd0a0,#e26d12);color:#2a0d00}
+.cf .eqd{position:absolute;top:3.4em;right:.3em;z-index:3;font:800 .62em/1 Inter;background:#d8dde4;color:#222;border-radius:.3em;padding:.15em .3em}
+.cf.ok{box-shadow:0 .25em 0 #0009,0 0 0 .16em #9fd0ff,0 0 .9em #58a6ffaa}
+.cf.off{filter:saturate(.5) brightness(.72)}
+.cf.ready{box-shadow:0 .25em 0 #0009,0 0 0 .18em var(--gold),0 0 1em #f0c75e99}
+.cf.tapped{filter:saturate(.55) brightness(.65)}
+.cf.tapped::after{content:"Engagée";position:absolute;left:0;right:0;top:44%;text-align:center;font:800 .62em/1.5 Inter;background:#000a;z-index:4}
+.cf.sick .in{filter:brightness(.8)}
+.cf.sick::after{content:"Mal d'invocation";position:absolute;left:0;right:0;top:44%;text-align:center;font:800 .55em/1.5 Inter;background:#000a;color:#d5cbe3;z-index:4}
+.cf.frozen::after{content:"Gelée";position:absolute;left:0;right:0;top:44%;text-align:center;font:800 .62em/1.5 Inter;color:#06303c;background:#bdf0ffdd;z-index:4}
+.cf.new{animation:pop .45s ease-out}
+@keyframes pop{from{transform:scale(.3) translateY(-1em);opacity:0}to{transform:none;opacity:1}}
+.tgt{animation:pulse 1s infinite alternate;cursor:crosshair}
+.sel{transform:translateY(-.4em)}
+@keyframes pulse{from{box-shadow:0 0 0 2px #ff6b5a,0 0 6px #ff6b5a}to{box-shadow:0 0 0 4px #ff6b5a,0 0 18px #ff6b5a}}
+@media (prefers-reduced-motion:reduce){.tgt{animation:none;box-shadow:0 0 0 3px #ff6b5a}.cf.new{animation:none}}
+/* dos de carte */
+.cb{width:7.2em;height:10em;border-radius:.65em;padding:.3em;background:linear-gradient(155deg,#f3dc95,#a5812f 30%,#e9cd7c 55%,#7a5b1f 80%,#d9b866);box-shadow:0 .2em 0 #0009}
+.cb::before{content:"";display:block;width:100%;height:100%;border-radius:.42em;
+ background:radial-gradient(circle at 50% 50%,#f0c75e 0 .55em,transparent .6em),repeating-linear-gradient(45deg,#3a2c50 0 .7em,#2b2040 .7em 1.4em),#2b2040;box-shadow:inset 0 0 0 .15em #f0c75e66}
+/* zoom : appui long */
+#zoom{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#000c;padding:16px;pointer-events:none;opacity:0;transition:opacity .12s}
+#zoom.on{opacity:1}
+#zoom .cf{font-size:min(30px,8.4vw,4.4dvh)}
+#zoom .cap{max-width:min(92vw,360px);font-size:14px;color:#e9e1f3;text-align:center;line-height:1.35}
+/* texte des cartes en grand (zoom et fiche) */
+.big .cf,#zoom .cf{height:auto;min-height:10em}
+.big .cf .in,#zoom .cf .in{position:relative;inset:auto;min-height:9.4em}
+.big .cf .art,#zoom .cf .art{flex:none;height:3.6em}
+.big .cf .tx,#zoom .cf .tx{display:block;font-size:.42em;line-height:1.3;margin:.6em .9em 0;padding:.6em .7em;border-radius:.5em;background:#f4ecd9;color:#2a1f14;min-height:4.5em}
+.tx ul{margin:.4em 0 0;padding-left:1.1em}.tx p{margin:0}.tx p+p{margin-top:.4em}.tx .fl{font-style:italic;color:#5b4a35}
+.big .cf .foot,#zoom .cf .foot{height:2.1em}
+/* feuilles */
 .scrim{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;z-index:10}
 .scrim.hidden{display:none}
-.sheet{width:100%;max-width:560px;background:#1f1829;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:86dvh;overflow:auto;border-top:1px solid #ffffff22}
-.big{border-radius:14px;padding:14px;background:linear-gradient(160deg,color-mix(in srgb,var(--c1) 70%,#000),color-mix(in srgb,var(--c2) 45%,#120e18));border:2px solid #ffffff2a}
-.big h3{margin:0;font:800 20px/1.15 Cinzel,serif}
-.big .line{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;font-size:12px}
-.chip{padding:2px 8px;border-radius:999px;background:#0005;border:1px solid #ffffff2a}
-.big p{margin:8px 0 0;font-size:15px}
-.big .kwl{margin:8px 0 0;padding:0;list-style:none;font-size:13px;color:#fffd}.kwl b{color:#fff}
+.sheet{width:100%;max-width:560px;background:#1f1829;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:88dvh;overflow:auto;border-top:1px solid #ffffff22}
+.sheet h3{font:800 18px/1.2 Cinzel,serif;margin:0 0 10px}
+.big{display:flex;justify-content:center}
+.big .cf{font-size:min(26px,7vw,3.6dvh)}
 .row{display:flex;gap:10px;margin-top:14px}.row .btn{flex:1}
-.why{color:#ffb3a8;font-size:13px;margin-top:10px}
-.fl{display:grid;gap:10px}
-.fl .big{display:flex;flex-direction:column;gap:4px}
+.why{color:#ffb3a8;font-size:13px;margin-top:10px;text-align:center}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:12px;background:#ffffff10;border:1px solid #ffffff22;min-height:52px}
+.opt:disabled{opacity:.45}
+.opt .ico{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;font:800 14px Cinzel,serif;background:linear-gradient(145deg,#6b4fa0,#2c2140)}
+.opt .ico.c{border-radius:8px;background:linear-gradient(160deg,var(--c1),var(--c2));border:2px solid var(--frame)}
+.opt b{display:block;font-size:15px}.opt span{font-size:12.5px;color:#d5cbe3}
+.opt.good{border-color:#6fd38f88}.opt.bad{border-color:#ff8f7a88}
+.fl{display:grid;gap:12px}
 #menu{align-items:center;background:radial-gradient(90% 60% at 50% 30%,#3a2552,#100c15 80%)}
-.menu{width:min(92vw,420px);text-align:center;padding:20px}
+.menu{width:min(92vw,420px);text-align:center;padding:20px;max-height:100dvh;overflow:auto}
 .menu h1{font:800 clamp(32px,10vw,46px)/1.05 Cinzel,serif;margin:0 0 6px;background:linear-gradient(180deg,#fff3c9,#f0a84a);-webkit-background-clip:text;background-clip:text;color:transparent}
 .menu .sub{color:var(--mute);margin:0 0 22px}
 .shards{display:flex;justify-content:center;gap:8px;margin-bottom:22px}
@@ -95,10 +139,17 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .menu details{margin-top:18px;text-align:left;font-size:14px;color:#ddd3ea;background:#0004;border-radius:12px;padding:10px 14px}
 .menu summary{font-weight:700;cursor:pointer;color:var(--ink)}
 .menu details p{margin:8px 0}
-#toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.9);background:#2b1f3d;border:2px solid var(--gold);color:var(--ink);padding:12px 18px;border-radius:14px;font:800 16px Cinzel,serif;opacity:0;pointer-events:none;transition:.25s;z-index:20;text-align:center;max-width:86vw}
+#toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.9);background:#2b1f3d;border:2px solid var(--gold);color:var(--ink);padding:12px 18px;border-radius:14px;font:800 16px Cinzel,serif;opacity:0;pointer-events:none;transition:.25s;z-index:25;text-align:center;max-width:86vw}
 #toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#show{position:fixed;inset:0;z-index:22;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;opacity:0;transition:opacity .2s;background:#0008}
+#show.on{opacity:1}
+#show .lbl{font:800 16px Cinzel,serif;color:var(--gold);text-shadow:0 2px 4px #000}
+#show .cf,#show .cb{font-size:min(18px,5vw)}
+.fly{position:fixed;z-index:24;pointer-events:none;margin:0}
+.num{position:fixed;z-index:26;pointer-events:none;font:800 22px Inter;text-shadow:0 2px 3px #000,0 0 8px #000;transform:translate(-50%,-50%)}
 .end h2{font:800 40px/1 Cinzel,serif;margin:0 0 8px}
-@media (max-height:640px){.hand{min-height:128px}.card{height:118px;width:88px}.card .cx{-webkit-line-clamp:2}.board{min-height:80px}.sup{height:28px}}
+@media (max-height:740px){.board .cf{font-size:8.5px}.sup{height:58px}.hand{height:118px}.hand .cf{font-size:9.6px}.mid{min-height:48px}}
+@media (max-height:620px){.board{min-height:70px}.board .cf{font-size:7px}.sup{height:52px}.hand{height:100px}.hand .cf{font-size:8.2px}}
 </style>
 </head>
 <body>
@@ -106,7 +157,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
  <header class="bar opp" id="oppBar"></header>
  <div class="sup" id="oppSup"></div>
  <div class="board" id="oppBoard"></div>
- <div class="mid"><div id="log"></div><div id="midBtn"></div></div>
+ <div class="mid"><div id="log"></div><div id="midBtn" style="display:flex;gap:6px"></div></div>
  <div class="board" id="myBoard"></div>
  <div class="sup" id="mySup"></div>
  <div class="bar me" id="myBar"></div>
@@ -116,19 +167,23 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <div id="menu" class="scrim"><div class="menu">
  <div class="shards" id="shards"></div>
  <h1>Éclats Élémentaires</h1>
- <p class="sub">Prototype v0.2 · contre un bot</p>
+ <p class="sub">Prototype v0.3 · contre un bot</p>
  <div class="seg" id="seg"><button data-l="facile">Facile</button><button data-l="normal">Normal</button><button data-l="difficile">Difficile</button></div>
  <button class="btn" id="go">Jouer</button>
  <details><summary>Règles rapides</summary>
   <p>Réduis les 20 PV de l'adversaire à 0. Si tu dois piocher et que ton deck (60 cartes) est vide, tu perds.</p>
-  <p>Énergie : une fois par tour, pose une carte de ta main face cachée en énergie (bouton « En énergie »). Chaque carte posée donne 1 énergie, rechargée à chaque tour.</p>
-  <p>Terrain : 5 zones pour tes créatures et tes artefacts, 2 zones Enchantement (pour en poser un 3e, sacrifie-en un), 1 zone Piège qui reste occupée tant que le piège n'est pas activé.</p>
-  <p>Touche une carte de ta main pour la voir et la jouer. Touche une de tes créatures entourée d'or pour attaquer, puis choisis la cible qui clignote.</p>
-  <p>Les créatures arrivent fatiguées et attaquent au tour suivant, sauf Célérité. Les Gardiens doivent être attaqués en premier, sauf par Vol.</p>
+  <p><b>Énergie</b> : une fois par tour, pose une carte de ta main face cachée dans ta zone Énergie. Chaque carte posée donne 1 énergie, rechargée à chaque tour.</p>
+  <p><b>Terrain</b> : 5 zones pour tes créatures et tes artefacts, 2 zones Enchantement (pour en poser un 3e, sacrifie-en un), 1 zone Piège occupée tant que le piège n'est pas activé.</p>
+  <p><b>Attaquer</b> : touche une de tes créatures entourée d'or, puis choisis sa cible : le joueur adverse ou une de ses créatures. « Attaquer avec tout » envoie toutes tes créatures prêtes sur le joueur adverse.</p>
+  <p><b>Bloquer</b> : quand une créature attaque directement un joueur, celui-ci peut la bloquer avec une de ses créatures. Les deux créatures se battent et le joueur ne perd pas de PV. Une créature qui a attaqué à son tour ne peut pas bloquer, une créature gelée non plus, et chaque créature bloque une seule fois par tour. Une créature avec Vol ne peut être bloquée que par une créature avec Vol.</p>
+  <p><b>Mal d'invocation</b> : une créature qui arrive ne peut attaquer qu'au tour suivant, sauf Célérité.</p><p><b>Engagée</b> : une créature qui attaque est engagée jusqu'à ton prochain tour. Elle ne peut pas bloquer, et on ne peut attaquer que les créatures non engagées. Les Gardiens non engagés doivent être attaqués en premier, sauf par Vol.</p>
   <p>Avantages : Eau bat Feu, Feu bat Vent, Vent bat Terre, Terre bat Eau, Lumière et Ténèbres se battent mutuellement. Avantage = +1 dégât contre une créature.</p>
   <p>Les pièges se déclenchent seuls pendant le tour adverse. Fusion : sacrifie deux créatures des bons éléments pour invoquer une carte de ton extra deck (10 cartes).</p>
+  <p>Astuce : garde le doigt appuyé sur n'importe quelle carte pour la voir en grand.</p>
  </details>
 </div></div>
+<div id="zoom"></div>
+<div id="show"></div>
 <div id="toast"></div>
 <script>
 /*ENGINE*/
@@ -136,13 +191,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <script>
 {
 const $=id=>document.getElementById(id);
-let G=null,mode=null,busy=false,level='normal';window.__game=()=>G;
+let G=null,mode=null,busy=false,level='normal',pending=null,seen=new Set();window.__game=()=>G;
 try{level=localStorage.getItem('ee-level')||'normal'}catch(e){}
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const col=d=>[EL[d.el][1],EL[d.e2||d.el][1]];
 const sty=d=>{const[a,b]=col(d);return`--c1:${a};--c2:${b}`};
-const dots=d=>`<span class="dots">${els(d).map(e=>`<i style="background:${EL[e][1]}" title="${EL[e][0]}"></i>`).join('')}</span>`;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)}
+const pl=n=>n>1?'s':'';
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1700)}
 onTrap=(id,o)=>toast((o===0?'Ton piège : ':'Piège adverse : ')+D(id).n);
 
 $('shards').innerHTML=Object.values(EL).map(([,c])=>`<i style="background:${c}"></i>`).join('');
@@ -150,66 +206,154 @@ function segUI(){for(const b of $('seg').children)b.classList.toggle('on',b.data
 segUI();
 $('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;level=b.dataset.l;try{localStorage.setItem('ee-level',level)}catch(e){}segUI()};
 $('go').onclick=start;
+function start(){G=newGame(level,['Toi','Bot '+level]);mode=null;busy=false;seen=new Set();$('menu').classList.add('hidden');closeSheet();render();if(G.turn===1)botTurn()}
 
-function start(){G=newGame(level,['Toi','Bot '+level]);mode=null;$('menu').classList.add('hidden');closeSheet();render();if(G.turn===1)botTurn()}
+// ===== dessin des cartes =====
+function textHTML(d,c,p){const kw=c?c.kw:(d.kw||{}),arm=c?c.arm:(kw.armure||0),ks=Object.keys(kw).filter(k=>kw[k]&&k!=='armure');
+ let h=d.tx?`<p>${d.tx}</p>`:'';
+ const li=[...ks.map(k=>`<li><b>${KW[k]}</b> : ${KWT[k]}</li>`),arm?`<li><b>Armure ${arm}</b> : réduit chaque dégât subi de ${arm}.</li>`:''].filter(Boolean);
+ if(li.length)h+=`<ul>${li.join('')}</ul>`;
+ const ex=[d.mat?`Fusion : une créature ${EL[d.mat[0]][0]} + une créature ${EL[d.mat[1]][0]}.`:'',c&&c.eq.length?'Équipée : '+c.eq.map(e=>D(e).n).join(', ')+'.':'',
+  c&&c.sick&&p===G.turn?'Mal d\'invocation : elle vient d\'arriver et attaquera au prochain tour.':'',c&&(c.frozen||c.noAtk&&p===G.turn)?'Gelée : ne peut ni attaquer ni bloquer pour le moment.':'',
+  c&&c.done?'Engagée : elle a attaqué. Jusqu\'à son prochain tour, elle ne peut pas bloquer et ne peut pas être attaquée.':''].filter(Boolean);
+ h+=ex.map(x=>`<p class="fl">${x}</p>`).join('');
+ return h||'<p class="fl">Pas d\'effet spécial.</p>'}
+function cardHTML(d,o={}){const c=o.c,p=o.p,cr=d.t==='creature'||d.t==='fusion';
+ let ty=TY[d.t];if(o.big)ty+=' · '+els(d).map(e=>EL[e][0]).join(' / ');
+ else if(c){const t=Object.keys(c.kw).filter(k=>c.kw[k]&&k!=='armure').map(k=>KW[k]);if(c.arm)t.push('Armure '+c.arm);ty=t.length?t.join(' · '):els(d).map(e=>EL[e][0]).join(' / ')}
+ const st=cr?`<b class="at">${c?atkOf(G,p,c):d.a}</b><b class="hp ${c&&c.hp<c.max?'hurt':''}">${c?c.hp:d.h}</b>`:'';
+ return`<div class="cf ${o.cls||''}" ${o.attrs||''} style="${sty(d)}${o.fs?';font-size:'+o.fs:''}"><div class="in"><div class="nb">${d.n}</div><div class="art"><span class="dots">${els(d).map(e=>`<i style="background:${EL[e][1]}"></i>`).join('')}</span></div><div class="ty">${ty}</div><div class="tx">${o.big?textHTML(d,c,p):''}</div><div class="foot"></div></div><span class="cost">${d.c}</span>${st}${c&&c.eq.length?`<i class="eqd">+${c.eq.length} éq.</i>`:''}</div>`}
 
+// ===== rendu =====
 const isT=(k,v)=>mode&&mode.targets.some(t=>t&&(k==='p'?t.k==='p'&&t.p===v:t.k==='c'&&t.u===v));
-function barHTML(p){const P=G.pl[p];let pips='';for(let i=0;i<Math.max(maxEn(P),1);i++)pips+=`<i class="${i<P.en?'on':''}"></i>`;
- const av=`<div class="av ${isT('p',p)?'tgt':''}" data-pl="${p}"><span class="pic">${p?'B':'T'}</span><span class="hpv ${P.hp<=6?'low':''}">${P.hp}<small>PV</small></span></div>`;
- const fz=p===0?`<button class="fuse ${P.fusion.some(f=>fuseMats(G,0,f))?'ready':''}" id="fuseBtn">Fusion · ${P.fusion.length}</button>`:'';
- const ik=p===0&&G.turn===0?`<span style="color:${P.inked?'var(--mute)':'#9fd0ff'}">${P.inked?'Énergie posée ce tour':'Tu peux poser 1 carte en énergie'}</span>`:'';
- return av+fz+`<div class="meta"><span class="pips">${pips}<b>${P.en}/${maxEn(P)}</b></span>${ik}<span>${p?`Main ${P.hand.length} · `:''}Deck ${P.deck.length} · Cim. ${P.grave.length}</span></div>`}
-function crHTML(p,c){const d=D(c.id),tags=Object.keys(c.kw).filter(k=>c.kw[k]&&k!=='armure').map(k=>KW[k]);if(c.arm)tags.push('Armure '+c.arm);
- const cls=[p===0&&G.turn===0&&!busy&&atkTargets(G,0,c).length?'ready':'',c.sick&&p===G.turn?'sick':'',c.frozen||(c.noAtk&&p===G.turn)?'frozen':'',isT('c',c.u)?'tgt':'',mode&&mode.u===c.u?'sel':''].join(' ');
- return`<div class="cr ${cls}" data-u="${c.u}" style="${sty(d)}"><div class="nm">${d.n}</div><div class="tg">${tags.join(' · ')}</div>${c.eq.length?`<i class="eqd">${c.eq.length}</i>`:''}<div class="st"><b class="at">${atkOf(G,p,c)}</b><b class="hp ${c.hp<c.max?'hurt':''}">${c.hp}</b></div></div>`}
-function artHTML(p,a,i){const d=D(a.id);return`<div class="cr art" data-art="${p}:${i}" style="${sty(d)}"><div class="nm">${d.n}</div><div class="tg">Artefact</div></div>`}
-function boardHTML(p){const P=G.pl[p];let h=P.board.map(c=>crHTML(p,c)).join('')+P.arts.map((a,i)=>artHTML(p,a,i)).join('');for(let i=slots(P);i<5;i++)h+='<div class="slot"></div>';return h}
-function supHTML(p){const P=G.pl[p];let h=P.ench.map((id,i)=>{const d=D(id);return`<div class="sp full ${isE(p,i)?'tgt':''}" data-s="${p}:e:${i}" style="${sty(d)}">${d.n}</div>`}).join('');for(let i=P.ench.length;i<2;i++)h+='<div class="sp">Enchantement</div>';
- h+=P.trap?`<div class="sp down" data-s="${p}:t">${p===0?D(P.trap).n:'Piège ?'}</div>`:'<div class="sp">Piège</div>';return h}
 const isE=(p,i)=>p===0&&mode&&mode.targets.some(t=>t&&t.k==='e'&&t.i===i);
+const myTurn=()=>G&&G.turn===0&&!busy&&G.over==null;
+const attackers=()=>G.pl[0].board.filter(c=>atkTargets(G,0,c).length);
+function barHTML(p){const P=G.pl[p];
+ const av=`<div class="av ${isT('p',p)?'tgt':''}" data-pl="${p}" id="av${p}"><span class="pic">${p?'B':'T'}</span><span class="hpv ${P.hp<=6?'low':''}">${P.hp}<small>PV</small></span></div>`;
+ const fz=p===0?`<button class="fuse ${P.fusion.some(f=>fuseMats(G,0,f))?'ready':''}" id="fuseBtn">Fusion · ${P.fusion.length}</button>`:'';
+ return av+fz+`<div class="meta"><span>${p?`Main ${P.hand.length} · `:''}Deck ${P.deck.length}</span><span>Cimetière ${P.grave.length}</span></div>`}
+function crHTML(p,c){const ready=p===0&&myTurn()&&atkTargets(G,0,c).length,fro=c.frozen||(c.noAtk&&p===G.turn);
+ const cls=[ready?'ready':'',c.sick&&p===G.turn?'sick':'',fro?'frozen':(c.done?'tapped':''),isT('c',c.u)?'tgt':'',seen.has(c.u)?'':'new'].join(' ');
+ return cardHTML(D(c.id),{c,p,cls,attrs:`data-u="${c.u}"`})}
+function boardHTML(p){const P=G.pl[p];let h=P.board.map(c=>crHTML(p,c)).join('')+P.arts.map((a,i)=>cardHTML(D(a.id),{attrs:`data-art="${p}:${i}"`,cls:seen.has('a'+a.u)?'':'new'})).join('');
+ for(let i=slots(P);i<5;i++)h+=`<div class="slot">${p===0&&i===slots(P)?'Terrain':''}</div>`;return h}
+function supHTML(p){const P=G.pl[p];let h=`<div class="zone en ${P.ink.length?'full':''}" id="en${p}" data-z="${p}"><span class="lb">Énergie</span>${P.ink.length?`<div class="pile">${P.ink.slice(-4).map((_,i)=>`<div class="cb" style="transform:translate(${i*2}px,${-i*2}px)"></div>`).join('')}</div><div class="enc">${P.en}/${maxEn(P)}<small>dispo</small></div>`:'<span class="vide">vide</span>'}</div>`;
+ for(let i=0;i<2;i++){const id=P.ench[i];h+=id?`<div class="zone ec full ${isE(p,i)?'tgt':''}" data-s="${p}:e:${i}"><span class="lb">Enchant.</span><div class="mini" style="${sty(D(id))}">${D(id).n}</div></div>`:`<div class="zone ec"><span class="lb">Enchant.</span><span class="vide">vide</span></div>`}
+ h+=P.trap?`<div class="zone tr full" data-s="${p}:t"><span class="lb">Piège</span><div class="cb trap"></div></div>`:`<div class="zone tr"><span class="lb">Piège</span><span class="vide">vide</span></div>`;return h}
 function handHTML(){const P=G.pl[0];if(!P.hand.length)return'<span class="empty">Ta main est vide.</span>';
- return P.hand.map((id,i)=>{const d=D(id),ok=!busy&&playable(G,0,i).length;return`<button class="card ${ok?'ok':''} ${mode&&mode.i===i?'sel':''}" data-h="${i}" style="${sty(d)}"><span class="cost">${d.c}</span><span class="cn">${d.n}</span>${dots(d)}<span class="ct">${TY[d.t]}</span>${d.t==='creature'?`<span class="st"><b class="at">${d.a}</b><b class="hp">${d.h}</b></span>`:`<span class="cx">${d.tx||''}</span>`}</button>`}).join('')}
+ return P.hand.map((id,i)=>{const ok=myTurn()&&playable(G,0,i).length;return cardHTML(D(id),{attrs:`data-h="${i}" role="button"`,cls:(myTurn()?(ok?'ok':'off'):'')+(mode&&mode.i===i?' sel':'')})}).join('')}
+function hint(){if(G.over!=null)return'Partie terminée';if(mode)return mode.msg;if(G.turn!==0)return'Tour du bot…';if(busy)return'…';
+ if(canInk(G,0))return'① Touche une carte de ta main et pose-la en énergie.';
+ if(G.pl[0].hand.some((_,i)=>playable(G,0,i).length))return'② Joue tes cartes bleues, puis attaque avec tes créatures dorées.';
+ if(attackers().length)return'③ Attaque : touche une créature dorée ou « Tout attaquer ».';return'Plus rien à faire : termine ton tour.'}
 function render(){if(!G)return;
  $('oppBar').innerHTML=barHTML(1);$('myBar').innerHTML=barHTML(0);$('oppSup').innerHTML=supHTML(1);$('mySup').innerHTML=supHTML(0);
  $('oppBoard').innerHTML=boardHTML(1);$('myBoard').innerHTML=boardHTML(0);$('hand').innerHTML=handHTML();
- $('log').innerHTML=G.log.slice(-3).map(m=>`<div>${m}</div>`).join('');
- $('midBtn').innerHTML=mode?'<button class="btn ghost" id="cancelBtn">Annuler</button>':`<button class="btn" id="endBtn" ${G.turn!==0||busy||G.over!=null?'disabled':''}>${G.turn===0?'Fin du tour':'Tour du bot…'}</button>`;
- if(mode)$('log').innerHTML=`<div class="turn">${mode.msg}</div>`;
- if(G.over!=null)setTimeout(endScreen,700)}
+ for(const P of G.pl){for(const c of P.board)seen.add(c.u);for(const a of P.arts)seen.add('a'+a.u)}
+ $('log').innerHTML=`<div class="hint">${hint()}</div>${mode?'':`<div class="last">${G.log[G.log.length-1]||''}</div>`}`;
+ $('midBtn').innerHTML=mode?'<button class="btn ghost sm" id="cancelBtn">Annuler</button>':
+  (myTurn()&&attackers().length?'<button class="btn red sm" id="allBtn">Tout attaquer</button>':'')+`<button class="btn sm" id="endBtn" ${myTurn()?'':'disabled'}>${G.turn===0?'Fin du tour':'Bot…'}</button>`;
+ if(G.over!=null)setTimeout(endScreen,900)}
 
-function bigHTML(d,c,p){const kw=c?c.kw:(d.kw||{}),arm=c?c.arm:(kw.armure||0);const ks=Object.keys(kw).filter(k=>kw[k]&&k!=='armure');
- const kl=[...ks.map(k=>`<li><b>${KW[k]}</b> : ${KWT[k]}</li>`),arm?`<li><b>Armure ${arm}</b> : réduit chaque dégât subi de ${arm}.</li>`:''].join('');
- const stats=(d.t==='creature'||d.t==='fusion')?`<span class="chip">ATK ${c?atkOf(G,p,c):d.a}</span><span class="chip">PV ${c?c.hp+' / '+c.max:d.h}</span>`:'';
- const extra=[d.mat?`Fusion : une créature ${EL[d.mat[0]][0]} + une créature ${EL[d.mat[1]][0]}.`:'',c&&c.eq.length?'Équipée : '+c.eq.map(e=>D(e).n).join(', ')+'.':'',c&&c.sick&&p===G.turn?'Vient d\'arriver : attaquera au prochain tour.':'',c&&(c.frozen||c.noAtk&&p===G.turn)?'Gelée : ne peut pas attaquer ce tour-ci ou le prochain.':''].filter(Boolean).map(x=>`<p style="font-size:13px;color:#fffc">${x}</p>`).join('');
- return`<div class="big" style="${sty(d)}"><h3>${d.n}</h3><div class="line"><span class="chip">Coût ${d.c}</span><span class="chip">${TY[d.t]}</span>${els(d).map(e=>`<span class="chip" style="border-color:${EL[e][1]}">${EL[e][0]}</span>`).join('')}${stats}</div>${d.tx?`<p>${d.tx}</p>`:''}${kl?`<ul class="kwl">${kl}</ul>`:''}${extra}</div>`}
+// ===== effets visuels =====
+const R=sel=>{const e=document.querySelector(sel);return e?e.getBoundingClientRect():null};
+function floatNum(r,n){if(!r)return;const d=document.createElement('div');d.className='num';d.textContent=(n>0?'+':'')+n;d.style.color=n<0?'#ff6b5a':'#7dffa0';
+ d.style.left=r.left+r.width/2+'px';d.style.top=r.top+r.height/2+'px';document.body.append(d);
+ d.animate([{opacity:0,transform:'translate(-50%,-30%) scale(.6)'},{opacity:1,transform:'translate(-50%,-60%) scale(1.2)',offset:.2},{opacity:0,transform:'translate(-50%,-160%)'}],{duration:1000,easing:'ease-out'}).onfinish=()=>d.remove()}
+function ghost(r){const d=document.createElement('div');d.className='fly';Object.assign(d.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',borderRadius:'10px',background:'radial-gradient(circle,#ffd27a,#ff5a3a 45%,transparent 70%)'});
+ document.body.append(d);d.animate([{opacity:1,transform:'scale(.6)'},{opacity:0,transform:'scale(1.5)'}],{duration:600}).onfinish=()=>d.remove()}
+function snap(){const m=new Map();for(let p=0;p<2;p++){m.set('p'+p,G.pl[p].hp);for(const c of G.pl[p].board)m.set(c.u,{hp:c.hp,r:R(`[data-u="${c.u}"]`)})}return m}
+async function fx(fn,ms=420){const b=snap();fn();render();
+ for(const[k,v]of b){if(typeof k==='string'){const n=G.pl[+k[1]].hp;if(n!==v)floatNum(R('#av'+k[1]),n-v);continue}
+  const c=findC(G,k)[1];if(!c){if(v.r)ghost(v.r)}else if(c.hp!==v.hp)floatNum(R(`[data-u="${k}"]`),c.hp-v.hp)}
+ await wait(ms)}
+async function lunge(from,to){const a=document.querySelector(from),r1=R(from),r2=R(to);if(!a||!r2||RM)return;
+ const dx=(r2.left+r2.width/2-(r1.left+r1.width/2))*.75,dy=(r2.top+r2.height/2-(r1.top+r1.height/2))*.75;a.style.position='relative';a.style.zIndex=8;
+ await a.animate([{transform:'none'},{transform:`translate(${dx}px,${dy}px) scale(1.12)`,offset:.6},{transform:'none'}],{duration:480,easing:'ease-in-out'}).finished.catch(()=>{})}
+async function animInk(p,i){const id=G.pl[p].hand[i],from=p===0?R(`[data-h="${i}"]`):R('#av1'),to=R('#en'+p);
+ if(from&&to&&!RM){const fs=p===0?from.width/7.2:4.5,w=fs*7.2,h=fs*10,f=document.createElement('div');f.className='fly';
+  f.style.left=from.left+'px';f.style.top=from.top+'px';f.innerHTML=p===0?cardHTML(D(id),{fs:fs+'px'}):`<div class="cb" style="font-size:${fs}px"></div>`;document.body.append(f);
+  const src=p===0&&document.querySelector(`[data-h="${i}"]`);if(src)src.style.visibility='hidden';
+  const dx=to.left+to.width*.3-(from.left+w/2),dy=to.top+to.height/2-(from.top+h/2),s=30/w,mx=dx/2,my=dy/2-60;
+  if(p===0){await f.animate([{transform:'none'},{transform:`translate(${mx}px,${my}px) scale(${(1+s)/1.6}) rotateY(90deg)`}],{duration:260,easing:'ease-in',fill:'forwards'}).finished;f.innerHTML=`<div class="cb" style="font-size:${fs}px"></div>`}
+  await f.animate([{transform:p===0?`translate(${mx}px,${my}px) scale(${(1+s)/1.6}) rotateY(90deg)`:'none'},{transform:`translate(${dx}px,${dy}px) scale(${s}) rotateY(0deg)`}],{duration:p===0?300:520,easing:'ease-out',fill:'forwards'}).finished;f.remove()}
+ inkCard(G,p,i);render();const z=document.getElementById('en'+p);if(z&&!RM)z.animate([{transform:'scale(1)'},{transform:'scale(1.12)',boxShadow:'0 0 18px #58a6ff'},{transform:'scale(1)'}],{duration:450})}
+async function showcase(html,label){const s=$('show');s.innerHTML=`<div class="lbl">${label}</div>${html}`;s.classList.add('on');await wait(1100);s.classList.remove('on');await wait(200)}
+
+// ===== appui long : zoom =====
+let lp=null,swallow=false;
+function zoomHTML(el){if(el.dataset.u){const[p,c]=findC(G,+el.dataset.u);return c?cardHTML(D(c.id),{c,p,big:true}):''}
+ if(el.dataset.h!=null)return cardHTML(D(G.pl[0].hand[+el.dataset.h]),{big:true});
+ if(el.dataset.art){const[p,i]=el.dataset.art.split(':').map(Number);return cardHTML(D(G.pl[p].arts[i].id),{big:true})}
+ if(el.dataset.s){const q=el.dataset.s.split(':'),P=G.pl[+q[0]];if(q[1]==='t')return +q[0]===0?cardHTML(D(P.trap),{big:true})+'<div class="cap">Ton piège, face cachée. Il se déclenche tout seul pendant le tour adverse.</div>':'<div class="cb" style="font-size:min(30px,8vw)"></div><div class="cap">Piège adverse face cachée.</div>';return cardHTML(D(P.ench[+q[2]]),{big:true})}
+ if(el.dataset.z!=null){const P=G.pl[+el.dataset.z];return`<div class="cb" style="font-size:min(30px,8vw)"></div><div class="cap">${P.ink.length} carte${pl(P.ink.length)} en énergie, face cachée.</div>`}return''}
+$('app').addEventListener('pointerdown',e=>{const el=e.target.closest('[data-u],[data-h],[data-s],[data-art],[data-z]');if(!el||!G)return;
+ const st={x:e.clientX,y:e.clientY,on:false};st.t=setTimeout(()=>{const h=zoomHTML(el);if(!h)return;$('zoom').innerHTML=h;$('zoom').classList.add('on');st.on=true;if(navigator.vibrate)try{navigator.vibrate(12)}catch(_){}},380);lp=st});
+addEventListener('pointermove',e=>{if(lp&&!lp.on&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10){clearTimeout(lp.t);lp=null}});
+const endLp=()=>{if(!lp)return;clearTimeout(lp.t);if(lp.on){$('zoom').classList.remove('on');swallow=true;setTimeout(()=>swallow=false,450)}lp=null};
+addEventListener('pointerup',endLp);addEventListener('pointercancel',endLp);addEventListener('contextmenu',e=>e.preventDefault());
+
+// ===== feuilles =====
 function openSheet(h){$('sheet').innerHTML=h;$('sheetWrap').classList.remove('hidden')}
 function closeSheet(){$('sheetWrap').classList.add('hidden')}
-$('sheetWrap').onclick=e=>{if(e.target===$('sheetWrap'))closeSheet();const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;closeSheet();
- if(a==='close')return;
- if(a==='play'){const i=+b.dataset.i,ts=playable(G,0,i);if(ts.length===1&&ts[0]===null){play(G,0,i,null);render()}else{const d=D(G.pl[0].hand[i]);mode={i,targets:ts,msg:d.t==='enchant'?'Zone pleine : touche l\'enchantement à sacrifier':'Choisis une cible pour '+d.n};render()}}
- if(a==='ink'){inkCard(G,0,+b.dataset.i);render()}
- if(a==='atk'){const u=+b.dataset.u;mode={u,targets:atkTargets(G,0,findC(G,u)[1]),msg:'Choisis la cible de l\'attaque'};render()}
- if(a==='fuse'){fuse(G,0,b.dataset.f);render()}
- if(a==='menu'){$('menu').classList.remove('hidden')}
- if(a==='again')start()};
+const bigC=(d,c,p)=>`<div class="big">${cardHTML(d,{c,p,big:true})}</div>`;
 const btns=(main,label,ok,attrs,why,more='')=>`${why?`<div class="why">${why}</div>`:''}<div class="row"><button class="btn ghost" data-a="close">Fermer</button>${more}${main?`<button class="btn" data-a="${main}" ${attrs} ${ok?'':'disabled'}>${label}</button>`:''}</div>`;
+function resolvePending(v){if(pending){const r=pending;pending=null;r(v)}}
+$('sheetWrap').onclick=async e=>{if(e.target===$('sheetWrap')){if(!pending)closeSheet();return}const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;closeSheet();
+ if(a==='blk')return resolvePending(+b.dataset.u);if(a==='noblk')return resolvePending(null);
+ if(a==='close')return;
+ if(a==='play'){const i=+b.dataset.i,ts=playable(G,0,i);if(ts.length===1&&ts[0]===null){await fx(()=>play(G,0,i,null))}else{const d=D(G.pl[0].hand[i]);mode={i,targets:ts,msg:d.t==='enchant'?'Zones pleines : touche l\'enchantement à sacrifier.':'Touche la cible de '+d.n+'.'};render()}}
+ if(a==='ink'){busy=true;await animInk(0,+b.dataset.i);busy=false;render()}
+ if(a==='atkT'){const t=b.dataset.k==='p'?{k:'p',p:1}:{k:'c',u:+b.dataset.t};busy=true;render();await doAttack(0,+b.dataset.u,t);busy=false;render()}
+ if(a==='all'){busy=true;render();let x;while(G.over==null&&(x=nextAllAttack(G,0)))await doAttack(0,x.u,x.t);busy=false;render()}
+ if(a==='fuse'){await fx(()=>fuse(G,0,b.dataset.f))}
+ if(a==='menu')$('menu').classList.remove('hidden');
+ if(a==='again')start()};
 
-$('app').onclick=e=>{if(!G)return;const el=e.target.closest('[data-u],[data-h],[data-pl],[data-s],[data-art],#endBtn,#fuseBtn,#cancelBtn,#log');if(!el)return;
+function openAttack(c){const T=atkTargets(G,0,c),n=atkOf(G,0,c);let h=`<h3>Attaquer avec ${D(c.id).n}</h3><div style="color:#d5cbe3;font-size:13.5px">Choisis ce que tu attaques.</div><div class="opts">`;
+ for(const t of T){if(t.k==='p'){const B=blockersFor(G,1,c);h+=`<button class="opt" data-a="atkT" data-u="${c.u}" data-k="p"><span class="ico">B</span><div><b>Le bot : −${n} PV</b><span>${B.length?`Il peut bloquer avec ${B.length} créature${pl(B.length)}.`:'Il ne peut pas bloquer.'}</span></div></button>`}
+  else{const d=findC(G,t.u)[1],{x,y}=preview(G,0,c,1,d),kills=x>=d.hp,dies=y>=c.hp;
+   h+=`<button class="opt ${kills&&!dies?'good':dies&&!kills?'bad':''}" data-a="atkT" data-u="${c.u}" data-k="c" data-t="${d.u}"><span class="ico c" style="${sty(D(d.id))}"></span><div><b>${D(d.id).n} (${atkOf(G,1,d)}/${d.hp})${d.kw.gardien?' · Gardien':''}</b><span>Tu infliges ${x}, tu reçois ${y}.${kills?' Elle est détruite.':''}${dies?' Ta créature est détruite.':''}</span></div></button>`}}
+ if(!T.some(t=>t.k==='p'))h+=`<div class="why">Un Gardien protège le bot : il faut l'attaquer d'abord.</div>`;
+ openSheet(h+'</div>'+btns())}
+function askBlock(c,B){return new Promise(res=>{pending=res;const n=atkOf(G,1,c);
+ let h=`<h3>${D(c.id).n} t'attaque !</h3><div style="color:#d5cbe3;font-size:13.5px">Elle va t'infliger ${n} dégât${pl(n)}. Tu peux la bloquer avec une de tes créatures.</div><div class="opts">`;
+ for(const b of B){const{x,y}=preview(G,1,c,0,b),dies=x>=b.hp,kills=y>=c.hp;
+  h+=`<button class="opt ${kills&&!dies?'good':dies&&!kills?'bad':''}" data-a="blk" data-u="${b.u}"><span class="ico c" style="${sty(D(b.id))}"></span><div><b>Bloquer avec ${D(b.id).n} (${atkOf(G,0,b)}/${b.hp})</b><span>Tu infliges ${y}, tu reçois ${x}.${kills?' Elle est détruite.':''}${dies?' Ta créature est détruite.':''}</span></div></button>`}
+ h+=`<button class="opt" data-a="noblk"><span class="ico" style="background:linear-gradient(145deg,#d7863b,#7a2f1d)">T</span><div><b>Ne pas bloquer</b><span>Tu perds ${n} PV (il t'en restera ${G.pl[0].hp-n}).</span></div></button></div>`;openSheet(h)})}
+async function doAttack(p,u,t){const o=1-p;let alive=false;await fx(()=>{alive=declareAttack(G,p,u)},150);if(!alive||G.over!=null)return;
+ const c=findC(G,u)[1];let blk=null;
+ if(t.k==='p'){const B=blockersFor(G,o,c);if(B.length)blk=o===1?botBlock(G,1,c,0):await askBlock(c,B)}
+ if(blk!=null&&o===1){toast('Le bot bloque avec '+D(findC(G,blk)[1].id).n);await wait(600)}
+ await lunge(`[data-u="${u}"]`,blk!=null?`[data-u="${blk}"]`:t.k==='p'?'#av'+o:`[data-u="${t.u}"]`);
+ await fx(()=>resolveAttack(G,p,u,t,blk),380)}
+
+$('app').onclick=async e=>{if(swallow){swallow=false;return}if(!G)return;const el=e.target.closest('[data-u],[data-h],[data-pl],[data-s],[data-art],[data-z],#endBtn,#allBtn,#fuseBtn,#cancelBtn,#log');if(!el)return;
  if(mode){let t=null;if(el.dataset.u&&isT('c',+el.dataset.u))t={k:'c',u:+el.dataset.u};else if(el.dataset.pl&&isT('p',+el.dataset.pl))t={k:'p',p:+el.dataset.pl};
   else if(el.dataset.s){const q=el.dataset.s.split(':');if(q[0]==='0'&&q[1]==='e'&&isE(0,+q[2]))t={k:'e',i:+q[2]}}
-  const m=mode;mode=null;if(t){if(m.u!=null)attack(G,0,m.u,t);else play(G,0,m.i,t)}render();return}
- if(el.id==='endBtn'){if(G.turn===0&&!busy){endTurn(G);render();botTurn()}return}
- if(el.id==='log'){openSheet(`<h3 style="font-family:Cinzel;margin:0 0 10px">Journal</h3><div style="font-size:14px;color:#ddd3ea">${G.log.slice().reverse().map(m=>`<div style="padding:4px 0;border-bottom:1px solid #ffffff10">${m}</div>`).join('')}</div>${btns()}`);return}
- if(el.id==='fuseBtn'){const P=G.pl[0];openSheet(`<h3 style="font-family:Cinzel;margin:0 0 10px">Extra deck (${P.fusion.length} cartes)</h3><div class="fl">${P.fusion.length?[...new Set(P.fusion)].map(f=>{const m=fuseMats(G,0,f);return bigHTML(D(f))+`<button class="btn" data-a="fuse" data-f="${f}" ${m&&!busy?'':'disabled'}>${m?`Fusionner ${D(m[0].id).n} + ${D(m[1].id).n}`:'Conditions non remplies'}</button>`}).join(''):'<p>Ta réserve est vide.</p>'}</div>${btns()}`);return}
- if(el.dataset.h!=null){const i=+el.dataset.h,d=D(G.pl[0].hand[i]),why=busy?'Attends la fin du tour du bot':whyNot(G,0,i);const ink=!busy&&canInk(G,0)?`<button class="btn ghost" data-a="ink" data-i="${i}">En énergie</button>`:'';openSheet(bigHTML(d)+btns('play','Jouer',!why,`data-i="${i}"`,why,ink));return}
- if(el.dataset.u){const[p,c]=findC(G,+el.dataset.u);const ok=p===0&&!busy&&atkTargets(G,0,c).length;openSheet(bigHTML(D(c.id),c,p)+btns(p===0?'atk':'','Attaquer',ok,`data-u="${c.u}"`,p===0&&!ok&&G.turn===0?(c.done?'Elle a déjà attaqué ce tour.':c.sick?'Elle vient d\'arriver.':c.noAtk?'Elle est gelée.':''):''));return}
- if(el.dataset.art){const[p,i]=el.dataset.art.split(':').map(Number);openSheet(bigHTML(D(G.pl[p].arts[i].id))+btns());return}
- if(el.dataset.s){const q=el.dataset.s.split(':'),p=+q[0],P=G.pl[p],x=q[1]==='t'?{id:P.trap,down:true}:{id:P.ench[+q[2]],down:false};if(x.down&&p===1){openSheet(`<div class="big" style="--c1:#4a3866;--c2:#2a2038"><h3>Carte face cachée</h3><p>Un piège adverse. Il se déclenchera tout seul pendant ton tour si sa condition est remplie.</p></div>${btns()}`);return}openSheet(bigHTML(D(x.id))+(x.down?'<p class="why" style="color:#d8c8f0">Posé face cachée. Il se déclenchera pendant le tour adverse.</p>':'')+btns());return}
+  const m=mode;if(!t&&el.id!=='cancelBtn')return;mode=null;if(t)await fx(()=>play(G,0,m.i,t));else render();return}
+ if(el.id==='endBtn'){if(myTurn()){endTurn(G);render();botTurn()}return}
+ if(el.id==='allBtn'){const A=attackers(),tot=A.reduce((s,c)=>s+atkOf(G,0,c),0);openSheet(`<h3>Tout attaquer ?</h3><div style="color:#d5cbe3;font-size:14px">Tes ${A.length} créature${pl(A.length)} prête${pl(A.length)} (${A.map(c=>D(c.id).n).join(', ')}) attaquent le bot, jusqu'à ${tot} dégât${pl(tot)}. Si un Gardien le protège, elles l'attaquent d'abord. Le bot peut bloquer.</div><div class="why" style="color:#d5cbe3">Attention : tes attaquantes seront engagées. Elles ne pourront pas bloquer au tour du bot (mais le bot ne pourra pas les attaquer non plus).</div><div class="row"><button class="btn ghost" data-a="close">Annuler</button><button class="btn red" data-a="all">Attaquer</button></div>`);return}
+ if(el.id==='log'){openSheet(`<h3>Journal</h3><div style="font-size:14px;color:#ddd3ea">${G.log.slice().reverse().map(m=>`<div style="padding:4px 0;border-bottom:1px solid #ffffff10">${m}</div>`).join('')}</div>${btns()}`);return}
+ if(el.id==='fuseBtn'){const P=G.pl[0];openSheet(`<h3>Extra deck (${P.fusion.length} cartes)</h3><div class="fl">${P.fusion.length?[...new Set(P.fusion)].map(f=>{const m=fuseMats(G,0,f);return`<div style="display:flex;gap:12px;align-items:center">${cardHTML(D(f),{fs:'11px'})}<div style="flex:1"><div style="font-size:13px;color:#d5cbe3;margin-bottom:8px">${D(f).tx||''} Fusion : ${EL[D(f).mat[0]][0]} + ${EL[D(f).mat[1]][0]}.</div><button class="btn" style="width:100%" data-a="fuse" data-f="${f}" ${m&&myTurn()?'':'disabled'}>${m?`Fusionner ${D(m[0].id).n} + ${D(m[1].id).n}`:'Conditions non remplies'}</button></div></div>`}).join(''):'<p>Ta réserve est vide.</p>'}</div>${btns()}`);return}
+ if(el.dataset.h!=null){const i=+el.dataset.h,d=D(G.pl[0].hand[i]),why=G.turn!==0||busy?'Attends ton tour.':whyNot(G,0,i);const ink=myTurn()&&canInk(G,0)?`<button class="btn ghost" data-a="ink" data-i="${i}">En énergie</button>`:'';openSheet(bigC(d)+btns('play','Jouer',!why,`data-i="${i}"`,why,ink));return}
+ if(el.dataset.u){const[p,c]=findC(G,+el.dataset.u);if(p===0&&myTurn()&&atkTargets(G,0,c).length){openAttack(c);return}
+  openSheet(bigC(D(c.id),c,p)+btns('','',false,'',p===0&&G.turn===0?(c.done?'Elle est engagée : elle a déjà attaqué ce tour.':c.sick?'Mal d\'invocation : elle attaquera au prochain tour.':c.noAtk?'Elle est gelée.':''):''));return}
+ if(el.dataset.art){const[p,i]=el.dataset.art.split(':').map(Number);openSheet(bigC(D(G.pl[p].arts[i].id))+btns());return}
+ if(el.dataset.z!=null){const p=+el.dataset.z,P=G.pl[p];openSheet(`<h3>Zone Énergie ${p?'du bot':''}</h3><div style="font-size:14px;color:#ddd3ea">${P.ink.length} carte${pl(P.ink.length)} posée${pl(P.ink.length)} face cachée : ${P.en} énergie disponible sur ${maxEn(P)} ce tour-ci. Chaque carte donne 1 énergie, rechargée à chaque tour.${p===0&&P.ink.length?`<p>Tes cartes : ${P.ink.map(x=>D(x).n).join(', ')}.</p>`:''}</div>${btns()}`);return}
+ if(el.dataset.s){const q=el.dataset.s.split(':'),p=+q[0],P=G.pl[p];if(q[1]==='t'){if(p===1){openSheet(`<h3>Piège face cachée</h3><div style="font-size:14px;color:#ddd3ea">Un piège adverse. Il se déclenchera tout seul pendant ton tour si sa condition est remplie.</div>${btns()}`);return}
+  openSheet(bigC(D(P.trap))+'<div class="why" style="color:#d8c8f0">Posé face cachée : il se déclenchera tout seul pendant le tour adverse.</div>'+btns());return}
+  openSheet(bigC(D(P.ench[+q[2]]))+btns());return}
 };
 
 async function botTurn(){busy=true;render();let n=0;
- while(G.turn===1&&G.over==null&&n++<40){await wait(750);const a=choose(G,1);if(!a)break;act(G,1,a);render()}
- if(G.over==null){await wait(500);endTurn(G)}busy=false;render()}
+ while(G.turn===1&&G.over==null&&n++<40){await wait(600);const a=choose(G,1);if(!a)break;
+  if(a.t==='ink')await animInk(1,a.i);
+  else if(a.t==='play'){const d=D(G.pl[1].hand[a.i]);await showcase(d.t==='piege'?'<div class="cb"></div>':cardHTML(d,{big:true}),d.t==='piege'?'Le bot pose un piège face cachée':'Le bot joue');await fx(()=>act(G,1,a))}
+  else if(a.t==='fuse'){await showcase(cardHTML(D(a.f),{big:true}),'Le bot fusionne');await fx(()=>act(G,1,a))}
+  else await doAttack(1,a.u,a.tg)}
+ if(G.over==null){await wait(400);endTurn(G)}busy=false;render()}
 function endScreen(){if(!$('sheetWrap').classList.contains('hidden')&&$('sheet').querySelector('.end'))return;const win=G.over===0;
  openSheet(`<div class="end" style="text-align:center"><h2 style="color:${win?'var(--gold)':'var(--red)'}">${win?'Victoire !':'Défaite'}</h2><p style="color:var(--mute)">Niveau ${G.level} · ${G.turnNo} tours · tes PV : ${Math.max(0,G.pl[0].hp)}, PV du bot : ${Math.max(0,G.pl[1].hp)}</p><div class="row"><button class="btn ghost" data-a="menu">Menu</button><button class="btn" data-a="again">Rejouer</button></div></div>`)}
 }

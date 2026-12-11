@@ -31,14 +31,34 @@ jobs:
           npm ci
           npx cap add android
           npx capacitor-assets generate --android
-          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"0.2.${{ github.run_number }}\"/" android/app/build.gradle
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"0.3.${{ github.run_number }}\"/" android/app/build.gradle
           grep -n "versionCode\|versionName" android/app/build.gradle
-      - name: Compiler l'APK
-        working-directory: android
+      # Clé de signature gardée d'une compilation à l'autre (cache GitHub), pour que chaque
+      # nouvelle version s'installe par-dessus l'ancienne sans désinstaller.
+      - name: Récupérer la clé de signature
+        id: key
+        uses: actions/cache@v4
+        with:
+          path: ~/.eclats-key
+          key: eclats-signing-key-v1
+      - name: Créer la clé de signature (première fois seulement)
+        if: steps.key.outputs.cache-hit != 'true'
         run: |
-          ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../docs/eclats-elementaires.apk
-          ls -la ../docs/eclats-elementaires.apk
+          mkdir -p ~/.eclats-key
+          openssl rand -hex 24 > ~/.eclats-key/pass
+          PW=$(cat ~/.eclats-key/pass)
+          keytool -genkeypair -keystore ~/.eclats-key/eclats.keystore -alias eclats -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "$PW" -keypass "$PW" -dname "CN=Eclats Elementaires"
+      - name: Compiler et signer l'APK
+        run: |
+          (cd android && ./gradlew assembleRelease --no-daemon)
+          BT="$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)"
+          "$BT/zipalign" -f -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk /tmp/aligned.apk
+          PW=$(cat ~/.eclats-key/pass)
+          "$BT/apksigner" sign --ks ~/.eclats-key/eclats.keystore --ks-key-alias eclats --ks-pass "pass:$PW" --key-pass "pass:$PW" \
+            --out docs/eclats-elementaires.apk /tmp/aligned.apk
+          "$BT/apksigner" verify --print-certs docs/eclats-elementaires.apk | head -3
+          ls -la docs/eclats-elementaires.apk
       - name: Mettre l'APK dans la page de téléchargement (Releases)
         env:
           GH_TOKEN: ${{ github.token }}
