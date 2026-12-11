@@ -281,7 +281,7 @@ const CARDS={
  pyra:{n:'Pyra, reine des dragons',st:'Dragon',t:'creature',cmd:1,el:'feu',e2:'acier',c:0,a:5,h:5,kw:{vol:1},r:'m',tx:'Arrivée : crée deux jetons Dragonneau 1/1 avec Vol.',ord:'Si tu contrôles au moins 3 Dragons, inflige 1 dégât au joueur adverse.',wk:'Tu contrôles au moins 2 Dragons.'},
  vaelis:{n:'Vaëlis, gardienne des brumes',st:'Sentinelle',t:'creature',cmd:1,el:'eau',e2:'glace',c:0,a:3,h:4,kw:{gel:1},r:'m',tx:'Arrivée : gèle deux créatures adverses au hasard.',ord:'Si une créature adverse est gelée, pioche 1 carte.',wk:'Tu as au moins 6 cartes en énergie.'},
  borak:{n:'Borak, bouclier de l\'aube',st:'Paladin',t:'creature',cmd:1,el:'terre',e2:'lumiere',c:0,a:4,h:6,kw:{gardien:1},r:'m',tx:'Arrivée : crée un jeton Rempart 0/3 avec Gardien.',ord:'Si l\'adversaire a 6 cartes ou plus en main, il défausse une carte au hasard.',wk:'L\'adversaire a 2 cartes ou moins en main.'},
- sylfe:{n:'Sylfe, reine des orages',st:'Esprit',t:'creature',cmd:1,el:'vent',e2:'elec',c:0,a:4,h:4,kw:{vol:1},r:'m',tx:'Arrivée : gagne 2 Charge.',ord:'Gagne 1 Charge.',wk:'Tu as au moins 3 Charge.'},
+ sylfe:{n:'Sylfe, reine des orages',st:'Esprit',t:'creature',cmd:1,el:'vent',e2:'elec',c:0,a:4,h:4,kw:{vol:1},r:'m',tx:'Arrivée : gagne 2 Charge.',ord:'Gagne 1 Charge.',wk:'Tu as au moins 4 Charge.'},
  rhino:{n:'Rhinocéros de lave',st:'Bête',t:'creature',el:'feu',e2:'terre',c:4,a:4,h:4,kw:{perce:1},r:'u'},
  herisson:{n:'Hérisson des glaces',st:'Bête',t:'creature',el:'eau',e2:'glace',c:2,a:1,h:3,kw:{riposte:1},r:'c'},
  corail:{n:'Gardien de corail',st:'Esprit des eaux',t:'creature',el:'eau',c:3,a:2,h:4,kw:{riposte:1},r:'c'},
@@ -324,7 +324,7 @@ const CARDS={
  chacal:{n:'Chacal des ombres',st:'Bête',t:'creature',el:'vent',e2:'tenebres',c:2,a:2,h:2,kw:{drain:1},r:'c'},
  rite:{n:'Rite de la meute',st:'Sacrifice',t:'rituel',el:'terre',e2:'tenebres',c:3,tx:'Sacrifie une de tes créatures : crée deux jetons Loup des steppes 2/2.',r:'u'},
  hurleur:{n:'Hurleur nocturne',st:'Bête',t:'creature',el:'terre',e2:'tenebres',c:3,a:2,h:1,tx:'Dernier souffle : crée un jeton Loup des steppes 2/2.',r:'u'},
- zephine:{n:'Zéphine, alchimiste du chaos',st:'Alchimiste',t:'creature',cmd:1,el:'eau',e2:'chaos',c:0,a:5,h:6,r:'m',tx:'Arrivée : retire toute ta Vapeur et inflige autant de dégâts répartis au hasard entre les créatures adverses.',ord:'Gagne 1 Vapeur.',wk:'Tu as au moins 5 Vapeur.'},
+ zephine:{n:'Zéphine, alchimiste du chaos',st:'Alchimiste',t:'creature',cmd:1,el:'eau',e2:'chaos',c:0,a:5,h:6,r:'m',tx:'Arrivée : retire toute ta Vapeur et inflige autant de dégâts répartis au hasard entre les créatures adverses.',ord:'Gagne 1 Vapeur.',wk:'Tu as au moins 4 Vapeur.'},
  morvak:{n:'Morvak, seigneur de la meute',st:'Seigneur',t:'creature',cmd:1,el:'terre',e2:'tenebres',c:0,a:4,h:5,kw:{drain:1},r:'m',tx:'Arrivée : ramène sur le terrain la créature de coût 4 ou moins la plus forte de ton cimetière.',ord:'Meule 1.',wk:'Ton cimetière contient au moins 10 cartes.'},
  bouilloire:{n:'Bouilloire vivante',st:'Élémentaire',t:'creature',el:'eau',arch:'zephine',c:2,a:1,h:3,tx:'Au début de ton tour : gagne 1 Vapeur.',r:'c'},
  source:{n:'Source chaude',st:'Lieu',t:'artefact',el:'eau',arch:'zephine',c:2,tx:'Au début de ton tour : gagne 1 Vapeur. Activer (retire 2 Vapeur, une fois par tour) : pioche 1 carte.',r:'u'},
@@ -805,7 +805,7 @@ function abilWhy(g,p,k){const id=abilId(g,p,k),P=g.pl[p];if(!id)return'Effet int
  if(A.c>P.en)return'Pas assez d\'énergie.';if(A.v&&(P.vap||0)<A.v)return`Il te faut ${A.v} Vapeur.`;if(A.ch&&(P.chg||0)<A.ch)return`Il te faut ${A.ch} Charge.`;const w=A.why?A.why(g,p):'';if(w)return w;if(!abilTargets(g,p,k).length)return A.tg==='ownC'?'Il te faut une créature.':'Aucune cible possible.';return''}
 function activate(g,p,k,t){const id=abilId(g,p,k),A=ABIL[id],P=g.pl[p];P.en-=A.c;if(A.v)P.vap-=A.v;if(A.ch)P.chg-=A.ch;(P.used=P.used||[]).push(k);A.run(g,p,t);cleanup(g)}
 
-const WAKE={pyra:(g,p)=>g.pl[p].board.filter(isDragon).length>=2,vaelis:(g,p)=>maxEn(g.pl[p])>=6,borak:(g,p)=>g.pl[1-p].hand.length<=2,sylfe:(g,p)=>(g.pl[p].chg||0)>=3,zephine:(g,p)=>(g.pl[p].vap||0)>=5,morvak:(g,p)=>g.pl[p].grave.length>=10,ilyra:(g,p)=>g.pl[p].grave.filter(id=>['ephemere','rituel'].includes(D(id).t)).length>=5};
+const WAKE={pyra:(g,p)=>g.pl[p].board.filter(isDragon).length>=2,vaelis:(g,p)=>maxEn(g.pl[p])>=6,borak:(g,p)=>g.pl[1-p].hand.length<=2,sylfe:(g,p)=>(g.pl[p].chg||0)>=4,zephine:(g,p)=>(g.pl[p].vap||0)>=4,morvak:(g,p)=>g.pl[p].grave.length>=10,ilyra:(g,p)=>g.pl[p].grave.filter(id=>['ephemere','rituel'].includes(D(id).t)).length>=5};
 function wakeWhy(g,p){const P=g.pl[p],C=P.cmd;if(!C)return'Pas de commandant.';if(C.at!=='zone')return'Il est déjà sur le terrain.';if(g.over!=null||g.turn!==p)return'Seulement pendant ton tour.';
  if((P.used||[]).includes('cmd'))return'Il est engagé : tu as déjà utilisé son Ordre ce tour-ci.';if(C.tired)return`Il se remet de sa défaite : encore ${C.tired} tour${C.tired>1?'s':''} avant de pouvoir s'éveiller.`;
  if(slots(P)>=MAXZ)return'Plus de place sur le terrain.';if(!WAKE[C.id](g,p))return'Condition d\'éveil pas encore remplie : '+D(C.id).wk;return''}
