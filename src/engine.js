@@ -50,6 +50,10 @@ const CARDS={
  mere:{n:'Mère des essaims',st:'Insecte',t:'creature',el:'vent',c:4,a:1,h:2,tx:'Arrivée : crée deux jetons Essaim 1/1 avec Vol (Vent).',r:'r'},
  sculpteur:{n:'Sculpteur de pierre',st:'Artisan',t:'creature',el:'terre',c:3,a:2,h:2,tx:'Activer (2 énergie, une fois par tour) : crée un jeton Rempart 0/3 avec Gardien (Terre).',r:'u'},
  chef:{n:'Chef de meute',st:'Guerrier',t:'creature',el:'feu',e2:'acier',c:3,a:2,h:3,tx:'Tes jetons ont +1 ATK.',r:'u'},
+ pyra:{n:'Pyra, forgeronne des cendres',st:'Forgeronne',t:'creature',cmd:1,el:'feu',e2:'acier',c:0,a:5,h:4,kw:{celerite:1},r:'m',tx:'Arrivée : inflige 2 dégâts au joueur adverse.',ord:'Inflige 1 dégât au joueur adverse.',wk:'Ton cimetière contient au moins 4 cartes.'},
+ vaelis:{n:'Vaëlis, gardienne des brumes',st:'Sentinelle',t:'creature',cmd:1,el:'eau',e2:'glace',c:0,a:4,h:6,kw:{gel:1},r:'m',tx:'Arrivée : gèle toutes les créatures adverses.',ord:'Rends 2 PV à ton joueur.',wk:'Tu as au moins 5 cartes en énergie.'},
+ borak:{n:'Borak, bouclier de l\'aube',st:'Paladin',t:'creature',cmd:1,el:'terre',e2:'lumiere',c:0,a:3,h:7,kw:{gardien:1},r:'m',tx:'Arrivée : crée un jeton Rempart 0/3 avec Gardien.',ord:'Tes créatures récupèrent 1 PV.',wk:'Tu contrôles au moins 3 cartes sur le terrain.'},
+ sylfe:{n:'Sylfe, reine des orages',st:'Esprit',t:'creature',cmd:1,el:'vent',e2:'elec',c:0,a:4,h:4,kw:{vol:1},r:'m',tx:'Arrivée : pioche 2 cartes.',ord:'Inflige 1 dégât à une créature adverse au hasard.',wk:'Le joueur adverse a 14 PV ou moins.'},
  titanTok:{n:'Titan de magma',st:'Géant',t:'creature',el:'feu',c:0,a:7,h:7,kw:{gardien:1},token:1},
  salamTok:{n:'Salamandrin',st:'Salamandre',t:'creature',el:'feu',c:0,a:1,h:1,token:1},
  loupTok:{n:'Loup des steppes',st:'Bête',t:'creature',el:'terre',c:0,a:2,h:2,token:1},
@@ -59,6 +63,7 @@ const CARDS={
 const DECK_COUNTS={nid:1,appel:2,mere:2,sculpteur:2,chef:1,salamandre:2,loup:2,ondine:2,tortue:1,golem:1,sanglier:2,faucon:2,esprit:2,chevalier:2,pretresse:2,rodeur:1,diablotin:1,anguille:2,trait:2,reflux:1,souffle:1,eclair:1,aura:1,sanctuaire:1,ronces:1,druide:2,braise:2,chaman:2,forge:1,puits:1,cercle:1,miroir:1,voile:2,embuscade:2,titan:1,offrande:2,totem:2,prisme:1,lame:1,ailes:1};
 const EXTRA_COUNTS={hydre:2,colosse:2,leviathan:2,wyverne:2,phenix:2};
 const expand=o=>Object.entries(o).flatMap(([k,n])=>Array(n).fill(k));
+const CMDS=['pyra','vaelis','borak','sylfe'];
 const DECK=expand(DECK_COUNTS),FUSIONS=expand(EXTRA_COUNTS);
 
 const D=id=>CARDS[id];
@@ -68,11 +73,11 @@ const adv=(a,b)=>els(D(a.id)).some(x=>els(D(b.id)).includes(BEATS[x]))?1:0;
 const rnd=n=>Math.floor(Math.random()*n);
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 
-function newPlayer(name){return{name,hp:20,ink:[],inked:false,en:0,deck:shuffle(DECK.slice()),hand:[],board:[],arts:[],ench:[],trap:null,grave:[],fusion:FUSIONS.slice()}}
+function newPlayer(name,cmd){return{name,cmd:{id:cmd||CMDS[rnd(CMDS.length)],at:'zone',tired:false},hp:20,ink:[],inked:false,en:0,deck:shuffle(DECK.slice()),hand:[],board:[],arts:[],ench:[],trap:null,grave:[],fusion:FUSIONS.slice()}}
 const maxEn=P=>P.ink.length;
 const slots=P=>P.board.length+P.arts.length;
-function newGame(level,names=['Toi','Bot']){
- const g={pl:[newPlayer(names[0]),newPlayer(names[1])],turn:0,turnNo:0,over:null,log:[],uid:1,sim:false,level};
+function newGame(level,names=['Toi','Bot'],cmds=[]){
+ const g={pl:[newPlayer(names[0],cmds[0]),newPlayer(names[1],cmds[1])],turn:0,turnNo:0,over:null,log:[],uid:1,sim:false,level};
  for(const P of g.pl)for(let i=0;i<7;i++)P.hand.push(P.deck.pop());
  g.first=rnd(2);log(g,`${g.pl[g.first].name} commence.`);startTurn(g,g.first);return g}
 function log(g,m){if(!g.sim){g.log.push(m);if(g.log.length>80)g.log.shift()}}
@@ -89,9 +94,10 @@ function makeToken(g,p,id,n=1){const P=g.pl[p];let k=0;for(let i=0;i<n;i++){if(s
 function hurt(g,p,c,n){const k=Math.max(0,n-c.arm);c.hp-=k;return k}
 function heal(g,p,n){const P=g.pl[p];P.hp=Math.min(30,P.hp+n)}
 function cleanup(g){
- for(let p=0;p<2;p++){const P=g.pl[p];P.board=P.board.filter(c=>{if(c.hp>0)return true;log(g,`${D(c.id).n} est détruite.`);if(!D(c.id).token)P.grave.push(c.id);P.grave.push(...c.eq);return false})}
+ for(let p=0;p<2;p++){const P=g.pl[p];P.board=P.board.filter(c=>{if(c.hp>0)return true;log(g,`${D(c.id).n} est détruite.`);if(D(c.id).cmd){toZone(P,c);return false}if(!D(c.id).token)P.grave.push(c.id);P.grave.push(...c.eq);return false})}
  const[a,b]=g.pl;if(g.over==null&&(a.hp<=0||b.hp<=0))g.over=(a.hp<=0&&b.hp<=0)?1-g.turn:(a.hp<=0?1:0)}
-function removeC(g,p,c,where){const P=g.pl[p];P.board=P.board.filter(x=>x!==c);P.grave.push(...c.eq);if(D(c.id).token)return;if(where==='hand'&&D(c.id).t==='fusion'){P.fusion.push(c.id);return}if(where==='hand'&&P.hand.length<10)P.hand.push(c.id);else P.grave.push(c.id)}
+function toZone(P,c){P.grave.push(...c.eq);P.cmd.at='zone';P.cmd.tired=true}
+function removeC(g,p,c,where){const P=g.pl[p];P.board=P.board.filter(x=>x!==c);if(D(c.id).cmd){toZone(P,c);return}P.grave.push(...c.eq);if(D(c.id).token)return;if(where==='hand'&&D(c.id).t==='fusion'){P.fusion.push(c.id);return}if(where==='hand'&&P.hand.length<10)P.hand.push(c.id);else P.grave.push(c.id)}
 
 const CRI={
  mere(g,p){makeToken(g,p,'essaimTok',2)},
@@ -102,6 +108,10 @@ const CRI={
   if(t.k==='p'){g.pl[t.p].hp-=2;log(g,`Le Diablotin frappe ${g.pl[t.p].name} (−2 PV).`)}else{const[q,d]=findC(g,t.u);hurt(g,q,d,2);log(g,`Le Diablotin frappe ${D(d.id).n}.`)}},
  hydre(g,p){for(const d of g.pl[1-p].board)hurt(g,1-p,d,2);log(g,'L\'Hydre ébouillante les créatures adverses.')},
  leviathan(g,p){draw(g,p,2)},
+ pyra(g,p){g.pl[1-p].hp-=2;log(g,`Pyra frappe ${g.pl[1-p].name} (−2 PV).`)},
+ vaelis(g,p){for(const d of g.pl[1-p].board)d.frozen=true;log(g,'Vaëlis gèle les créatures adverses.')},
+ borak(g,p){makeToken(g,p,'rempartTok',1)},
+ sylfe(g,p){draw(g,p,2)},
  phenix(g,p){g.pl[1-p].hp-=2;log(g,`Le Phénix brûle ${g.pl[1-p].name} (−2 PV).`)}
 };
 const SPELL={
@@ -210,9 +220,13 @@ const ABIL={
  chaman:{c:1,why:(g,p)=>maxEn(g.pl[p])>=4?'':'Il te faut au moins 4 cartes en énergie.',run(g,p){draw(g,p);log(g,`${g.pl[p].name} active le Chaman : pioche 1 carte.`)}},
  forge:{c:2,tg:'ownC',run(g,p,t){const[,c]=findC(g,t.u);c.atk++;log(g,`Forge des éclats : ${D(c.id).n} gagne +1 ATK.`)}},
  puits:{c:0,tg:'ink',why:(g,p)=>maxEn(g.pl[p])>=4?'':'Il te faut au moins 4 cartes en énergie.',run(g,p,t){const P=g.pl[p],id=P.ink.splice(t.i,1)[0];if(P.hand.length<10)P.hand.push(id);else P.grave.push(id);P.en=Math.min(P.en,maxEn(P));log(g,`${P.name} reprend une carte de sa zone Énergie.`)}},
+ pyra:{c:0,run(g,p){g.pl[1-p].hp-=1;log(g,`Ordre de Pyra : ${g.pl[1-p].name} −1 PV.`)}},
+ vaelis:{c:0,run(g,p){heal(g,p,2);log(g,`Ordre de Vaëlis : ${g.pl[p].name} +2 PV.`)}},
+ borak:{c:0,run(g,p){for(const c of g.pl[p].board)c.hp=Math.min(c.max,c.hp+1);log(g,'Ordre de Borak : tes créatures récupèrent 1 PV.')}},
+ sylfe:{c:0,why:(g,p)=>g.pl[1-p].board.length?'':'Aucune créature adverse.',run(g,p){const e=g.pl[1-p].board;const c=e[rnd(e.length)];hurt(g,1-p,c,1);log(g,`Ordre de Sylfe : 1 dégât à ${D(c.id).n}.`)}},
  cercle:{c:0,tg:'ownC',run(g,p,t){const[,c]=findC(g,t.u);log(g,`${g.pl[p].name} sacrifie ${D(c.id).n} au Cercle : −3 PV pour ${g.pl[1-p].name}.`);removeC(g,p,c,'grave');g.pl[1-p].hp-=3}}
 };
-function abilSources(g,p){const P=g.pl[p],S=[];for(const c of P.board)if(ABIL[c.id])S.push({k:'c'+c.u,id:c.id});
+function abilSources(g,p){const P=g.pl[p],S=[];if(P.cmd&&P.cmd.at==='zone')S.push({k:'cmd',id:P.cmd.id});for(const c of P.board)if(ABIL[c.id]&&!D(c.id).cmd)S.push({k:'c'+c.u,id:c.id});
  for(const a of P.arts)if(ABIL[a.id])S.push({k:'a'+a.u,id:a.id});P.ench.forEach((id,i)=>{if(ABIL[id])S.push({k:'e'+i,id})});return S}
 function abilId(g,p,k){const s=abilSources(g,p).find(x=>x.k===k);return s?s.id:null}
 function abilTargets(g,p,k){const A=ABIL[abilId(g,p,k)],P=g.pl[p];if(A.tg==='ownC')return P.board.map(c=>({k:'c',u:c.u}));
@@ -222,10 +236,15 @@ function abilWhy(g,p,k){const id=abilId(g,p,k),P=g.pl[p];if(!id)return'Effet int
  if(A.c>P.en)return'Pas assez d\'énergie.';const w=A.why?A.why(g,p):'';if(w)return w;if(!abilTargets(g,p,k).length)return A.tg==='ownC'?'Il te faut une créature.':'Aucune cible possible.';return''}
 function activate(g,p,k,t){const id=abilId(g,p,k),A=ABIL[id],P=g.pl[p];P.en-=A.c;(P.used=P.used||[]).push(k);A.run(g,p,t);cleanup(g)}
 
+const WAKE={pyra:(g,p)=>g.pl[p].grave.length>=4,vaelis:(g,p)=>maxEn(g.pl[p])>=5,borak:(g,p)=>slots(g.pl[p])>=3,sylfe:(g,p)=>g.pl[1-p].hp<=14};
+function wakeWhy(g,p){const P=g.pl[p],C=P.cmd;if(!C)return'Pas de commandant.';if(C.at!=='zone')return'Il est déjà sur le terrain.';if(g.over!=null||g.turn!==p)return'Seulement pendant ton tour.';
+ if((P.used||[]).includes('cmd'))return'Il est engagé : tu as déjà utilisé son Ordre ce tour-ci.';if(C.tired)return'Il vient de revenir dans sa zone : attends ton prochain tour.';
+ if(slots(P)>=MAXZ)return'Plus de place sur le terrain.';if(!WAKE[C.id](g,p))return'Condition d\'éveil pas encore remplie : '+D(C.id).wk;return''}
+function wake(g,p){const P=g.pl[p];P.cmd.at='field';(P.used=P.used||[]).push('cmd');log(g,`${P.name} éveille son commandant !`);summon(g,p,P.cmd.id)}
 function startTurn(g,p){g.turn=p;g.turnNo++;const P=g.pl[p];P.inked=false;P.en=maxEn(P);if(g.turnNo>1)draw(g,p);if(g.over!=null)return;
  for(const c of P.board){c.sick=false;c.done=false;c.noAtk=c.frozen;c.frozen=false}
  for(const Q of g.pl)for(const c of Q.board)c.blk=false;
- P.used=[];
+ P.used=[];if(P.cmd)P.cmd.tired=false;
  for(const id of [...P.ench,...P.arts.map(a=>a.id)])if(START[id])START[id](g,p);
  for(const c of [...P.board])if(START[c.id]&&c.hp>0)START[c.id](g,p,c);cleanup(g)}
 function canInk(g,p){const P=g.pl[p];return g.over==null&&g.turn===p&&!P.inked&&P.hand.length>0}
@@ -250,8 +269,8 @@ function actions(g,p){const P=g.pl[p],A=[],seen=new Set();
  P.hand.forEach((id,i)=>{if(seen.has(id))return;seen.add(id);for(const t of playable(g,p,i))A.push({t:'play',i,tg:t})});
  for(const c of P.board)for(const t of atkTargets(g,p,c))A.push({t:'atk',u:c.u,tg:t});
  for(const f of P.fusion)if(fuseMats(g,p,f))A.push({t:'fuse',f});
- for(const s of abilSources(g,p))if(!abilWhy(g,p,s.k))for(const t of abilTargets(g,p,s.k))A.push({t:'abil',k:s.k,tg:t});return A}
-function act(g,p,a){if(a.t==='ink')inkCard(g,p,a.i);else if(a.t==='play')play(g,p,a.i,a.tg);else if(a.t==='atk')attack(g,p,a.u,a.tg);else if(a.t==='abil')activate(g,p,a.k,a.tg);else fuse(g,p,a.f)}
+ for(const s of abilSources(g,p))if(!abilWhy(g,p,s.k))for(const t of abilTargets(g,p,s.k))A.push({t:'abil',k:s.k,tg:t});if(!wakeWhy(g,p))A.push({t:'wake'});return A}
+function act(g,p,a){if(a.t==='ink')inkCard(g,p,a.i);else if(a.t==='play')play(g,p,a.i,a.tg);else if(a.t==='atk')attack(g,p,a.u,a.tg);else if(a.t==='abil')activate(g,p,a.k,a.tg);else if(a.t==='wake')wake(g,p);else fuse(g,p,a.f)}
 function simul(g,p,a){const s=structuredClone({...g,log:[]});s.sim=true;s.pl[1-p].trap=null;act(s,p,a);return s}
 function choose(g,p){const P=g.pl[p],L=g.level;if(canInk(g,p)&&(maxEn(P)<7||P.hand.length>=4))return{t:'ink',i:L==='facile'?rnd(P.hand.length):pickInk(g,p)};const A=actions(g,p);if(!A.length)return null;
  if(L==='facile'){if(Math.random()<.15)return null;const pl=A.filter(a=>a.t!=='atk'),pool=pl.length&&Math.random()<.6?pl:A;return pool[rnd(pool.length)]}

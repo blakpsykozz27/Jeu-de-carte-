@@ -26,6 +26,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .hpv{font-weight:800;font-size:21px;line-height:1}.hpv small{font-size:11px;color:var(--mute);font-weight:600;margin-left:2px}
 .hpv.low{color:var(--red)}
 .meta{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:11.5px;color:var(--mute);text-align:right}
+.cmdz{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:3px 9px;min-height:38px;border-radius:10px;border:2px solid #0b0a0e;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 0 0 1px #ffffff30;max-width:30vw;text-align:left;transition:rotate .25s,filter .25s}.cmdz b{font:800 12px Cinzel,serif;text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.cmdz small{font-size:10px;color:#fff;opacity:.9;white-space:nowrap}.cmdz.eng{filter:brightness(.6) saturate(.6);rotate:-6deg}.cmdz.can{box-shadow:0 0 0 2px #b78cf0,0 0 12px #b78cf0}
 .fuse{padding:6px 10px;border-radius:10px;background:#3b2a55;font-weight:700;font-size:12.5px;border:1px solid #6a4f93;min-height:38px}
 .fuse.ready{background:linear-gradient(135deg,#7b3fc4,#c0483a);border-color:var(--gold);box-shadow:0 0 12px #c0483a88}
 /* rangée de soutien : Énergie, 2 Enchantements, Piège */
@@ -147,6 +148,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .shards i{width:22px;height:34px;clip-path:polygon(50% 0,100% 35%,70% 100%,30% 100%,0 35%);box-shadow:inset 0 0 8px #fff8}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#0005;padding:5px;border-radius:14px;margin-bottom:16px}
 .seg button{min-height:46px;border-radius:10px;font-weight:700;color:var(--mute)}
+.cmdseg{grid-template-columns:repeat(4,1fr)}.cmdseg button{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}.cmdseg small{font-size:10.5px;font-weight:600;opacity:.75}
 .seg button.on{background:#f3eee6;color:#1b1424}
 .menu .btn{width:100%;font-size:18px;min-height:54px}
 .menu details{margin-top:18px;text-align:left;font-size:14px;color:#ddd3ea;background:#0004;border-radius:12px;padding:10px 14px}
@@ -189,6 +191,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
  <h1>Éclats Élémentaires</h1>
  <p class="sub">Prototype v0.7 · contre un bot</p>
  <div class="seg" id="seg"><button data-l="facile">Facile</button><button data-l="normal">Normal</button><button data-l="difficile">Difficile</button></div>
+ <p class="sub" style="margin:0 0 6px">Ton commandant</p><div class="seg cmdseg" id="cmdseg"><button data-c="pyra">Pyra<small>Feu</small></button><button data-c="vaelis">Vaëlis<small>Eau</small></button><button data-c="borak">Borak<small>Terre</small></button><button data-c="sylfe">Sylfe<small>Vent</small></button></div>
  <button class="btn" id="go">Jouer</button>
  <details><summary>Règles rapides</summary>
   <p>Réduis les 20 PV de l'adversaire à 0. Si tu dois piocher et que ton deck (60 cartes) est vide, tu perds.</p>
@@ -199,6 +202,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <p><b>Mal d'invocation</b> : une créature qui arrive ne peut attaquer qu'au tour suivant, sauf Célérité.</p><p><b>Engagée</b> : une créature qui attaque est engagée jusqu'à ton prochain tour. Elle ne peut pas bloquer, et on ne peut attaquer que les créatures non engagées. Les Gardiens non engagés doivent être attaqués en premier, sauf par Vol.</p>
   <p>Avantages : Eau bat Feu, Feu bat Vent, Vent bat Terre, Terre bat Eau, Lumière et Ténèbres se battent mutuellement. Avantage = +1 dégât contre une créature.</p>
   <p><b>Pièges</b> : quand la condition de ton piège est remplie pendant le tour adverse, on te demande si tu veux l'activer. Tu peux le garder pour plus tard.</p><p><b>Effets</b> : certaines cartes agissent au début de chaque tour, d'autres ont un effet « Activer » (entourées de violet quand c'est possible) : touche-les pour l'utiliser, une fois par tour.</p><p><b>Jetons</b> : certaines cartes créent des jetons, de petites créatures qui ne viennent pas de ton deck. Elles occupent une zone du terrain et disparaissent si elles le quittent.</p><p><b>Fusion</b> : sacrifie deux créatures des bons éléments pour invoquer une carte de ton extra deck (10 cartes). Une fusion n'a pas le mal d'invocation.</p>
+  <p><b>Commandant</b> : il ne fait pas partie des 60 cartes et attend dans sa zone (à côté de tes PV). Une fois par tour, tu peux l'engager pour son <b>Ordre</b>, un petit effet. Quand sa condition d'<b>Éveil</b> est remplie, tu peux le faire descendre sur le terrain sans payer d'énergie. S'il est détruit, il revient dans sa zone.</p>
   <p>Astuce : garde le doigt appuyé sur n'importe quelle carte pour la voir en grand.</p>
  </details>
 </div></div>
@@ -258,6 +262,10 @@ const CARDS={
  mere:{n:'Mère des essaims',st:'Insecte',t:'creature',el:'vent',c:4,a:1,h:2,tx:'Arrivée : crée deux jetons Essaim 1/1 avec Vol (Vent).',r:'r'},
  sculpteur:{n:'Sculpteur de pierre',st:'Artisan',t:'creature',el:'terre',c:3,a:2,h:2,tx:'Activer (2 énergie, une fois par tour) : crée un jeton Rempart 0/3 avec Gardien (Terre).',r:'u'},
  chef:{n:'Chef de meute',st:'Guerrier',t:'creature',el:'feu',e2:'acier',c:3,a:2,h:3,tx:'Tes jetons ont +1 ATK.',r:'u'},
+ pyra:{n:'Pyra, forgeronne des cendres',st:'Forgeronne',t:'creature',cmd:1,el:'feu',e2:'acier',c:0,a:5,h:4,kw:{celerite:1},r:'m',tx:'Arrivée : inflige 2 dégâts au joueur adverse.',ord:'Inflige 1 dégât au joueur adverse.',wk:'Ton cimetière contient au moins 4 cartes.'},
+ vaelis:{n:'Vaëlis, gardienne des brumes',st:'Sentinelle',t:'creature',cmd:1,el:'eau',e2:'glace',c:0,a:4,h:6,kw:{gel:1},r:'m',tx:'Arrivée : gèle toutes les créatures adverses.',ord:'Rends 2 PV à ton joueur.',wk:'Tu as au moins 5 cartes en énergie.'},
+ borak:{n:'Borak, bouclier de l\'aube',st:'Paladin',t:'creature',cmd:1,el:'terre',e2:'lumiere',c:0,a:3,h:7,kw:{gardien:1},r:'m',tx:'Arrivée : crée un jeton Rempart 0/3 avec Gardien.',ord:'Tes créatures récupèrent 1 PV.',wk:'Tu contrôles au moins 3 cartes sur le terrain.'},
+ sylfe:{n:'Sylfe, reine des orages',st:'Esprit',t:'creature',cmd:1,el:'vent',e2:'elec',c:0,a:4,h:4,kw:{vol:1},r:'m',tx:'Arrivée : pioche 2 cartes.',ord:'Inflige 1 dégât à une créature adverse au hasard.',wk:'Le joueur adverse a 14 PV ou moins.'},
  titanTok:{n:'Titan de magma',st:'Géant',t:'creature',el:'feu',c:0,a:7,h:7,kw:{gardien:1},token:1},
  salamTok:{n:'Salamandrin',st:'Salamandre',t:'creature',el:'feu',c:0,a:1,h:1,token:1},
  loupTok:{n:'Loup des steppes',st:'Bête',t:'creature',el:'terre',c:0,a:2,h:2,token:1},
@@ -267,6 +275,7 @@ const CARDS={
 const DECK_COUNTS={nid:1,appel:2,mere:2,sculpteur:2,chef:1,salamandre:2,loup:2,ondine:2,tortue:1,golem:1,sanglier:2,faucon:2,esprit:2,chevalier:2,pretresse:2,rodeur:1,diablotin:1,anguille:2,trait:2,reflux:1,souffle:1,eclair:1,aura:1,sanctuaire:1,ronces:1,druide:2,braise:2,chaman:2,forge:1,puits:1,cercle:1,miroir:1,voile:2,embuscade:2,titan:1,offrande:2,totem:2,prisme:1,lame:1,ailes:1};
 const EXTRA_COUNTS={hydre:2,colosse:2,leviathan:2,wyverne:2,phenix:2};
 const expand=o=>Object.entries(o).flatMap(([k,n])=>Array(n).fill(k));
+const CMDS=['pyra','vaelis','borak','sylfe'];
 const DECK=expand(DECK_COUNTS),FUSIONS=expand(EXTRA_COUNTS);
 
 const D=id=>CARDS[id];
@@ -276,11 +285,11 @@ const adv=(a,b)=>els(D(a.id)).some(x=>els(D(b.id)).includes(BEATS[x]))?1:0;
 const rnd=n=>Math.floor(Math.random()*n);
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 
-function newPlayer(name){return{name,hp:20,ink:[],inked:false,en:0,deck:shuffle(DECK.slice()),hand:[],board:[],arts:[],ench:[],trap:null,grave:[],fusion:FUSIONS.slice()}}
+function newPlayer(name,cmd){return{name,cmd:{id:cmd||CMDS[rnd(CMDS.length)],at:'zone',tired:false},hp:20,ink:[],inked:false,en:0,deck:shuffle(DECK.slice()),hand:[],board:[],arts:[],ench:[],trap:null,grave:[],fusion:FUSIONS.slice()}}
 const maxEn=P=>P.ink.length;
 const slots=P=>P.board.length+P.arts.length;
-function newGame(level,names=['Toi','Bot']){
- const g={pl:[newPlayer(names[0]),newPlayer(names[1])],turn:0,turnNo:0,over:null,log:[],uid:1,sim:false,level};
+function newGame(level,names=['Toi','Bot'],cmds=[]){
+ const g={pl:[newPlayer(names[0],cmds[0]),newPlayer(names[1],cmds[1])],turn:0,turnNo:0,over:null,log:[],uid:1,sim:false,level};
  for(const P of g.pl)for(let i=0;i<7;i++)P.hand.push(P.deck.pop());
  g.first=rnd(2);log(g,`${g.pl[g.first].name} commence.`);startTurn(g,g.first);return g}
 function log(g,m){if(!g.sim){g.log.push(m);if(g.log.length>80)g.log.shift()}}
@@ -297,9 +306,10 @@ function makeToken(g,p,id,n=1){const P=g.pl[p];let k=0;for(let i=0;i<n;i++){if(s
 function hurt(g,p,c,n){const k=Math.max(0,n-c.arm);c.hp-=k;return k}
 function heal(g,p,n){const P=g.pl[p];P.hp=Math.min(30,P.hp+n)}
 function cleanup(g){
- for(let p=0;p<2;p++){const P=g.pl[p];P.board=P.board.filter(c=>{if(c.hp>0)return true;log(g,`${D(c.id).n} est détruite.`);if(!D(c.id).token)P.grave.push(c.id);P.grave.push(...c.eq);return false})}
+ for(let p=0;p<2;p++){const P=g.pl[p];P.board=P.board.filter(c=>{if(c.hp>0)return true;log(g,`${D(c.id).n} est détruite.`);if(D(c.id).cmd){toZone(P,c);return false}if(!D(c.id).token)P.grave.push(c.id);P.grave.push(...c.eq);return false})}
  const[a,b]=g.pl;if(g.over==null&&(a.hp<=0||b.hp<=0))g.over=(a.hp<=0&&b.hp<=0)?1-g.turn:(a.hp<=0?1:0)}
-function removeC(g,p,c,where){const P=g.pl[p];P.board=P.board.filter(x=>x!==c);P.grave.push(...c.eq);if(D(c.id).token)return;if(where==='hand'&&D(c.id).t==='fusion'){P.fusion.push(c.id);return}if(where==='hand'&&P.hand.length<10)P.hand.push(c.id);else P.grave.push(c.id)}
+function toZone(P,c){P.grave.push(...c.eq);P.cmd.at='zone';P.cmd.tired=true}
+function removeC(g,p,c,where){const P=g.pl[p];P.board=P.board.filter(x=>x!==c);if(D(c.id).cmd){toZone(P,c);return}P.grave.push(...c.eq);if(D(c.id).token)return;if(where==='hand'&&D(c.id).t==='fusion'){P.fusion.push(c.id);return}if(where==='hand'&&P.hand.length<10)P.hand.push(c.id);else P.grave.push(c.id)}
 
 const CRI={
  mere(g,p){makeToken(g,p,'essaimTok',2)},
@@ -310,6 +320,10 @@ const CRI={
   if(t.k==='p'){g.pl[t.p].hp-=2;log(g,`Le Diablotin frappe ${g.pl[t.p].name} (−2 PV).`)}else{const[q,d]=findC(g,t.u);hurt(g,q,d,2);log(g,`Le Diablotin frappe ${D(d.id).n}.`)}},
  hydre(g,p){for(const d of g.pl[1-p].board)hurt(g,1-p,d,2);log(g,'L\'Hydre ébouillante les créatures adverses.')},
  leviathan(g,p){draw(g,p,2)},
+ pyra(g,p){g.pl[1-p].hp-=2;log(g,`Pyra frappe ${g.pl[1-p].name} (−2 PV).`)},
+ vaelis(g,p){for(const d of g.pl[1-p].board)d.frozen=true;log(g,'Vaëlis gèle les créatures adverses.')},
+ borak(g,p){makeToken(g,p,'rempartTok',1)},
+ sylfe(g,p){draw(g,p,2)},
  phenix(g,p){g.pl[1-p].hp-=2;log(g,`Le Phénix brûle ${g.pl[1-p].name} (−2 PV).`)}
 };
 const SPELL={
@@ -418,9 +432,13 @@ const ABIL={
  chaman:{c:1,why:(g,p)=>maxEn(g.pl[p])>=4?'':'Il te faut au moins 4 cartes en énergie.',run(g,p){draw(g,p);log(g,`${g.pl[p].name} active le Chaman : pioche 1 carte.`)}},
  forge:{c:2,tg:'ownC',run(g,p,t){const[,c]=findC(g,t.u);c.atk++;log(g,`Forge des éclats : ${D(c.id).n} gagne +1 ATK.`)}},
  puits:{c:0,tg:'ink',why:(g,p)=>maxEn(g.pl[p])>=4?'':'Il te faut au moins 4 cartes en énergie.',run(g,p,t){const P=g.pl[p],id=P.ink.splice(t.i,1)[0];if(P.hand.length<10)P.hand.push(id);else P.grave.push(id);P.en=Math.min(P.en,maxEn(P));log(g,`${P.name} reprend une carte de sa zone Énergie.`)}},
+ pyra:{c:0,run(g,p){g.pl[1-p].hp-=1;log(g,`Ordre de Pyra : ${g.pl[1-p].name} −1 PV.`)}},
+ vaelis:{c:0,run(g,p){heal(g,p,2);log(g,`Ordre de Vaëlis : ${g.pl[p].name} +2 PV.`)}},
+ borak:{c:0,run(g,p){for(const c of g.pl[p].board)c.hp=Math.min(c.max,c.hp+1);log(g,'Ordre de Borak : tes créatures récupèrent 1 PV.')}},
+ sylfe:{c:0,why:(g,p)=>g.pl[1-p].board.length?'':'Aucune créature adverse.',run(g,p){const e=g.pl[1-p].board;const c=e[rnd(e.length)];hurt(g,1-p,c,1);log(g,`Ordre de Sylfe : 1 dégât à ${D(c.id).n}.`)}},
  cercle:{c:0,tg:'ownC',run(g,p,t){const[,c]=findC(g,t.u);log(g,`${g.pl[p].name} sacrifie ${D(c.id).n} au Cercle : −3 PV pour ${g.pl[1-p].name}.`);removeC(g,p,c,'grave');g.pl[1-p].hp-=3}}
 };
-function abilSources(g,p){const P=g.pl[p],S=[];for(const c of P.board)if(ABIL[c.id])S.push({k:'c'+c.u,id:c.id});
+function abilSources(g,p){const P=g.pl[p],S=[];if(P.cmd&&P.cmd.at==='zone')S.push({k:'cmd',id:P.cmd.id});for(const c of P.board)if(ABIL[c.id]&&!D(c.id).cmd)S.push({k:'c'+c.u,id:c.id});
  for(const a of P.arts)if(ABIL[a.id])S.push({k:'a'+a.u,id:a.id});P.ench.forEach((id,i)=>{if(ABIL[id])S.push({k:'e'+i,id})});return S}
 function abilId(g,p,k){const s=abilSources(g,p).find(x=>x.k===k);return s?s.id:null}
 function abilTargets(g,p,k){const A=ABIL[abilId(g,p,k)],P=g.pl[p];if(A.tg==='ownC')return P.board.map(c=>({k:'c',u:c.u}));
@@ -430,10 +448,15 @@ function abilWhy(g,p,k){const id=abilId(g,p,k),P=g.pl[p];if(!id)return'Effet int
  if(A.c>P.en)return'Pas assez d\'énergie.';const w=A.why?A.why(g,p):'';if(w)return w;if(!abilTargets(g,p,k).length)return A.tg==='ownC'?'Il te faut une créature.':'Aucune cible possible.';return''}
 function activate(g,p,k,t){const id=abilId(g,p,k),A=ABIL[id],P=g.pl[p];P.en-=A.c;(P.used=P.used||[]).push(k);A.run(g,p,t);cleanup(g)}
 
+const WAKE={pyra:(g,p)=>g.pl[p].grave.length>=4,vaelis:(g,p)=>maxEn(g.pl[p])>=5,borak:(g,p)=>slots(g.pl[p])>=3,sylfe:(g,p)=>g.pl[1-p].hp<=14};
+function wakeWhy(g,p){const P=g.pl[p],C=P.cmd;if(!C)return'Pas de commandant.';if(C.at!=='zone')return'Il est déjà sur le terrain.';if(g.over!=null||g.turn!==p)return'Seulement pendant ton tour.';
+ if((P.used||[]).includes('cmd'))return'Il est engagé : tu as déjà utilisé son Ordre ce tour-ci.';if(C.tired)return'Il vient de revenir dans sa zone : attends ton prochain tour.';
+ if(slots(P)>=MAXZ)return'Plus de place sur le terrain.';if(!WAKE[C.id](g,p))return'Condition d\'éveil pas encore remplie : '+D(C.id).wk;return''}
+function wake(g,p){const P=g.pl[p];P.cmd.at='field';(P.used=P.used||[]).push('cmd');log(g,`${P.name} éveille son commandant !`);summon(g,p,P.cmd.id)}
 function startTurn(g,p){g.turn=p;g.turnNo++;const P=g.pl[p];P.inked=false;P.en=maxEn(P);if(g.turnNo>1)draw(g,p);if(g.over!=null)return;
  for(const c of P.board){c.sick=false;c.done=false;c.noAtk=c.frozen;c.frozen=false}
  for(const Q of g.pl)for(const c of Q.board)c.blk=false;
- P.used=[];
+ P.used=[];if(P.cmd)P.cmd.tired=false;
  for(const id of [...P.ench,...P.arts.map(a=>a.id)])if(START[id])START[id](g,p);
  for(const c of [...P.board])if(START[c.id]&&c.hp>0)START[c.id](g,p,c);cleanup(g)}
 function canInk(g,p){const P=g.pl[p];return g.over==null&&g.turn===p&&!P.inked&&P.hand.length>0}
@@ -458,8 +481,8 @@ function actions(g,p){const P=g.pl[p],A=[],seen=new Set();
  P.hand.forEach((id,i)=>{if(seen.has(id))return;seen.add(id);for(const t of playable(g,p,i))A.push({t:'play',i,tg:t})});
  for(const c of P.board)for(const t of atkTargets(g,p,c))A.push({t:'atk',u:c.u,tg:t});
  for(const f of P.fusion)if(fuseMats(g,p,f))A.push({t:'fuse',f});
- for(const s of abilSources(g,p))if(!abilWhy(g,p,s.k))for(const t of abilTargets(g,p,s.k))A.push({t:'abil',k:s.k,tg:t});return A}
-function act(g,p,a){if(a.t==='ink')inkCard(g,p,a.i);else if(a.t==='play')play(g,p,a.i,a.tg);else if(a.t==='atk')attack(g,p,a.u,a.tg);else if(a.t==='abil')activate(g,p,a.k,a.tg);else fuse(g,p,a.f)}
+ for(const s of abilSources(g,p))if(!abilWhy(g,p,s.k))for(const t of abilTargets(g,p,s.k))A.push({t:'abil',k:s.k,tg:t});if(!wakeWhy(g,p))A.push({t:'wake'});return A}
+function act(g,p,a){if(a.t==='ink')inkCard(g,p,a.i);else if(a.t==='play')play(g,p,a.i,a.tg);else if(a.t==='atk')attack(g,p,a.u,a.tg);else if(a.t==='abil')activate(g,p,a.k,a.tg);else if(a.t==='wake')wake(g,p);else fuse(g,p,a.f)}
 function simul(g,p,a){const s=structuredClone({...g,log:[]});s.sim=true;s.pl[1-p].trap=null;act(s,p,a);return s}
 function choose(g,p){const P=g.pl[p],L=g.level;if(canInk(g,p)&&(maxEn(P)<7||P.hand.length>=4))return{t:'ink',i:L==='facile'?rnd(P.hand.length):pickInk(g,p)};const A=actions(g,p);if(!A.length)return null;
  if(L==='facile'){if(Math.random()<.15)return null;const pl=A.filter(a=>a.t!=='atk'),pool=pl.length&&Math.random()<.6?pl:A;return pool[rnd(pool.length)]}
@@ -475,6 +498,7 @@ function choose(g,p){const P=g.pl[p],L=g.level;if(canInk(g,p)&&(maxEn(P)<7||P.ha
 const $=id=>document.getElementById(id);
 let G=null,mode=null,busy=false,level='normal',pending=null,seen=new Set();window.__game=()=>G;window.__render=()=>render();
 try{level=localStorage.getItem('ee-level')||'normal'}catch(e){}
+let cmdSel='pyra';try{cmdSel=localStorage.getItem('ee-cmd')||'pyra'}catch(e){}
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const col=d=>[EL[d.el][1],EL[d.e2||d.el][1]];
 const sty=d=>{const[a,b]=col(d);return`--c1:${a};--c2:${b}`};
@@ -513,15 +537,16 @@ function artSVG(id){const d=D(id),[c1,c2]=col(d);let h=7;for(const ch of id)h=(h
 let trapAns=false;trapGate=(g,o,id,ev,ctx)=>{if(o===0){const a=trapAns;trapAns=false;return a}return botTrapUse(g,o,id,ctx)};
 
 $('shards').innerHTML=Object.values(EL).map(([,c])=>`<i style="background:${c}"></i>`).join('');
-function segUI(){for(const b of $('seg').children)b.classList.toggle('on',b.dataset.l===level)}
+function segUI(){for(const b of $('seg').children)b.classList.toggle('on',b.dataset.l===level);for(const b of $('cmdseg').children)b.classList.toggle('on',b.dataset.c===cmdSel)}
+$('cmdseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;cmdSel=b.dataset.c;try{localStorage.setItem('ee-cmd',cmdSel)}catch(e){}segUI()};
 segUI();
 $('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;level=b.dataset.l;try{localStorage.setItem('ee-level',level)}catch(e){}segUI()};
 $('go').onclick=start;
-function start(){G=newGame(level,['Toi','Bot '+level]);mode=null;busy=false;seen=new Set();$('menu').classList.add('hidden');closeSheet();render();if(G.turn===1)botTurn()}
+function start(){G=newGame(level,['Toi','Bot '+level],[cmdSel]);mode=null;busy=false;seen=new Set();$('menu').classList.add('hidden');closeSheet();render();if(G.turn===1)botTurn()}
 
 // ===== dessin des cartes =====
 function textHTML(d,c,p){const kw=c?c.kw:(d.kw||{}),arm=c?c.arm:(kw.armure||0),ks=Object.keys(kw).filter(k=>kw[k]&&k!=='armure');
- let h=d.tx?`<p>${d.tx}</p>`:'';
+ let h=d.tx?`<p>${d.tx}</p>`:'';if(d.cmd)h+=`<p><b>Ordre</b> (dans sa zone, engage-le, une fois par tour) : ${d.ord}</p><p><b>Éveil</b> (descend sur le terrain sans payer) : ${d.wk}</p>`;
  const li=[...ks.map(k=>`<li><b>${KW[k]}</b> : ${KWT[k]}</li>`),arm?`<li><b>Armure ${arm}</b> : réduit chaque dégât subi de ${arm}.</li>`:''].filter(Boolean);
  if(li.length)h+=`<ul>${li.join('')}</ul>`;
  const ex=[d.mat?`Fusion : une créature ${EL[d.mat[0]][0]} + une créature ${EL[d.mat[1]][0]}. Pas de mal d'invocation : elle attaque dès son arrivée.`:'',c&&c.eq.length?'Équipée : '+c.eq.map(e=>D(e).n).join(', ')+'.':'',
@@ -536,10 +561,10 @@ const ICON={eau:['M5 1C5 1 2 5 2 6.5A3 3 0 0 0 8 6.5C8 5 5 1 5 1Z',1],feu:['M5 .
 const elIcon=e=>`<i class="eli" style="background:${EL[e][1]}" title="${EL[e][0]}"><svg viewBox="0 0 10 10"><path d="${ICON[e][0]}" fill="${ICON[e][1]?'#fff':'none'}" stroke="#fff" stroke-width="${ICON[e][1]?0:1.1}" stroke-linecap="round" stroke-linejoin="round"/></svg></i>`;
 const RAR={c:'Commune',u:'Peu commune',r:'Rare',m:'Majestueuse'};
 function cardHTML(d,o={}){const c=o.c,p=o.p,cr=d.t==='creature'||d.t==='fusion';
- const kind=d.token?'Jeton':TY[d.t];let ty=`${kind} — ${d.st}`;
+ const kind=d.token?'Jeton':d.cmd?'Commandant':TY[d.t];let ty=`${kind} — ${d.st}`;
  if(c&&!o.big){const t=Object.keys(c.kw).filter(k=>c.kw[k]&&k!=='armure').map(k=>KW[k]);if(c.arm)t.push('Armure '+c.arm);if(t.length)ty=t.join(' · ')}
  const st=cr?`<span class="stats"><b class="at">${c?atkOf(G,p,c):d.a}</b><b class="hp ${c&&c.hp<c.max?'hurt':''}">${c?c.hp:d.h}</b></span>`:'';
- return`<div class="cf ${o.cls||''}" ${o.attrs||''} style="${sty(d)}${o.fs?';font-size:'+o.fs:''}"><div class="in"><div class="hd">${d.token?'':`<span class="cost">${d.c}</span>`}<div class="nb">${d.n}</div><div class="els">${els(d).map(elIcon).join('')}</div></div><div class="art img a-${d.id}"></div><div class="ty">${ty}${d.r?`<i class="rar r-${d.r}" title="${RAR[d.r]}"></i>`:''}</div><div class="tx">${o.big?textHTML(d,c,p):''}</div><div class="foot"></div></div>${st}${c&&c.eq.length?`<i class="eqd">+${c.eq.length} éq.</i>`:''}</div>`}
+ return`<div class="cf ${o.cls||''}" ${o.attrs||''} style="${sty(d)}${o.fs?';font-size:'+o.fs:''}"><div class="in"><div class="hd">${d.token||d.cmd?'':`<span class="cost">${d.c}</span>`}<div class="nb">${d.n}</div><div class="els">${els(d).map(elIcon).join('')}</div></div><div class="art img a-${d.id}"></div><div class="ty">${ty}${d.r?`<i class="rar r-${d.r}" title="${RAR[d.r]}"></i>`:''}</div><div class="tx">${o.big?textHTML(d,c,p):''}</div><div class="foot"></div></div>${st}${c&&c.eq.length?`<i class="eqd">+${c.eq.length} éq.</i>`:''}</div>`}
 
 // ===== rendu =====
 const isT=(k,v)=>mode&&mode.targets.some(t=>t&&(k==='p'?t.k==='p'&&t.p===v:t.k==='c'&&t.u===v));
@@ -549,8 +574,10 @@ const attackers=()=>G.pl[0].board.filter(c=>atkTargets(G,0,c).length);
 const canAb=k=>myTurn()&&!!abilId(G,0,k)&&!abilWhy(G,0,k);
 function barHTML(p){const P=G.pl[p];
  const av=`<div class="av ${isT('p',p)?'tgt':''}" data-pl="${p}" id="av${p}"><span class="pic">${p?'B':'T'}</span><span class="hpv ${P.hp<=6?'low':''}">${P.hp}<small>PV</small></span></div>`;
+ const C=P.cmd,cd=D(C.id),cok=p===0&&myTurn()&&(!abilWhy(G,0,'cmd')||!wakeWhy(G,0));
+ const cz=`<button class="cmdz ${C.at==='zone'&&(P.used||[]).includes('cmd')?'eng':''} ${cok?'can':''}" data-cmd="${p}" style="${sty(cd)}"><b>${cd.n.split(',')[0]}</b><small>${C.at==='field'?'Sur le terrain':(P.used||[]).includes('cmd')?'Engagé':!wakeWhy(G,p)||(G.turn!==p&&WAKE[C.id](G,p))?'Prêt à s\'éveiller':'Commandant'}</small></button>`;
  const fz=p===0?`<button class="fuse ${P.fusion.some(f=>fuseMats(G,0,f))?'ready':''}" id="fuseBtn">Fusion · ${P.fusion.length}</button>`:'';
- return av+fz+`<div class="meta"><span>${p?`Main ${P.hand.length} · `:''}Deck ${P.deck.length}</span><span>Cimetière ${P.grave.length}</span></div>`}
+ return av+cz+fz+`<div class="meta"><span>${p?`Main ${P.hand.length} · `:''}Deck ${P.deck.length}</span><span>Cimetière ${P.grave.length}</span></div>`}
 function crHTML(p,c){const ready=p===0&&myTurn()&&atkTargets(G,0,c).length,fro=c.frozen||(c.noAtk&&p===G.turn);
  const cls=[ready?'ready':(p===0&&canAb('c'+c.u)?'can':''),c.sick&&p===G.turn?'sick':'',fro?'frozen':(c.done?'tapped':''),isT('c',c.u)?'tgt':'',seen.has(c.u)?'':'new'].join(' ');
  return '<div class="bs">'+cardHTML(D(c.id),{c,p,cls,attrs:`data-u="${c.u}"`})+'</div>'}
@@ -642,6 +669,7 @@ $('sheetWrap').onclick=async e=>{if(e.target===$('sheetWrap')){if(!pending)close
  if(a==='fuse'){busy=true;await animFuse(0,b.dataset.f);await showcase(cardHTML(D(b.dataset.f),{big:true}),'Fusion !');await fx(()=>fuse(G,0,b.dataset.f));busy=false;render()}
  if(a==='abil'){const k=b.dataset.k,T=abilTargets(G,0,k),id=abilId(G,0,k);if(T.length===1&&T[0]===null){await fx(()=>activate(G,0,k,null))}
   else openSheet(`<h3>${D(id).n} : choisis</h3><div style="color:#d5cbe3;font-size:13.5px">${D(id).tx}</div><div class="opts">${T.map(t=>{const cid=t.k==='c'?findC(G,t.u)[1].id:G.pl[0].ink[t.i];return`<button class="opt" data-a="abilT" data-k="${k}" data-t='${JSON.stringify(t)}'><span class="ico c" style="${sty(D(cid))}"></span><div><b>${D(cid).n}</b><span>${t.k==='c'?`Ta créature (${atkOf(G,0,findC(G,t.u)[1])}/${findC(G,t.u)[1].hp})`:'Carte de ta zone Énergie'}</span></div></button>`}).join('')}</div>${btns()}`)}
+ if(a==='wake'){busy=true;await showcase(cardHTML(D(G.pl[0].cmd.id),{big:true}),'Ton commandant s\'éveille !');busy=false;await fx(()=>wake(G,0))}
  if(a==='abilT'){const t=JSON.parse(b.dataset.t);await fx(()=>activate(G,0,b.dataset.k,t))}
  if(a==='menu')$('menu').classList.remove('hidden');
  if(a==='again')start()};
@@ -664,10 +692,14 @@ async function doAttack(p,u,t){const o=1-p;let alive=false;if(p===1){const c=fin
  await lunge(`[data-u="${u}"]`,blk!=null?`[data-u="${blk}"]`:t.k==='p'?'#av'+o:`[data-u="${t.u}"]`);
  await fx(()=>resolveAttack(G,p,u,t,blk),380)}
 
-$('app').onclick=async e=>{if(swallow){swallow=false;return}if(!G)return;const el=e.target.closest('[data-u],[data-h],[data-pl],[data-s],[data-art],[data-z],#endBtn,#allBtn,#fuseBtn,#cancelBtn,#log');if(!el)return;
+$('app').onclick=async e=>{if(swallow){swallow=false;return}if(!G)return;const el=e.target.closest('[data-u],[data-h],[data-pl],[data-s],[data-art],[data-z],#endBtn,#allBtn,#fuseBtn,#cancelBtn,#log,[data-cmd]');if(!el)return;
  if(mode){let t=null;if(el.dataset.u&&isT('c',+el.dataset.u))t={k:'c',u:+el.dataset.u};else if(el.dataset.pl&&isT('p',+el.dataset.pl))t={k:'p',p:+el.dataset.pl};
   else if(el.dataset.s){const q=el.dataset.s.split(':');if(q[0]==='0'&&q[1]==='e'&&isE(0,+q[2]))t={k:'e',i:+q[2]}}
   const m=mode;if(!t&&el.id!=='cancelBtn')return;mode=null;if(t)await fx(()=>play(G,0,m.i,t));else render();return}
+ if(el.dataset.cmd!=null){const p=+el.dataset.cmd,P=G.pl[p],C=P.cmd;if(C.at==='field'){const c=P.board.find(x=>x.id===C.id);openSheet(bigC(D(C.id),c,p)+'<div class="why" style="color:#d8c8f0">Ton commandant est sur le terrain. S\'il est détruit, il revient dans sa zone.</div>'.replace('Ton',p?'Le':'Ton')+btns());return}
+  if(p===1){openSheet(bigC(D(C.id))+`<div class="why" style="color:#d8c8f0">Commandant du bot, dans sa zone.</div>`+btns());return}
+  const wo=G.turn===0&&!busy?abilWhy(G,0,'cmd'):'Seulement pendant ton tour.',ww=G.turn===0&&!busy?wakeWhy(G,0):'Seulement pendant ton tour.';
+  openSheet(bigC(D(C.id))+`${wo?`<div class="why">Ordre : ${wo}</div>`:''}${ww?`<div class="why">Éveil : ${ww}</div>`:''}<div class="row"><button class="btn ghost" data-a="close">Fermer</button><button class="btn" style="background:#b78cf0;box-shadow:0 3px 0 #6a4f93" data-a="abil" data-k="cmd" ${wo?'disabled':''}>Ordre</button><button class="btn" data-a="wake" ${ww?'disabled':''}>Éveiller</button></div>`);return}
  if(el.id==='endBtn'){if(myTurn()){endTurn(G);render();botTurn()}return}
  if(el.id==='allBtn'){const A=attackers(),tot=A.reduce((s,c)=>s+atkOf(G,0,c),0);openSheet(`<h3>Tout attaquer ?</h3><div style="color:#d5cbe3;font-size:14px">Tes ${A.length} créature${pl(A.length)} prête${pl(A.length)} (${A.map(c=>D(c.id).n).join(', ')}) attaquent le bot, jusqu'à ${tot} dégât${pl(tot)}. Si un Gardien le protège, elles l'attaquent d'abord. Le bot peut bloquer.</div><div class="why" style="color:#d5cbe3">Attention : tes attaquantes seront engagées. Elles ne pourront pas bloquer au tour du bot (mais le bot ne pourra pas les attaquer non plus).</div><div class="row"><button class="btn ghost" data-a="close">Annuler</button><button class="btn red" data-a="all">Attaquer</button></div>`);return}
  if(el.id==='log'){openSheet(`<h3>Journal</h3><div style="font-size:14px;color:#ddd3ea">${G.log.slice().reverse().map(m=>`<div style="padding:4px 0;border-bottom:1px solid #ffffff10">${m}</div>`).join('')}</div>${btns()}`);return}
@@ -689,7 +721,8 @@ async function botTurn(){busy=true;render();let n=0;
    if(d.t==='ephemere')await maybeTrap('spell',`Le bot lance ${d.n}.`);else if(d.t==='creature'||d.id==='titan')await maybeTrap('summon',`Le bot invoque ${d.id==='titan'?'un Titan de magma':d.n}.`);
    await fx(()=>act(G,1,a));trapAns=false}
   else if(a.t==='fuse'){await animFuse(1,a.f);await showcase(cardHTML(D(a.f),{big:true}),'Le bot fusionne');await maybeTrap('summon',`Le bot invoque ${D(a.f).n}.`);await fx(()=>act(G,1,a));trapAns=false}
-  else if(a.t==='abil'){const id=abilId(G,1,a.k);await showcase(cardHTML(D(id),{big:true}),'Le bot active');await fx(()=>act(G,1,a))}
+  else if(a.t==='wake'){await showcase(cardHTML(D(G.pl[1].cmd.id),{big:true}),'Le commandant du bot s\'éveille !');await maybeTrap('summon',`Le bot éveille ${D(G.pl[1].cmd.id).n}.`);await fx(()=>act(G,1,a));trapAns=false}
+  else if(a.t==='abil'){const id=abilId(G,1,a.k);await showcase(cardHTML(D(id),{big:true}),a.k==='cmd'?'Ordre du commandant':'Le bot active');await fx(()=>act(G,1,a))}
   else await doAttack(1,a.u,a.tg)}
  if(G.over==null){await wait(400);endTurn(G)}busy=false;render()}
 function endScreen(){if(!$('sheetWrap').classList.contains('hidden')&&$('sheet').querySelector('.end'))return;const win=G.over===0;
