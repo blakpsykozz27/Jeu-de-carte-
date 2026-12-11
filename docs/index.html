@@ -16,7 +16,7 @@
    et une rangée Énergie / Enchantement / Enchantement / Piège ; la main défile à l'horizontale. */
 :root{color-scheme:dark;--bg:#16121d;--felt:#211a2b;--felt2:#2a2236;--ink:#f3eee6;--mute:#a99fb8;--gold:#f0c75e;--red:#ef5a4a;--blue:#58a6ff;--line:#3a3049;--frame:#d9b866}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%;margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 #app{height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:radial-gradient(120% 60% at 50% 50%,var(--felt2),var(--bg) 75%)}
 .bar{display:flex;align-items:center;gap:8px;padding:4px 10px;min-height:46px}
@@ -45,7 +45,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 /* terrain */
 .board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:4px 8px;height:80px;flex:none;place-items:center}
 .slot{border-radius:9px;border:1.5px dashed #ffffff16;display:flex;align-items:center;justify-content:center;font-size:9px;color:#ffffff24}
-.board .cf{font-size:min(6.7px,calc((100vw - 40px) / 7 / 7.4))}
+/* terrain : carte dessinée en grand puis réduite, car Android impose 8px minimum aux textes */
+.board .bs{position:relative;width:100%;height:100%}
+.board .cf{font-size:13px;position:absolute;left:50%;top:50%;translate:-50% -50%;scale:var(--k,.5)}
+.board .cf .nb{font-size:8.6px}
+.board .cf .ty{font-size:8px}
+.board .cf .eqd,.board .cf::after{font-size:8.5px!important}
 .board .slot{width:100%;height:100%}
 .mid{display:flex;align-items:center;flex:1 1 auto;min-height:56px;max-height:120px;gap:6px;padding:4px 10px;border-block:1px solid #ffffff10;background:#0003}
 #log{flex:1;font-size:11.5px;color:var(--mute);line-height:1.25;overflow:hidden;display:flex;flex-direction:column;justify-content:center;text-align:left;cursor:pointer;max-height:100%}
@@ -63,15 +68,16 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
    au milieu le type et le sous-type ; dessous le texte ; ATK et PV en bas à droite. Tout en em. ===== */
 .cf{width:7.2em;height:10em;border-radius:.5em;position:relative;padding:.22em;flex:none;text-align:left;color:#f1ede6;
  background:#0b0a0e;border:.06em solid #34303c;box-shadow:0 .25em 0 #0009;transition:transform .15s,box-shadow .2s,filter .2s;line-height:1.15}
-.cf .in{position:absolute;inset:.22em;display:flex;gap:.2em}
+.cf .in{position:absolute;inset:.22em;display:flex;gap:.2em;padding:.12em;border-radius:.32em;
+ background:linear-gradient(165deg,color-mix(in srgb,var(--c1) 78%,#fff 8%),color-mix(in srgb,var(--c2) 62%,#1a1420) 100%)}
 .cf .rail{flex:none;width:1.45em;display:flex;flex-direction:column;align-items:center;gap:.22em;padding-top:.05em}
-.cf .cost{width:1.4em;height:1.4em;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1em;background:#f1ede6;color:#0b0a0e;flex:none}
-.cf .eli{width:1.05em;height:1.05em;border-radius:50%;display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 .06em #fff6}
+.cf .cost{width:1.4em;height:1.4em;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1em;background:#f1ede6;color:#0b0a0e;flex:none;box-shadow:0 0 0 .08em #0b0a0e}
+.cf .eli{width:1.05em;height:1.05em;border-radius:50%;display:grid;place-items:center;flex:none;box-shadow:0 0 0 .07em #0b0a0e,inset 0 0 0 .06em #fff8}
 .cf .eli svg{width:70%;height:70%}
 .cf .main{flex:1;display:flex;flex-direction:column;min-width:0}
-.cf .nb{font:800 .66em/1.1 Cinzel,serif;padding:.15em .1em .25em;min-height:2.45em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.cf .art{position:relative;flex:1;border-radius:.25em;min-height:1.6em;overflow:hidden;background-size:cover;background-position:center;box-shadow:inset 0 0 0 .05em #ffffff26}
-.cf .ty{font-size:.48em;margin:.45em 0 0;padding:.25em .2em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d9d3c7;border-block:.1em solid #34303c;letter-spacing:.02em}
+.cf .nb{font:800 .66em/1.1 Cinzel,serif;text-shadow:0 .08em .2em #000c;padding:.15em .1em .25em;min-height:2.45em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.cf .art{position:relative;flex:1;border-radius:.25em;min-height:1.6em;overflow:hidden;background-size:cover;background-position:center;box-shadow:0 0 0 .06em #0b0a0e}
+.cf .ty{font-size:.48em;margin:.45em 0 0;padding:.25em .2em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f4efe6;background:#0b0a0e99;border-radius:.3em;letter-spacing:.02em}
 .cf .tx{display:none}
 .cf .foot{height:1.7em}
 .cf .stats{position:absolute;right:.25em;bottom:.25em;z-index:3;display:flex;gap:.15em}
@@ -83,7 +89,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .cf.ok{box-shadow:0 .25em 0 #0009,0 0 0 .16em #9fd0ff,0 0 .9em #58a6ffaa}
 .cf.off{filter:saturate(.5) brightness(.72)}
 .cf.ready{box-shadow:0 .25em 0 #0009,0 0 0 .18em var(--gold),0 0 1em #f0c75e99}
-.cf.tapped{transform:rotate(90deg) scale(.7);filter:saturate(.6) brightness(.7)}
+.cf.tapped{transform:rotate(90deg) scale(.72);filter:saturate(.6) brightness(.7)}
 .cf.tapped::after{content:"ENGAGÉE";position:absolute;left:0;right:0;top:44%;text-align:center;font:800 .7em/1.6 Inter;background:#c0483aee;color:#fff;z-index:4;letter-spacing:.05em}
 .cf.can{box-shadow:0 .25em 0 #0009,0 0 0 .18em #c88cff,0 0 1em #c88cffaa}
 .zone.can{box-shadow:0 0 0 2px #c88cff,0 0 12px #c88cff88}
@@ -110,8 +116,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .big .cf,#zoom .cf{height:auto;min-height:10em}
 .big .cf .in,#zoom .cf .in{position:relative;inset:auto;min-height:9.5em}
 .big .cf .art,#zoom .cf .art{flex:none;height:3.7em}
-.big .cf .tx,#zoom .cf .tx{display:block;font-size:.4em;line-height:1.35;margin:.7em 0 0;padding:.2em .2em;color:#e9e4da;min-height:4em}
-.tx ul{margin:.4em 0 0;padding-left:1.1em}.tx p{margin:0}.tx p+p{margin-top:.4em}.tx .fl{font-style:italic;color:#b8b0c4}
+.big .cf .tx,#zoom .cf .tx{display:block;font-size:.4em;line-height:1.35;margin:.6em 0 0;padding:.5em .6em;border-radius:.5em;background:#f4ecd9;color:#2a1f14;min-height:4em;box-shadow:0 0 0 .12em #0b0a0e}
+.tx ul{margin:.4em 0 0;padding-left:1.1em}.tx p{margin:0}.tx p+p{margin-top:.4em}.tx .fl{font-style:italic;color:#5b4a35}
 .big .cf .foot,#zoom .cf .foot{height:1.9em}
 .big .cf .nb,#zoom .cf .nb{-webkit-line-clamp:3;font-size:.6em;min-height:auto}
 .big .cf .ty,#zoom .cf .ty{white-space:normal;font-size:.42em}
@@ -545,8 +551,8 @@ function barHTML(p){const P=G.pl[p];
  return av+fz+`<div class="meta"><span>${p?`Main ${P.hand.length} · `:''}Deck ${P.deck.length}</span><span>Cimetière ${P.grave.length}</span></div>`}
 function crHTML(p,c){const ready=p===0&&myTurn()&&atkTargets(G,0,c).length,fro=c.frozen||(c.noAtk&&p===G.turn);
  const cls=[ready?'ready':(p===0&&canAb('c'+c.u)?'can':''),c.sick&&p===G.turn?'sick':'',fro?'frozen':(c.done?'tapped':''),isT('c',c.u)?'tgt':'',seen.has(c.u)?'':'new'].join(' ');
- return cardHTML(D(c.id),{c,p,cls,attrs:`data-u="${c.u}"`})}
-function boardHTML(p){const P=G.pl[p];let h=P.board.map(c=>crHTML(p,c)).join('')+P.arts.map((a,i)=>cardHTML(D(a.id),{attrs:`data-art="${p}:${i}"`,cls:(seen.has('a'+a.u)?'':'new')+(p===0&&canAb('a'+a.u)?' can':'')})).join('');
+ return '<div class="bs">'+cardHTML(D(c.id),{c,p,cls,attrs:`data-u="${c.u}"`})+'</div>'}
+function boardHTML(p){const P=G.pl[p];let h=P.board.map(c=>crHTML(p,c)).join('')+P.arts.map((a,i)=>'<div class="bs">'+cardHTML(D(a.id),{attrs:`data-art="${p}:${i}"`,cls:(seen.has('a'+a.u)?'':'new')+(p===0&&canAb('a'+a.u)?' can':'')})+'</div>').join('');
  for(let i=slots(P);i<MAXZ;i++)h+=`<div class="slot">${p===0&&i===slots(P)?'Terrain':''}</div>`;return h}
 function supHTML(p){const P=G.pl[p];let h=`<div class="zone en ${P.ink.length?'full':''}" id="en${p}" data-z="${p}"><span class="lb">Énergie</span>${P.ink.length?`<div class="pile">${P.ink.slice(-4).map((_,i)=>`<div class="cb" style="transform:translate(${i*2}px,${-i*2}px)"></div>`).join('')}</div><div class="enc">${P.en}/${maxEn(P)}<small>dispo</small></div>`:'<span class="vide">vide</span>'}</div>`;
  for(let i=0;i<2;i++){const id=P.ench[i];h+=id?`<div class="zone ec full ${isE(p,i)?'tgt':''} ${p===0&&canAb('e'+i)?'can':''}" data-s="${p}:e:${i}"><span class="lb">Enchant.</span><div class="mini" style="${sty(D(id))}">${D(id).n}</div></div>`:`<div class="zone ec"><span class="lb">Enchant.</span><span class="vide">vide</span></div>`}
@@ -558,7 +564,9 @@ function hint(){if(G.over!=null)return'Partie terminée';if(mode)return mode.msg
  if(G.pl[0].hand.some((_,i)=>playable(G,0,i).length))return'② Joue tes cartes bleues, puis attaque avec tes créatures dorées.';
  if(abilSources(G,0).some(x=>canAb(x.k)))return'Tu peux activer les cartes entourées de violet, puis attaquer.';
  if(attackers().length)return'③ Attaque : touche une créature dorée ou « Tout attaquer ».';return'Plus rien à faire : termine ton tour.'}
-function render(){if(!G)return;
+function fitBoard(){for(const b of document.querySelectorAll('.board')){const w=b.clientWidth-16,h=b.clientHeight-8;if(w>0)b.style.setProperty('--k',Math.min((w-6*4)/7/93.6,h/130).toFixed(3))}}
+addEventListener('resize',fitBoard);
+function render(){if(!G)return;fitBoard();
  $('oppBar').innerHTML=barHTML(1);$('myBar').innerHTML=barHTML(0);$('oppSup').innerHTML=supHTML(1);$('mySup').innerHTML=supHTML(0);
  $('oppBoard').innerHTML=boardHTML(1);$('myBoard').innerHTML=boardHTML(0);$('hand').innerHTML=handHTML();
  for(const P of G.pl){for(const c of P.board)seen.add(c.u);for(const a of P.arts)seen.add('a'+a.u)}
@@ -592,7 +600,7 @@ async function animInk(p,i){const id=G.pl[p].hand[i],from=p===0?R(`[data-h="${i}
  inkCard(G,p,i);render();const z=document.getElementById('en'+p);if(z&&!RM)z.animate([{transform:'scale(1)'},{transform:'scale(1.12)',boxShadow:'0 0 18px #58a6ff'},{transform:'scale(1)'}],{duration:450})}
 async function animFuse(p,f){const m=fuseMats(G,p,f);if(!m||RM)return;const els2=m.map(c=>document.querySelector(`[data-u="${c.u}"]`)).filter(Boolean),fl=[];
  const cx=innerWidth/2,cy=innerHeight*.45;
- for(const e of els2){const r=e.getBoundingClientRect(),d=document.createElement('div');d.className='fly';d.style.left=r.left+'px';d.style.top=r.top+'px';d.innerHTML=e.outerHTML;const inner=d.firstElementChild;inner.style.width=r.width+'px';inner.style.height=r.height+'px';inner.classList.remove('tapped','ready','can','new');document.body.append(d);e.style.visibility='hidden';fl.push([d,r])}
+ for(const e of els2){const r=e.getBoundingClientRect(),d=document.createElement('div');d.className='fly';d.style.left=r.left+'px';d.style.top=r.top+'px';d.innerHTML=e.outerHTML;const inner=d.firstElementChild;inner.style.fontSize='10px';inner.style.position='static';inner.style.scale=(r.width/72).toFixed(3);inner.style.transformOrigin='0 0';inner.style.translate='0 0';inner.classList.remove('tapped','ready','can','new');document.body.append(d);e.style.visibility='hidden';fl.push([d,r])}
  await Promise.all(fl.map(([d,r],k)=>d.animate([{transform:'none'},{transform:`translate(${cx-(r.left+r.width/2)+(k?30:-30)}px,${cy-(r.top+r.height/2)}px) scale(1.8) rotate(${k?12:-12}deg)`,offset:.6},{transform:`translate(${cx-(r.left+r.width/2)}px,${cy-(r.top+r.height/2)}px) scale(.4) rotate(${k?200:-200}deg)`,opacity:.2}],{duration:1100,easing:'ease-in',fill:'forwards'}).finished));
  const fx2=document.createElement('div');fx2.className='flash';document.body.append(fx2);fl.forEach(([d])=>d.remove());
  await fx2.animate([{opacity:0},{opacity:1,offset:.25},{opacity:0}],{duration:700}).finished;fx2.remove()}
