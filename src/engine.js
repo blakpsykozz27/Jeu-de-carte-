@@ -39,9 +39,15 @@ const CARDS={
  leviathan:{n:'Léviathan des brumes',t:'fusion',el:'vent',e2:'glace',mat:['eau','vent'],c:4,a:4,h:6,kw:{vol:1,gel:1},tx:'Arrivée : pioche 2 cartes.'},
  wyverne:{n:'Wyverne de lave',t:'fusion',el:'feu',mat:['feu','terre'],c:4,a:6,h:4,kw:{celerite:1}},
  phenix:{n:'Phénix de braise',t:'fusion',el:'feu',e2:'lumiere',mat:['feu','vent'],c:4,a:5,h:4,kw:{vol:1},tx:'Arrivée : inflige 2 dégâts au joueur adverse.'},
+ druide:{n:'Druide des racines',t:'creature',el:'terre',c:2,a:1,h:3,tx:'Au début de ton tour : soigne 1 PV à chacune de tes créatures.'},
+ braise:{n:'Cœur de braise',t:'creature',el:'feu',e2:'chaos',c:3,a:2,h:3,tx:'Au début de ton tour : gagne +1 ATK (jusqu\'à 5 ATK).'},
+ chaman:{n:'Chaman des marées',t:'creature',el:'eau',c:3,a:2,h:3,tx:'Activer (1 énergie, une fois par tour, si tu as au moins 4 cartes en énergie) : pioche 1 carte.'},
+ forge:{n:'Forge des éclats',t:'artefact',el:'feu',e2:'acier',c:2,tx:'Activer (2 énergie, une fois par tour) : une de tes créatures gagne +1 ATK pour toujours.'},
+ puits:{n:'Puits d\'énergie',t:'artefact',el:'eau',e2:'chaos',c:1,tx:'Activer (une fois par tour, si tu as au moins 4 cartes en énergie) : reprends une carte de ta zone Énergie dans ta main.'},
+ cercle:{n:'Cercle des sacrifices',t:'enchant',el:'feu',e2:'tenebres',c:2,tx:'Activer (une fois par tour) : sacrifie une de tes créatures pour infliger 3 dégâts au joueur adverse.'},
  titanTok:{n:'Titan de magma',t:'creature',el:'feu',c:0,a:7,h:7,kw:{gardien:1},token:1}
 };
-const DECK_COUNTS={salamandre:3,loup:3,ondine:3,tortue:2,golem:2,sanglier:3,faucon:3,esprit:2,chevalier:3,pretresse:2,rodeur:2,diablotin:2,anguille:3,trait:3,reflux:2,souffle:2,eclair:1,aura:2,sanctuaire:2,ronces:2,miroir:1,voile:2,embuscade:2,titan:1,offrande:2,totem:2,prisme:1,lame:1,ailes:1};
+const DECK_COUNTS={salamandre:2,loup:2,ondine:2,tortue:2,golem:2,sanglier:2,faucon:2,esprit:2,chevalier:2,pretresse:2,rodeur:2,diablotin:2,anguille:2,trait:2,reflux:2,souffle:2,eclair:1,aura:2,sanctuaire:2,ronces:1,druide:2,braise:2,chaman:2,forge:1,puits:1,cercle:1,miroir:1,voile:2,embuscade:2,titan:1,offrande:2,totem:2,prisme:1,lame:1,ailes:1};
 const EXTRA_COUNTS={hydre:2,colosse:2,leviathan:2,wyverne:2,phenix:2};
 const expand=o=>Object.entries(o).flatMap(([k,n])=>Array(n).fill(k));
 const DECK=expand(DECK_COUNTS),FUSIONS=expand(EXTRA_COUNTS);
@@ -94,6 +100,8 @@ const SPELL={
 };
 const START={
  sanctuaire(g,p){heal(g,p,2);log(g,`Sanctuaire : ${g.pl[p].name} +2 PV.`)},
+ druide(g,p){for(const c of g.pl[p].board)c.hp=Math.min(c.max,c.hp+1);log(g,'Druide des racines : tes créatures récupèrent 1 PV.')},
+ braise(g,p,c){if(c&&c.atk<5){c.atk++;log(g,'Cœur de braise gagne +1 ATK.')}},
  totem(g,p){g.pl[1-p].hp-=1;log(g,`Totem des vents : ${g.pl[1-p].name} −1 PV.`)},
  prisme(g,p){const r=rnd(3),b=g.pl[p].board,e=g.pl[1-p].board;
   if(r===0&&b.length){const c=b[rnd(b.length)];c.atk++;c.hp++;c.max++;log(g,`Prisme : ${D(c.id).n} gagne +1/+1.`)}
@@ -107,8 +115,17 @@ const TRAP={
  voile(){return true},
  embuscade(g,o,x){hurt(g,x.p,x.c,2);x.c.frozen=true;x.c.noAtk=true;return false}
 };
-let onTrap=null;
+let onTrap=null,trapGate=null;
+// Le propriétaire du piège décide de l'activer ou non (trapGate pour le joueur humain, botTrapUse pour un bot).
+function trapReady(g,o,ev){const id=g.pl[o].trap;return !!id&&D(id).ev===ev}
+function botTrapUse(g,o,id,ctx){if(g.level==='facile')return Math.random()<.8;const c=ctx.c,p=ctx.p;
+ if(id==='ronces')return Math.max(0,3-c.arm)>=c.hp||atkOf(g,p,c)>=3;
+ if(id==='miroir')return cval(g,p,c)>=7||D(c.id).t==='fusion'||!!D(c.id).token||atkOf(g,p,c)>=g.pl[o].hp;
+ if(id==='voile')return D(ctx.id).c>=2;
+ if(id==='embuscade')return Math.max(0,2-c.arm)>=c.hp||atkOf(g,p,c)>=3;
+ return true}
 function trap(g,o,ev,ctx){const P=g.pl[o],id=P.trap;if(!id||D(id).ev!==ev)return false;
+ if(!(trapGate?trapGate(g,o,id,ev,ctx):botTrapUse(g,o,id,ctx)))return false;
  P.trap=null;P.grave.push(id);log(g,`Piège de ${P.name} : ${D(id).n} !`);if(!g.sim&&onTrap)onTrap(id,o);return TRAP[id](g,o,ctx)}
 
 function summon(g,p,id,fus){const c=mkC(g,id);if(fus||c.kw.celerite)c.sick=false;g.pl[p].board.push(c);log(g,`${g.pl[p].name} invoque ${D(id).n}.`);
@@ -171,10 +188,29 @@ function fuseMats(g,p,f){const d=D(f),P=g.pl[p];if(g.over!=null||g.turn!==p||!P.
 function fuse(g,p,f){const m=fuseMats(g,p,f),P=g.pl[p];P.en-=D(f).c;P.fusion.splice(P.fusion.indexOf(f),1);
  log(g,`${P.name} fusionne ${D(m[0].id).n} et ${D(m[1].id).n} !`);for(const c of m)removeC(g,p,c,'grave');summon(g,p,f,true)}
 
+// ===== Effets à activer =====
+const ABIL={
+ chaman:{c:1,why:(g,p)=>maxEn(g.pl[p])>=4?'':'Il te faut au moins 4 cartes en énergie.',run(g,p){draw(g,p);log(g,`${g.pl[p].name} active le Chaman : pioche 1 carte.`)}},
+ forge:{c:2,tg:'ownC',run(g,p,t){const[,c]=findC(g,t.u);c.atk++;log(g,`Forge des éclats : ${D(c.id).n} gagne +1 ATK.`)}},
+ puits:{c:0,tg:'ink',why:(g,p)=>maxEn(g.pl[p])>=4?'':'Il te faut au moins 4 cartes en énergie.',run(g,p,t){const P=g.pl[p],id=P.ink.splice(t.i,1)[0];if(P.hand.length<10)P.hand.push(id);else P.grave.push(id);P.en=Math.min(P.en,maxEn(P));log(g,`${P.name} reprend une carte de sa zone Énergie.`)}},
+ cercle:{c:0,tg:'ownC',run(g,p,t){const[,c]=findC(g,t.u);log(g,`${g.pl[p].name} sacrifie ${D(c.id).n} au Cercle : −3 PV pour ${g.pl[1-p].name}.`);removeC(g,p,c,'grave');g.pl[1-p].hp-=3}}
+};
+function abilSources(g,p){const P=g.pl[p],S=[];for(const c of P.board)if(ABIL[c.id])S.push({k:'c'+c.u,id:c.id});
+ for(const a of P.arts)if(ABIL[a.id])S.push({k:'a'+a.u,id:a.id});P.ench.forEach((id,i)=>{if(ABIL[id])S.push({k:'e'+i,id})});return S}
+function abilId(g,p,k){const s=abilSources(g,p).find(x=>x.k===k);return s?s.id:null}
+function abilTargets(g,p,k){const A=ABIL[abilId(g,p,k)],P=g.pl[p];if(A.tg==='ownC')return P.board.map(c=>({k:'c',u:c.u}));
+ if(A.tg==='ink'){const seen=new Set(),T=[];P.ink.forEach((id,i)=>{if(!seen.has(id)){seen.add(id);T.push({k:'i',i})}});return T}return[null]}
+function abilWhy(g,p,k){const id=abilId(g,p,k),P=g.pl[p];if(!id)return'Effet introuvable';const A=ABIL[id];
+ if(g.over!=null||g.turn!==p)return'Seulement pendant ton tour.';if((P.used||[]).includes(k))return'Déjà activé ce tour-ci.';
+ if(A.c>P.en)return'Pas assez d\'énergie.';const w=A.why?A.why(g,p):'';if(w)return w;if(!abilTargets(g,p,k).length)return A.tg==='ownC'?'Il te faut une créature.':'Aucune cible possible.';return''}
+function activate(g,p,k,t){const id=abilId(g,p,k),A=ABIL[id],P=g.pl[p];P.en-=A.c;(P.used=P.used||[]).push(k);A.run(g,p,t);cleanup(g)}
+
 function startTurn(g,p){g.turn=p;g.turnNo++;const P=g.pl[p];P.inked=false;P.en=maxEn(P);if(g.turnNo>1)draw(g,p);if(g.over!=null)return;
  for(const c of P.board){c.sick=false;c.done=false;c.noAtk=c.frozen;c.frozen=false}
  for(const Q of g.pl)for(const c of Q.board)c.blk=false;
- for(const id of [...P.ench,...P.arts.map(a=>a.id)])if(START[id])START[id](g,p);cleanup(g)}
+ P.used=[];
+ for(const id of [...P.ench,...P.arts.map(a=>a.id)])if(START[id])START[id](g,p);
+ for(const c of [...P.board])if(START[c.id]&&c.hp>0)START[c.id](g,p,c);cleanup(g)}
 function canInk(g,p){const P=g.pl[p];return g.over==null&&g.turn===p&&!P.inked&&P.hand.length>0}
 function inkCard(g,p,i){const P=g.pl[p],id=P.hand.splice(i,1)[0];P.ink.push(id);P.inked=true;P.en++;log(g,`${P.name} pose une carte en énergie (${maxEn(P)}).`)}
 function pickInk(g,p){const P=g.pl[p],m=maxEn(P);let best=0,bv=Infinity;P.hand.forEach((id,i)=>{const d=D(id);let v=Math.random()*.5;
@@ -196,8 +232,9 @@ function evalS(g,p,hard){if(g.over!=null)return g.over===p?1e6:-1e6;const M=g.pl
 function actions(g,p){const P=g.pl[p],A=[],seen=new Set();
  P.hand.forEach((id,i)=>{if(seen.has(id))return;seen.add(id);for(const t of playable(g,p,i))A.push({t:'play',i,tg:t})});
  for(const c of P.board)for(const t of atkTargets(g,p,c))A.push({t:'atk',u:c.u,tg:t});
- for(const f of P.fusion)if(fuseMats(g,p,f))A.push({t:'fuse',f});return A}
-function act(g,p,a){if(a.t==='ink')inkCard(g,p,a.i);else if(a.t==='play')play(g,p,a.i,a.tg);else if(a.t==='atk')attack(g,p,a.u,a.tg);else fuse(g,p,a.f)}
+ for(const f of P.fusion)if(fuseMats(g,p,f))A.push({t:'fuse',f});
+ for(const s of abilSources(g,p))if(!abilWhy(g,p,s.k))for(const t of abilTargets(g,p,s.k))A.push({t:'abil',k:s.k,tg:t});return A}
+function act(g,p,a){if(a.t==='ink')inkCard(g,p,a.i);else if(a.t==='play')play(g,p,a.i,a.tg);else if(a.t==='atk')attack(g,p,a.u,a.tg);else if(a.t==='abil')activate(g,p,a.k,a.tg);else fuse(g,p,a.f)}
 function simul(g,p,a){const s=structuredClone({...g,log:[]});s.sim=true;s.pl[1-p].trap=null;act(s,p,a);return s}
 function choose(g,p){const P=g.pl[p],L=g.level;if(canInk(g,p)&&(maxEn(P)<7||P.hand.length>=4))return{t:'ink',i:L==='facile'?rnd(P.hand.length):pickInk(g,p)};const A=actions(g,p);if(!A.length)return null;
  if(L==='facile'){if(Math.random()<.15)return null;const pl=A.filter(a=>a.t!=='atk'),pool=pl.length&&Math.random()<.6?pl:A;return pool[rnd(pool.length)]}
