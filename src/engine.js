@@ -72,6 +72,14 @@ const DECK_COUNTS={rhino:1,herisson:1,corail:1,martyr:1,chrysalide:1,ancien:1,ch
 const EXTRA_COUNTS={hydre:2,colosse:2,leviathan:2,wyverne:2,phenix:2};
 const expand=o=>Object.entries(o).flatMap(([k,n])=>Array(n).fill(k));
 const CMDS=['pyra','vaelis','borak','sylfe'];
+// Archétype de chaque commandant : deux éléments primaires, dont le sien.
+const ARCH={pyra:{n:'Coulée de lave',el:['feu','terre']},vaelis:{n:'Brumes',el:['eau','vent']},borak:{n:'Marécage',el:['terre','eau']},sylfe:{n:'Tempête de cendres',el:['vent','feu']}};
+const MAXCOPIES=3;
+function deckList(cmd){const A=ARCH[cmd];if(!A)return null;const pool=Object.keys(CARDS).filter(i=>{const d=CARDS[i];return!d.token&&!d.cmd&&d.t!=='fusion'&&A.el.includes(d.el)});
+ const n={};for(const i of pool)n[i]={c:3,u:2,r:1,m:1}[CARDS[i].r]||1;let tot=()=>Object.values(n).reduce((a,b)=>a+b,0);
+ for(const r of['u','r','m'])for(const i of pool){if(tot()>=60)break;if(CARDS[i].r===r&&n[i]<(r==='m'?1:r==='r'?2:MAXCOPIES))n[i]++}
+ const order=[...pool].sort((a,b)=>CARDS[b].c-CARDS[a].c);let k=0;while(tot()>60){const i=order[k++%order.length];if(n[i]>1)n[i]--}
+ return n}
 const DECK=expand(DECK_COUNTS),FUSIONS=expand(EXTRA_COUNTS);
 
 const D=id=>CARDS[id];
@@ -81,7 +89,7 @@ const adv=(a,b)=>els(D(a.id)).some(x=>els(D(b.id)).includes(BEATS[x]))?1:0;
 const rnd=n=>Math.floor(Math.random()*n);
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 
-function newPlayer(name,cmd){return{name,cmd:{id:cmd||CMDS[rnd(CMDS.length)],at:'zone',tired:false},hp:20,ink:[],inked:false,en:0,deck:shuffle(DECK.slice()),hand:[],board:[],arts:[],ench:[],trap:null,grave:[],fusion:FUSIONS.slice()}}
+function newPlayer(name,cmd){cmd=cmd||CMDS[rnd(CMDS.length)];const L=deckList(cmd);return{name,arch:ARCH[cmd].n,cmd:{id:cmd,at:'zone',tired:false},hp:20,ink:[],inked:false,en:0,deck:shuffle(L?expand(L):DECK.slice()),hand:[],board:[],arts:[],ench:[],trap:null,grave:[],fusion:FUSIONS.slice()}}
 const maxEn=P=>P.ink.length;
 const slots=P=>P.board.length+P.arts.length;
 function newGame(level,names=['Toi','Bot'],cmds=[]){
