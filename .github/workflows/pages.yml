@@ -4,7 +4,7 @@ on:
   push:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 concurrency:
@@ -39,6 +39,12 @@ jobs:
           ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk ../docs/eclats-elementaires.apk
           ls -la ../docs/eclats-elementaires.apk
+      - name: Mettre l'APK dans la page de téléchargement (Releases)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view appli >/dev/null 2>&1 || gh release create appli --title "Appli Android" --notes "Dernière version de l'appli Éclats Élémentaires pour Android." --target "${{ github.sha }}"
+          gh release upload appli docs/eclats-elementaires.apk --clobber
       - uses: actions/configure-pages@v5
         with:
           enablement: true
