@@ -68,20 +68,20 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
    au milieu le type et le sous-type ; dessous le texte ; ATK et PV en bas à droite. Tout en em. ===== */
 .cf{width:7.2em;height:10em;border-radius:.5em;position:relative;padding:.22em;flex:none;text-align:left;color:#f1ede6;
  background:#0b0a0e;border:.06em solid #34303c;box-shadow:0 .25em 0 #0009;transition:transform .15s,box-shadow .2s,filter .2s;line-height:1.15}
-.cf .in{position:absolute;inset:.22em;display:flex;gap:.2em;padding:.12em;border-radius:.32em;
+.cf .in{position:absolute;inset:.22em;display:flex;flex-direction:column;padding:.2em .2em .25em;border-radius:.32em;
  background:linear-gradient(165deg,color-mix(in srgb,var(--c1) 78%,#fff 8%),color-mix(in srgb,var(--c2) 62%,#1a1420) 100%)}
-.cf .rail{flex:none;width:1.45em;display:flex;flex-direction:column;align-items:center;gap:.22em;padding-top:.05em}
-.cf .cost{width:1.4em;height:1.4em;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1em;background:#f1ede6;color:#0b0a0e;flex:none;box-shadow:0 0 0 .08em #0b0a0e}
-.cf .eli{width:1.05em;height:1.05em;border-radius:50%;display:grid;place-items:center;flex:none;box-shadow:0 0 0 .07em #0b0a0e,inset 0 0 0 .06em #fff8}
+.cf .hd{display:flex;align-items:center;gap:.25em;min-height:1.45em}
+.cf .cost{width:1.35em;height:1.35em;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1em;background:#f1ede6;color:#0b0a0e;flex:none;box-shadow:0 0 0 .08em #0b0a0e}
+.cf .nb{flex:1;min-width:0;font:800 .62em/1.08 Cinzel,serif;text-shadow:0 .08em .2em #000c;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.cf .art{position:relative;flex:1;margin-top:.2em;border-radius:.25em;min-height:1.6em;overflow:hidden;background-size:cover;background-position:center;box-shadow:0 0 0 .06em #0b0a0e}
+.cf .els{position:absolute;left:.15em;top:.15em;display:flex;flex-direction:column;gap:.12em;z-index:1}
+.cf .eli{width:.95em;height:.95em;border-radius:50%;display:grid;place-items:center;flex:none;box-shadow:0 0 0 .07em #0b0a0e,inset 0 0 0 .06em #fff8}
 .cf .eli svg{width:70%;height:70%}
-.cf .main{flex:1;display:flex;flex-direction:column;min-width:0}
-.cf .nb{font:800 .66em/1.1 Cinzel,serif;text-shadow:0 .08em .2em #000c;padding:.15em .1em .25em;min-height:2.45em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.cf .art{position:relative;flex:1;border-radius:.25em;min-height:1.6em;overflow:hidden;background-size:cover;background-position:center;box-shadow:0 0 0 .06em #0b0a0e}
-.cf .ty{font-size:.48em;margin:.45em 0 0;padding:.25em .2em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f4efe6;background:#0b0a0e99;border-radius:.3em;letter-spacing:.02em}
+.cf .ty{font-size:.48em;margin-top:.45em;padding:.3em .4em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f4efe6;background:#0b0a0e99;border-radius:.3em;letter-spacing:.02em}
 .cf .tx{display:none}
-.cf .foot{height:1.7em}
-.cf .stats{position:absolute;right:.25em;bottom:.25em;z-index:3;display:flex;gap:.15em}
-.cf .at,.cf .hp{min-width:1.45em;height:1.45em;border-radius:.3em;display:grid;place-items:center;font-weight:800;font-size:.95em;padding:0 .2em}
+.cf .foot{height:1.25em;flex:none}
+.cf .stats{position:absolute;right:-.12em;bottom:-.12em;z-index:3;display:flex;gap:.12em}
+.cf .at,.cf .hp{min-width:1.4em;height:1.4em;border-radius:.3em;display:grid;place-items:center;font-weight:800;font-size:.95em;padding:0 .2em;box-shadow:0 0 0 .08em #0b0a0e}
 .cf .at{background:#f0c75e;color:#1d1300}
 .cf .hp{background:#d8463a;color:#fff}
 .cf .hp.hurt{background:#ff8a3d;color:#2a0d00}
@@ -114,12 +114,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #zoom .cap{max-width:min(92vw,360px);font-size:14px;color:#e9e1f3;text-align:center;line-height:1.35}
 /* texte des cartes en grand (zoom et fiche) */
 .big .cf,#zoom .cf{height:auto;min-height:10em}
-.big .cf .in,#zoom .cf .in{position:relative;inset:auto;min-height:9.5em}
-.big .cf .art,#zoom .cf .art{flex:none;height:3.7em}
-.big .cf .tx,#zoom .cf .tx{display:block;font-size:.4em;line-height:1.35;margin:.6em 0 0;padding:.5em .6em;border-radius:.5em;background:#f4ecd9;color:#2a1f14;min-height:4em;box-shadow:0 0 0 .12em #0b0a0e}
+.big .cf .in,#zoom .cf .in{position:relative;inset:auto;min-height:9.56em}
+.big .cf .art,#zoom .cf .art{flex:none;height:4em}
+.big .cf .tx,#zoom .cf .tx{display:block;flex:1;font-size:.4em;line-height:1.35;margin-top:.5em;padding:.55em .7em;border-radius:.5em;background:#f4ecd9;color:#2a1f14;min-height:5.5em;box-shadow:0 0 0 .12em #0b0a0e}
 .tx ul{margin:.4em 0 0;padding-left:1.1em}.tx p{margin:0}.tx p+p{margin-top:.4em}.tx .fl{font-style:italic;color:#5b4a35}
-.big .cf .foot,#zoom .cf .foot{height:1.9em}
-.big .cf .nb,#zoom .cf .nb{-webkit-line-clamp:3;font-size:.6em;min-height:auto}
+.big .cf .foot,#zoom .cf .foot{height:1em}
+.big .cf .nb,#zoom .cf .nb{font-size:.56em}
 .big .cf .ty,#zoom .cf .ty{white-space:normal;font-size:.42em}
 /* feuilles */
 .scrim{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;z-index:10}
@@ -269,7 +269,7 @@ function cardHTML(d,o={}){const c=o.c,p=o.p,cr=d.t==='creature'||d.t==='fusion';
  const kind=d.token?'Jeton':TY[d.t];let ty=`${kind} — ${d.st}`;
  if(c&&!o.big){const t=Object.keys(c.kw).filter(k=>c.kw[k]&&k!=='armure').map(k=>KW[k]);if(c.arm)t.push('Armure '+c.arm);if(t.length)ty=t.join(' · ')}
  const st=cr?`<span class="stats"><b class="at">${c?atkOf(G,p,c):d.a}</b><b class="hp ${c&&c.hp<c.max?'hurt':''}">${c?c.hp:d.h}</b></span>`:'';
- return`<div class="cf ${o.cls||''}" ${o.attrs||''} style="${sty(d)}${o.fs?';font-size:'+o.fs:''}"><div class="in"><div class="rail">${d.token?'':`<span class="cost">${d.c}</span>`}${els(d).map(elIcon).join('')}</div><div class="main"><div class="nb">${d.n}</div><div class="art img a-${d.id}"></div><div class="ty">${ty}</div><div class="tx">${o.big?textHTML(d,c,p):''}</div><div class="foot"></div></div></div>${st}${c&&c.eq.length?`<i class="eqd">+${c.eq.length} éq.</i>`:''}</div>`}
+ return`<div class="cf ${o.cls||''}" ${o.attrs||''} style="${sty(d)}${o.fs?';font-size:'+o.fs:''}"><div class="in"><div class="hd">${d.token?'':`<span class="cost">${d.c}</span>`}<div class="nb">${d.n}</div></div><div class="art img a-${d.id}"><div class="els">${els(d).map(elIcon).join('')}</div></div><div class="ty">${ty}</div><div class="tx">${o.big?textHTML(d,c,p):''}</div><div class="foot"></div></div>${st}${c&&c.eq.length?`<i class="eqd">+${c.eq.length} éq.</i>`:''}</div>`}
 
 // ===== rendu =====
 const isT=(k,v)=>mode&&mode.targets.some(t=>t&&(k==='p'?t.k==='p'&&t.p===v:t.k==='c'&&t.u===v));
