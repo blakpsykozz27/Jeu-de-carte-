@@ -148,7 +148,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .shards i{width:22px;height:34px;clip-path:polygon(50% 0,100% 35%,70% 100%,30% 100%,0 35%);box-shadow:inset 0 0 8px #fff8}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#0005;padding:5px;border-radius:14px;margin-bottom:16px}
 .seg button{min-height:46px;border-radius:10px;font-weight:700;color:var(--mute)}
-.cmdseg{grid-template-columns:repeat(4,1fr)}.cmdseg button{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}.cmdseg small{font-size:10.5px;font-weight:600;opacity:.75}
+.cmdseg{grid-template-columns:repeat(3,1fr)}.cmdseg button{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}.cmdseg small{font-size:10.5px;font-weight:600;opacity:.75}
 .seg button.on{background:#f3eee6;color:#1b1424}
 .menu .btn{width:100%;font-size:18px;min-height:54px}
 .menu details{margin-top:18px;text-align:left;font-size:14px;color:#ddd3ea;background:#0004;border-radius:12px;padding:10px 14px}
@@ -183,9 +183,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 <div id="menu" class="scrim"><div class="menu">
  <div class="shards" id="shards"></div>
  <h1>Éclats Élémentaires</h1>
- <p class="sub">Prototype v0.7 · contre un bot</p>
+ <p class="sub">Prototype v0.8 · contre un bot</p>
  <div class="seg" id="seg"><button data-l="facile">Facile</button><button data-l="normal">Normal</button><button data-l="difficile">Difficile</button></div>
- <p class="sub" style="margin:0 0 6px">Ton commandant et son deck</p><div class="seg cmdseg" id="cmdseg"><button data-c="pyra">Pyra<small>Feu + Terre</small></button><button data-c="vaelis">Vaëlis<small>Eau + Vent</small></button><button data-c="borak">Borak<small>Terre + Eau</small></button><button data-c="sylfe">Sylfe<small>Vent + Feu</small></button></div>
+ <p class="sub" style="margin:0 0 6px">Ton commandant et son deck</p><div class="seg cmdseg" id="cmdseg"><button data-c="pyra">Pyra<small>Feu + Terre</small></button><button data-c="vaelis">Vaëlis<small>Eau + Vent</small></button><button data-c="borak">Borak<small>Terre + Eau</small></button><button data-c="sylfe">Sylfe<small>Vent + Feu</small></button><button data-c="zephine">Zéphine<small>Eau + Feu</small></button><button data-c="morvak">Morvak<small>Terre + Vent</small></button></div>
  <button class="btn" id="go">Jouer</button>
  <details><summary>Règles rapides</summary>
   <p>Réduis les 20 PV de l'adversaire à 0. Si tu dois piocher et que ton deck (60 cartes) est vide, tu perds.</p>
@@ -197,7 +197,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <p>Avantages : Eau bat Feu, Feu bat Vent, Vent bat Terre, Terre bat Eau, Lumière et Ténèbres se battent mutuellement. Avantage = +1 dégât contre une créature.</p>
   <p><b>Pièges</b> : quand la condition de ton piège est remplie pendant le tour adverse, on te demande si tu veux l'activer. Tu peux le garder pour plus tard.</p><p><b>Effets</b> : certaines cartes agissent au début de chaque tour, d'autres ont un effet « Activer » (entourées de violet quand c'est possible) : touche-les pour l'utiliser, une fois par tour.</p><p><b>Jetons</b> : certaines cartes créent des jetons, de petites créatures qui ne viennent pas de ton deck. Elles occupent une zone du terrain et disparaissent si elles le quittent.</p><p><b>Fusion</b> : sacrifie deux créatures des bons éléments pour invoquer une carte de ton extra deck (10 cartes). Une fusion n'a pas le mal d'invocation.</p>
   <p><b>Nouveaux effets</b> : <b>Percée</b> (les dégâts en trop sur une créature passent au joueur), <b>Riposte X</b> (blesse l'attaquante avant le combat), <b>Dernier souffle</b> (quand la créature est détruite), <b>Attaque</b> (quand la créature attaque).</p>
-  <p><b>Commandant</b> : il ne fait pas partie des 60 cartes et attend dans sa zone (à côté de tes PV). Une fois par tour, tu peux l'engager pour son <b>Ordre</b>, un petit effet. Quand sa condition d'<b>Éveil</b> est remplie, tu peux le faire descendre sur le terrain sans payer d'énergie. S'il est détruit, il revient dans sa zone.</p>
+  <p><b>Commandant</b> : il ne fait pas partie des 60 cartes et attend dans sa zone (à côté de tes PV). Une fois par tour, tu peux l'engager pour son <b>Ordre</b>, un petit effet. Quand sa condition d'<b>Éveil</b> est remplie, tu peux le faire descendre sur le terrain sans payer d'énergie. S'il est détruit, il revient dans sa zone et doit attendre quelques tours avant de s'éveiller à nouveau.</p><p><b>Deck</b> : chaque commandant a son deck de 60 cartes, avec deux éléments primaires et un seul élément secondaire, celui du commandant. 3 exemplaires maximum par carte.</p>
   <p>Astuce : garde le doigt appuyé sur n'importe quelle carte pour la voir en grand.</p>
  </details>
 </div></div>
