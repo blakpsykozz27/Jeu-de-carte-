@@ -1,5 +1,5 @@
-# Publie le dossier docs/ sur GitHub Pages à chaque envoi.
-name: Publier le jeu
+# À chaque envoi : compile l'appli Android (APK) et publie le site + l'APK sur GitHub Pages.
+name: Publier le jeu et l'appli
 on:
   push:
   workflow_dispatch:
@@ -18,6 +18,27 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Préparer le projet Android
+        run: |
+          npm ci
+          npx cap add android
+          npx capacitor-assets generate --android
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"0.2.${{ github.run_number }}\"/" android/app/build.gradle
+          grep -n "versionCode\|versionName" android/app/build.gradle
+      - name: Compiler l'APK
+        working-directory: android
+        run: |
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../docs/eclats-elementaires.apk
+          ls -la ../docs/eclats-elementaires.apk
       - uses: actions/configure-pages@v5
         with:
           enablement: true

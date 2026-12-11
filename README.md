@@ -35,3 +35,13 @@ Le dossier `docs/` marche aussi tel quel sur Netlify ou Cloudflare Pages (dossie
 - **iPhone (Safari)** : ouvrir l'adresse, bouton Partager puis « Sur l'écran d'accueil ».
 
 L'installation ne marche que sur une adresse en `https://`, ce que Netlify et Cloudflare donnent automatiquement.
+
+## Appli Android
+
+L'appli est faite avec [Capacitor](https://capacitorjs.com) à partir du dossier `docs/`
+(icônes et écran de démarrage dans `assets/`).
+À chaque envoi, GitHub Actions compile l'APK (version de test, signée avec une clé de debug)
+et le publie ici : https://blakpsykozz27.github.io/Jeu-de-carte-/eclats-elementaires.apk
+
+La clé de debug change à chaque compilation : pour installer une nouvelle version, il faut
+d'abord désinstaller l'ancienne. Une clé fixe (stockée en secret GitHub) réglera ça plus tard.
