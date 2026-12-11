@@ -1,0 +1,6 @@
+{
+  "appId": "fr.eclats.elementaires",
+  "appName": "Éclats Élémentaires",
+  "webDir": "docs",
+  "android": { "backgroundColor": "#16121d" }
+}
