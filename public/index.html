@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Éclats Élémentaires</title>
+<meta name="claude:search" content="Prototype jouable d'un jeu de cartes à collectionner original sur téléphone, contre un bot à trois niveaux de difficulté. On invoque des créatures, pose des pièges face cachée, lance des éphémères, rituels, artefacts et fusions pour réduire les points de vie adverses à zéro. Table de jeu sombre avec des cartes colorées par élément : Eau, Feu, Terre, Vent et six éléments secondaires.">
+<meta name="theme-color" content="#16121d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: veillée de jeu, mystérieuse mais lisible d'un coup d'oeil sur un petit écran.
+   IDEA: une table de jeu en feutre sombre, les cartes sont des éclats de couleur élémentaire.
+   PICTURE: le plateau lui-même, deux rangées de créatures face à face, la main en éventail en bas.
+   COLOUR and TYPE: fond aubergine nuit, chaque carte prend la couleur de ses deux éléments ; Cinzel pour les noms, Inter pour les chiffres.
+   LAYOUT: colonne unique plein écran, adversaire en haut, toi en bas, la main défile à l'horizontale. */
+:root{color-scheme:dark;--bg:#16121d;--felt:#211a2b;--felt2:#2a2236;--ink:#f3eee6;--mute:#a99fb8;--gold:#f0c75e;--red:#ef5a4a;--blue:#58a6ff;--line:#3a3049}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:radial-gradient(120% 60% at 50% 50%,var(--felt2),var(--bg) 75%)}
+.bar{display:flex;align-items:center;gap:10px;padding:6px 12px;min-height:50px}
+.av{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:999px;background:#0006;border:2px solid transparent;transition:border-color .2s}
+.av .pic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:800 14px Cinzel,serif;background:linear-gradient(145deg,#6b4fa0,#2c2140)}
+.me .av .pic{background:linear-gradient(145deg,#d7863b,#7a2f1d)}
+.hpv{font-weight:800;font-size:22px;line-height:1}.hpv small{font-size:11px;color:var(--mute);font-weight:600;margin-left:2px}
+.hpv.low{color:var(--red)}
+.meta{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:12px;color:var(--mute)}
+.pips{display:flex;gap:3px;align-items:center}.pips i{width:9px;height:9px;border-radius:50%;background:#ffffff1c;border:1px solid #ffffff30}.pips i.on{background:var(--blue);border-color:#9fd0ff;box-shadow:0 0 6px #58a6ffaa}
+.pips b{color:var(--ink);font-size:12px;margin-left:4px}
+.fuse{padding:8px 12px;border-radius:10px;background:#3b2a55;font-weight:700;font-size:13px;border:1px solid #6a4f93;min-height:40px}
+.fuse.ready{background:linear-gradient(135deg,#7b3fc4,#c0483a);border-color:#f0c75e;box-shadow:0 0 12px #c0483a88}
+.sup{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:2px 12px;height:34px}
+.sp{border-radius:8px;border:1px dashed var(--line);font-size:11px;color:#ffffff40;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 6px;line-height:1.1;overflow:hidden}
+.sp.full{color:var(--ink);border:1px solid color-mix(in srgb,var(--c1) 70%,#fff 0%);background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 45%,#16121d),color-mix(in srgb,var(--c2) 35%,#16121d));font-weight:600}
+.sp.down{background:repeating-linear-gradient(45deg,#3a2c50,#3a2c50 6px,#30243f 6px,#30243f 12px);border:1px solid #6a4f93;color:#d8c8f0;font-weight:700}
+.board{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:6px 10px;max-height:190px;min-height:92px}
+.slot{border-radius:10px;border:1px dashed #ffffff14}
+.cr{position:relative;border-radius:10px;padding:5px 5px 4px;display:flex;flex-direction:column;background:linear-gradient(160deg,color-mix(in srgb,var(--c1) 80%,#000),color-mix(in srgb,var(--c2) 55%,#120e18) 85%);border:2px solid #ffffff22;box-shadow:0 3px 0 #0007;transition:transform .15s,box-shadow .2s,opacity .2s;overflow:hidden}
+.cr .nm{font:700 10px/1.1 Cinzel,serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 2px #000}
+.cr .tg{font-size:9px;color:#fffc;margin-top:2px;line-height:1.1}
+.cr .st,.card .st{margin-top:auto;display:flex;justify-content:space-between;gap:2px}
+.at,.hp{min-width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-weight:800;font-size:13px;padding:0 4px}
+.at{background:#f0c75e;color:#2a1a00}.hp{background:#e0473b;color:#fff}.hp.hurt{background:#ff8a3d;color:#2a0d00}
+.cr.ready{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 14px #f0c75e77}
+.cr.sick{opacity:.78}.cr.frozen::after{content:"Gelée";position:absolute;inset:auto 0 30px;text-align:center;font-size:9px;font-weight:800;color:#06303c;background:#bdf0ffcc;padding:1px 0}
+.cr.art{border-style:dashed;justify-content:space-between}.cr.art .tg{margin-top:auto;font-weight:700}
+.cr .eqd{position:absolute;top:3px;right:3px;width:14px;height:14px;border-radius:4px;background:#d8dde4;color:#222;font:800 9px/14px Inter;text-align:center;font-style:normal}
+.tgt{animation:pulse 1s infinite alternate;border-color:#ff6b5a!important;cursor:crosshair}
+.sel{transform:translateY(-4px);border-color:#fff!important}
+@keyframes pulse{from{box-shadow:0 0 0 2px #ff6b5a,0 0 6px #ff6b5a}to{box-shadow:0 0 0 3px #ff6b5a,0 0 18px #ff6b5a}}
+@media (prefers-reduced-motion:reduce){.tgt{animation:none;box-shadow:0 0 0 3px #ff6b5a}}
+.mid{display:flex;align-items:center;flex:0 1 110px;max-height:110px;gap:8px;padding:4px 12px;min-height:56px;border-block:1px solid #ffffff10;background:#0003}
+#log{flex:1;font-size:12px;color:var(--mute);line-height:1.3;max-height:48px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;text-align:left}
+#log div:last-child{color:var(--ink)}
+#log .turn{color:var(--gold);font-weight:700}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;font-weight:800;background:var(--gold);color:#2a1a00;box-shadow:0 3px 0 #9b7a26}
+.btn:disabled{background:#4a4058;color:#9a90a8;box-shadow:none}
+.btn.ghost{background:#ffffff14;color:var(--ink);box-shadow:none;border:1px solid #ffffff22}
+.hand{display:flex;gap:8px;overflow-x:auto;padding:8px 12px 12px;min-height:150px;scroll-snap-type:x proximity}
+.card{flex:none;width:98px;height:136px;border-radius:12px;padding:6px;display:flex;flex-direction:column;text-align:left;position:relative;background:linear-gradient(160deg,color-mix(in srgb,var(--c1) 80%,#000),color-mix(in srgb,var(--c2) 55%,#120e18) 90%);border:2px solid #ffffff22;box-shadow:0 4px 0 #0008;scroll-snap-align:start;transition:transform .15s}
+.card.ok{border-color:#9fd0ff;box-shadow:0 4px 0 #0008,0 0 10px #58a6ff66}
+.card:not(.ok){filter:saturate(.55) brightness(.8)}
+.card .cost{position:absolute;top:-1px;left:-1px;width:26px;height:26px;border-radius:0 0 10px 0;background:#1d6fd6;font-weight:800;display:grid;place-items:center;border:2px solid #9fd0ff}
+.card .cn{font:700 11px/1.15 Cinzel,serif;overflow-wrap:anywhere;hyphens:auto;margin:2px 0 0 26px;min-height:26px;text-shadow:0 1px 2px #000}
+.card .ct{font-size:9.5px;color:#fffd;margin-top:4px;text-transform:none}
+.card .cx{font-size:9.5px;line-height:1.2;color:#fffe;margin-top:3px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.dots{display:flex;gap:3px;margin-top:3px}.dots i{width:9px;height:9px;border-radius:50%;border:1px solid #fff8}
+.empty{color:var(--mute);font-size:13px;align-self:center;padding:0 8px}
+/* feuilles et menus */
+.scrim{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.scrim.hidden{display:none}
+.sheet{width:100%;max-width:560px;background:#1f1829;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:86dvh;overflow:auto;border-top:1px solid #ffffff22}
+.big{border-radius:14px;padding:14px;background:linear-gradient(160deg,color-mix(in srgb,var(--c1) 70%,#000),color-mix(in srgb,var(--c2) 45%,#120e18));border:2px solid #ffffff2a}
+.big h3{margin:0;font:800 20px/1.15 Cinzel,serif}
+.big .line{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;font-size:12px}
+.chip{padding:2px 8px;border-radius:999px;background:#0005;border:1px solid #ffffff2a}
+.big p{margin:8px 0 0;font-size:15px}
+.big .kwl{margin:8px 0 0;padding:0;list-style:none;font-size:13px;color:#fffd}.kwl b{color:#fff}
+.row{display:flex;gap:10px;margin-top:14px}.row .btn{flex:1}
+.why{color:#ffb3a8;font-size:13px;margin-top:10px}
+.fl{display:grid;gap:10px}
+.fl .big{display:flex;flex-direction:column;gap:4px}
+#menu{align-items:center;background:radial-gradient(90% 60% at 50% 30%,#3a2552,#100c15 80%)}
+.menu{width:min(92vw,420px);text-align:center;padding:20px}
+.menu h1{font:800 clamp(32px,10vw,46px)/1.05 Cinzel,serif;margin:0 0 6px;background:linear-gradient(180deg,#fff3c9,#f0a84a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.menu .sub{color:var(--mute);margin:0 0 22px}
+.shards{display:flex;justify-content:center;gap:8px;margin-bottom:22px}
+.shards i{width:22px;height:34px;clip-path:polygon(50% 0,100% 35%,70% 100%,30% 100%,0 35%);box-shadow:inset 0 0 8px #fff8}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#0005;padding:5px;border-radius:14px;margin-bottom:16px}
+.seg button{min-height:46px;border-radius:10px;font-weight:700;color:var(--mute)}
+.seg button.on{background:#f3eee6;color:#1b1424}
+.menu .btn{width:100%;font-size:18px;min-height:54px}
+.menu details{margin-top:18px;text-align:left;font-size:14px;color:#ddd3ea;background:#0004;border-radius:12px;padding:10px 14px}
+.menu summary{font-weight:700;cursor:pointer;color:var(--ink)}
+.menu details p{margin:8px 0}
+#toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.9);background:#2b1f3d;border:2px solid var(--gold);color:var(--ink);padding:12px 18px;border-radius:14px;font:800 16px Cinzel,serif;opacity:0;pointer-events:none;transition:.25s;z-index:20;text-align:center;max-width:86vw}
+#toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.end h2{font:800 40px/1 Cinzel,serif;margin:0 0 8px}
+@media (max-height:640px){.hand{min-height:128px}.card{height:118px;width:88px}.card .cx{-webkit-line-clamp:2}.board{min-height:80px}.sup{height:28px}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Éclats">
+</head>
+<body>
+<div id="app">
+ <header class="bar opp" id="oppBar"></header>
+ <div class="sup" id="oppSup"></div>
+ <div class="board" id="oppBoard"></div>
+ <div class="mid"><div id="log"></div><div id="midBtn"></div></div>
+ <div class="board" id="myBoard"></div>
+ <div class="sup" id="mySup"></div>
+ <div class="bar me" id="myBar"></div>
+ <div class="hand" id="hand"></div>
+</div>
+<div id="sheetWrap" class="scrim hidden"><div class="sheet" id="sheet"></div></div>
+<div id="menu" class="scrim"><div class="menu">
+ <div class="shards" id="shards"></div>
+ <h1>Éclats Élémentaires</h1>
+ <p class="sub">Prototype v0.2 · contre un bot</p>
+ <div class="seg" id="seg"><button data-l="facile">Facile</button><button data-l="normal">Normal</button><button data-l="difficile">Difficile</button></div>
+ <button class="btn" id="go">Jouer</button>
+ <details><summary>Règles rapides</summary>
+  <p>Réduis les 20 PV de l'adversaire à 0. Si tu dois piocher et que ton deck (60 cartes) est vide, tu perds.</p>
+  <p>Énergie : une fois par tour, pose une carte de ta main face cachée en énergie (bouton « En énergie »). Chaque carte posée donne 1 énergie, rechargée à chaque tour.</p>
+  <p>Terrain : 5 zones pour tes créatures et tes artefacts, 2 zones Enchantement (pour en poser un 3e, sacrifie-en un), 1 zone Piège qui reste occupée tant que le piège n'est pas activé.</p>
+  <p>Touche une carte de ta main pour la voir et la jouer. Touche une de tes créatures entourée d'or pour attaquer, puis choisis la cible qui clignote.</p>
+  <p>Les créatures arrivent fatiguées et attaquent au tour suivant, sauf Célérité. Les Gardiens doivent être attaqués en premier, sauf par Vol.</p>
+  <p>Avantages : Eau bat Feu, Feu bat Vent, Vent bat Terre, Terre bat Eau, Lumière et Ténèbres se battent mutuellement. Avantage = +1 dégât contre une créature.</p>
+  <p>Les pièges se déclenchent seuls pendant le tour adverse. Fusion : sacrifie deux créatures des bons éléments pour invoquer une carte de ton extra deck (10 cartes).</p>
+ </details>
+</div></div>
+<div id="toast"></div>
+<script>
+// ===== Moteur de jeu (données pures, sans DOM) =====
+const EL={eau:['Eau','#2f7de1'],feu:['Feu','#e24a2b'],terre:['Terre','#a0703a'],vent:['Vent','#3fae8c'],chaos:['Chaos','#b23fb5'],lumiere:['Lumière','#e9b92f'],tenebres:['Ténèbres','#5a468c'],acier:['Acier','#8e9aa8'],glace:['Glace','#7fd3ee'],elec:['Électrique','#e6d21f']};
+const BEATS={eau:'feu',feu:'vent',vent:'terre',terre:'eau',lumiere:'tenebres',tenebres:'lumiere'};
+const TY={creature:'Créature',ephemere:'Éphémère',enchant:'Enchantement magique',piege:'Piège',rituel:'Rituel',artefact:'Artefact',equip:'Artefact équipement',fusion:'Fusion'};
+const KW={gardien:'Gardien',vol:'Vol',celerite:'Célérité',armure:'Armure',drain:'Drain',gel:'Gel'};
+const KWT={gardien:'Doit être attaquée en premier (sauf par une créature avec Vol).',vol:'Ignore les Gardiens adverses.',celerite:'Peut attaquer dès son arrivée.',armure:'Réduit chaque dégât subi de 1.',drain:'Les dégâts qu\'elle inflige te rendent autant de PV.',gel:'La créature qu\'elle blesse ne peut pas attaquer à son prochain tour.'};
+const CARDS={
+ salamandre:{n:'Salamandre des braises',t:'creature',el:'feu',c:1,a:2,h:1},
+ loup:{n:'Loup de cendre',t:'creature',el:'feu',c:3,a:3,h:3,tx:'Arrivée : inflige 1 dégât au joueur adverse.'},
+ ondine:{n:'Ondine du récif',t:'creature',el:'eau',c:2,a:1,h:3,tx:'Arrivée : pioche 1 carte.'},
+ tortue:{n:'Tortue des glaces',t:'creature',el:'eau',e2:'glace',c:4,a:2,h:5,kw:{gardien:1,gel:1}},
+ golem:{n:'Golem de granit',t:'creature',el:'terre',c:4,a:3,h:6,kw:{gardien:1}},
+ sanglier:{n:'Sanglier des collines',t:'creature',el:'terre',c:2,a:3,h:2},
+ faucon:{n:'Faucon des rafales',t:'creature',el:'vent',c:2,a:2,h:2,kw:{vol:1}},
+ esprit:{n:'Esprit d\'orage',t:'creature',el:'vent',e2:'elec',c:3,a:3,h:2,kw:{vol:1,celerite:1}},
+ chevalier:{n:'Chevalier d\'airain',t:'creature',el:'terre',e2:'acier',c:3,a:2,h:4,kw:{armure:1}},
+ pretresse:{n:'Prêtresse de l\'aube',t:'creature',el:'eau',e2:'lumiere',c:3,a:2,h:3,tx:'Arrivée : rends 3 PV à ton joueur.'},
+ rodeur:{n:'Rôdeur d\'ombre',t:'creature',el:'vent',e2:'tenebres',c:3,a:3,h:2,kw:{drain:1}},
+ diablotin:{n:'Diablotin du chaos',t:'creature',el:'feu',e2:'chaos',c:2,a:2,h:2,tx:'Arrivée : inflige 2 dégâts à une cible au hasard, alliée comprise.'},
+ anguille:{n:'Anguille foudroyante',t:'creature',el:'eau',e2:'elec',c:2,a:2,h:1,kw:{celerite:1}},
+ trait:{n:'Trait de flammes',t:'ephemere',el:'feu',c:2,tg:'any',tx:'Inflige 3 dégâts à une créature ou au joueur adverse.'},
+ reflux:{n:'Vague de reflux',t:'ephemere',el:'eau',c:2,tg:'enemyC',tx:'Renvoie une créature adverse dans la main de son propriétaire.'},
+ souffle:{n:'Souffle glacial',t:'ephemere',el:'vent',e2:'glace',c:1,tg:'anyC',tx:'Inflige 1 dégât à une créature et la gèle.'},
+ eclair:{n:'Éclair en chaîne',t:'ephemere',el:'vent',e2:'elec',c:4,tx:'Inflige 2 dégâts à toutes les créatures adverses.'},
+ aura:{n:'Aura ardente',t:'enchant',el:'feu',c:3,tx:'Tes créatures ont +1 ATK.'},
+ sanctuaire:{n:'Sanctuaire de l\'aube',t:'enchant',el:'terre',e2:'lumiere',c:2,tx:'Au début de ton tour, rends 2 PV à ton joueur.'},
+ ronces:{n:'Fosse de ronces',t:'piege',el:'terre',c:2,ev:'attack',tx:'Quand une créature adverse attaque : elle subit 3 dégâts. Si elle meurt, l\'attaque est annulée.'},
+ miroir:{n:'Miroir des marées',t:'piege',el:'eau',c:3,ev:'attack',tx:'Quand une créature adverse attaque : renvoie-la dans la main de son propriétaire, l\'attaque est annulée.'},
+ voile:{n:'Voile d\'annulation',t:'piege',el:'vent',e2:'tenebres',c:2,ev:'spell',tx:'Quand l\'adversaire lance un éphémère : il est annulé.'},
+ embuscade:{n:'Embuscade gelée',t:'piege',el:'eau',e2:'glace',c:1,ev:'summon',tx:'Quand l\'adversaire invoque une créature : elle subit 2 dégâts et est gelée.'},
+ titan:{n:'Rituel du Titan de magma',t:'rituel',el:'feu',c:5,tx:'Sacrifie une de tes créatures : invoque un Titan de magma 7/7 avec Gardien.'},
+ offrande:{n:'Offrande abyssale',t:'rituel',el:'eau',e2:'tenebres',c:3,tx:'Sacrifie une de tes créatures : détruis la créature adverse qui a la plus forte ATK, puis pioche 1 carte.'},
+ totem:{n:'Totem des vents',t:'artefact',el:'vent',c:2,tx:'Au début de ton tour, inflige 1 dégât au joueur adverse.'},
+ prisme:{n:'Prisme du chaos',t:'artefact',el:'feu',e2:'chaos',c:3,tx:'Au début de ton tour, au hasard : +1/+1 à une de tes créatures, 2 dégâts à une créature adverse, ou pioche 1 carte.'},
+ lame:{n:'Lame d\'acier trempé',t:'equip',el:'terre',e2:'acier',c:2,tx:'Équipe une de tes créatures : +2 ATK et Armure 1.'},
+ ailes:{n:'Ailes de zéphyr',t:'equip',el:'vent',c:1,tx:'Équipe une de tes créatures : +1 ATK, +1 PV et Vol.'},
+ hydre:{n:'Hydre de vapeur',t:'fusion',el:'eau',mat:['eau','feu'],c:4,a:6,h:5,tx:'Arrivée : inflige 2 dégâts à toutes les créatures adverses.'},
+ colosse:{n:'Colosse des tempêtes',t:'fusion',el:'terre',e2:'elec',mat:['terre','vent'],c:4,a:5,h:7,kw:{gardien:1}},
+ leviathan:{n:'Léviathan des brumes',t:'fusion',el:'vent',e2:'glace',mat:['eau','vent'],c:4,a:4,h:6,kw:{vol:1,gel:1},tx:'Arrivée : pioche 2 cartes.'},
+ wyverne:{n:'Wyverne de lave',t:'fusion',el:'feu',mat:['feu','terre'],c:4,a:6,h:4,kw:{celerite:1}},
+ phenix:{n:'Phénix de braise',t:'fusion',el:'feu',e2:'lumiere',mat:['feu','vent'],c:4,a:5,h:4,kw:{vol:1},tx:'Arrivée : inflige 2 dégâts au joueur adverse.'},
+ titanTok:{n:'Titan de magma',t:'creature',el:'feu',c:0,a:7,h:7,kw:{gardien:1},token:1}
+};
+const DECK_COUNTS={salamandre:3,loup:3,ondine:3,tortue:2,golem:2,sanglier:3,faucon:3,esprit:2,chevalier:3,pretresse:2,rodeur:2,diablotin:2,anguille:3,trait:3,reflux:2,souffle:2,eclair:1,aura:2,sanctuaire:2,ronces:2,miroir:1,voile:2,embuscade:2,titan:1,offrande:2,totem:2,prisme:1,lame:1,ailes:1};
+const EXTRA_COUNTS={hydre:2,colosse:2,leviathan:2,wyverne:2,phenix:2};
+const expand=o=>Object.entries(o).flatMap(([k,n])=>Array(n).fill(k));
+const DECK=expand(DECK_COUNTS),FUSIONS=expand(EXTRA_COUNTS);
+
+const D=id=>CARDS[id];
+const els=d=>[d.el,d.e2].filter(Boolean);
+const hasEl=(d,e)=>els(d).includes(e);
+const adv=(a,b)=>els(D(a.id)).some(x=>els(D(b.id)).includes(BEATS[x]))?1:0;
+const rnd=n=>Math.floor(Math.random()*n);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function newPlayer(name){return{name,hp:20,ink:[],inked:false,en:0,deck:shuffle(DECK.slice()),hand:[],board:[],arts:[],ench:[],trap:null,grave:[],fusion:FUSIONS.slice()}}
+const maxEn=P=>P.ink.length;
+const slots=P=>P.board.length+P.arts.length;
+function newGame(level,names=['Toi','Bot']){
+ const g={pl:[newPlayer(names[0]),newPlayer(names[1])],turn:0,turnNo:0,over:null,log:[],uid:1,sim:false,level};
+ for(const P of g.pl)for(let i=0;i<7;i++)P.hand.push(P.deck.pop());
+ g.first=rnd(2);log(g,`${g.pl[g.first].name} commence.`);startTurn(g,g.first);return g}
+function log(g,m){if(!g.sim){g.log.push(m);if(g.log.length>80)g.log.shift()}}
+function draw(g,p,n=1){const P=g.pl[p];for(let i=0;i<n;i++){
+ if(!P.deck.length){log(g,`${P.name} doit piocher dans un deck vide : partie perdue.`);if(g.over==null)g.over=1-p;return}
+ const id=P.deck.pop();if(P.hand.length>=10){P.grave.push(id);log(g,`${P.name} a la main pleine : ${D(id).n} est détruite.`)}else P.hand.push(id)}}
+function mkC(g,id){const d=D(id);return{u:g.uid++,id,atk:d.a,hp:d.h,max:d.h,arm:(d.kw&&d.kw.armure)||0,kw:{...(d.kw||{})},sick:true,done:false,frozen:false,noAtk:false,eq:[]}}
+function findC(g,u){for(let p=0;p<2;p++){const c=g.pl[p].board.find(x=>x.u===u);if(c)return[p,c]}return[-1,null]}
+function atkOf(g,p,c){return c.atk+g.pl[p].ench.filter(id=>id==='aura').length}
+function hurt(g,p,c,n){const k=Math.max(0,n-c.arm);c.hp-=k;return k}
+function heal(g,p,n){const P=g.pl[p];P.hp=Math.min(30,P.hp+n)}
+function cleanup(g){
+ for(let p=0;p<2;p++){const P=g.pl[p];P.board=P.board.filter(c=>{if(c.hp>0)return true;log(g,`${D(c.id).n} est détruite.`);if(!D(c.id).token)P.grave.push(c.id);P.grave.push(...c.eq);return false})}
+ const[a,b]=g.pl;if(g.over==null&&(a.hp<=0||b.hp<=0))g.over=(a.hp<=0&&b.hp<=0)?1-g.turn:(a.hp<=0?1:0)}
+function removeC(g,p,c,where){const P=g.pl[p];P.board=P.board.filter(x=>x!==c);P.grave.push(...c.eq);if(D(c.id).token)return;if(where==='hand'&&D(c.id).t==='fusion'){P.fusion.push(c.id);return}if(where==='hand'&&P.hand.length<10)P.hand.push(c.id);else P.grave.push(c.id)}
+
+const CRI={
+ loup(g,p){g.pl[1-p].hp-=1;log(g,`Le Loup de cendre inflige 1 dégât à ${g.pl[1-p].name}.`)},
+ ondine(g,p){draw(g,p)},
+ pretresse(g,p){heal(g,p,3);log(g,`${g.pl[p].name} récupère 3 PV.`)},
+ diablotin(g,p,c){const ts=[{k:'p',p:1-p},...g.pl[1-p].board.map(x=>({k:'c',u:x.u})),...g.pl[p].board.filter(x=>x!==c).map(x=>({k:'c',u:x.u}))];const t=ts[rnd(ts.length)];
+  if(t.k==='p'){g.pl[t.p].hp-=2;log(g,`Le Diablotin frappe ${g.pl[t.p].name} (−2 PV).`)}else{const[q,d]=findC(g,t.u);hurt(g,q,d,2);log(g,`Le Diablotin frappe ${D(d.id).n}.`)}},
+ hydre(g,p){for(const d of g.pl[1-p].board)hurt(g,1-p,d,2);log(g,'L\'Hydre ébouillante les créatures adverses.')},
+ leviathan(g,p){draw(g,p,2)},
+ phenix(g,p){g.pl[1-p].hp-=2;log(g,`Le Phénix brûle ${g.pl[1-p].name} (−2 PV).`)}
+};
+const SPELL={
+ trait(g,p,t){if(t.k==='p')g.pl[t.p].hp-=3;else{const[q,d]=findC(g,t.u);hurt(g,q,d,3)}},
+ reflux(g,p,t){const[q,d]=findC(g,t.u);removeC(g,q,d,'hand')},
+ souffle(g,p,t){const[q,d]=findC(g,t.u);hurt(g,q,d,1);d.frozen=true},
+ eclair(g,p){for(const d of g.pl[1-p].board)hurt(g,1-p,d,2)},
+ titan(g,p){summon(g,p,'titanTok')},
+ offrande(g,p){const b=g.pl[1-p].board;if(b.length){const d=b.reduce((m,x)=>atkOf(g,1-p,x)>atkOf(g,1-p,m)?x:m);log(g,`${D(d.id).n} est détruite par l'Offrande.`);removeC(g,1-p,d,'grave')}draw(g,p)}
+};
+const START={
+ sanctuaire(g,p){heal(g,p,2);log(g,`Sanctuaire : ${g.pl[p].name} +2 PV.`)},
+ totem(g,p){g.pl[1-p].hp-=1;log(g,`Totem des vents : ${g.pl[1-p].name} −1 PV.`)},
+ prisme(g,p){const r=rnd(3),b=g.pl[p].board,e=g.pl[1-p].board;
+  if(r===0&&b.length){const c=b[rnd(b.length)];c.atk++;c.hp++;c.max++;log(g,`Prisme : ${D(c.id).n} gagne +1/+1.`)}
+  else if(r===1&&e.length){const c=e[rnd(e.length)];hurt(g,1-p,c,2);log(g,`Prisme : 2 dégâts à ${D(c.id).n}.`)}
+  else{draw(g,p);log(g,`Prisme : ${g.pl[p].name} pioche 1 carte.`)}}
+};
+const EQUIP={lame(c){c.atk+=2;c.arm+=1},ailes(c){c.atk++;c.hp++;c.max++;c.kw.vol=1}};
+const TRAP={
+ ronces(g,o,x){hurt(g,x.p,x.c,3);cleanup(g);return x.c.hp<=0},
+ miroir(g,o,x){removeC(g,x.p,x.c,'hand');return true},
+ voile(){return true},
+ embuscade(g,o,x){hurt(g,x.p,x.c,2);x.c.frozen=true;x.c.noAtk=true;return false}
+};
+let onTrap=null;
+function trap(g,o,ev,ctx){const P=g.pl[o],id=P.trap;if(!id||D(id).ev!==ev)return false;
+ P.trap=null;P.grave.push(id);log(g,`Piège de ${P.name} : ${D(id).n} !`);if(!g.sim&&onTrap)onTrap(id,o);return TRAP[id](g,o,ctx)}
+
+function summon(g,p,id,fus){const c=mkC(g,id);if(fus||c.kw.celerite)c.sick=false;g.pl[p].board.push(c);log(g,`${g.pl[p].name} invoque ${D(id).n}.`);
+ if(CRI[id])CRI[id](g,p,c);cleanup(g);
+ if(g.turn===p&&c.hp>0&&g.pl[p].board.includes(c)){trap(g,1-p,'summon',{c,p});cleanup(g)}return c}
+
+function needT(d){if(d.t==='equip'||d.t==='rituel')return'ownC';return d.tg||null}
+function targetsFor(g,p,d){if(d.t==='enchant'){const E=g.pl[p].ench;return E.length<2?[null]:E.map((_,i)=>({k:'e',i}))}const k=needT(d),o=1-p,me=g.pl[p].board.map(c=>({k:'c',u:c.u})),en=g.pl[o].board.map(c=>({k:'c',u:c.u}));
+ if(!k)return[null];if(k==='ownC')return me;if(k==='enemyC')return en;if(k==='anyC')return[...en,...me];return[{k:'p',p:o},...en,...me]}
+function whyNot(g,p,i){const P=g.pl[p],d=D(P.hand[i]);
+ if(g.over!=null)return'Partie terminée';if(g.turn!==p)return'Ce n\'est pas ton tour';if(d.c>P.en)return'Pas assez d\'énergie';
+ if((d.t==='creature'||d.t==='artefact')&&slots(P)>=5)return'Plus de place sur le terrain (5 zones)';
+ if(d.t==='piege'&&P.trap)return'Ta zone Piège est occupée tant que ton piège n\'est pas activé';
+ if(!targetsFor(g,p,d).length)return needT(d)==='ownC'?'Il te faut une créature':'Aucune cible possible';return''}
+function playable(g,p,i){return whyNot(g,p,i)?[]:targetsFor(g,p,D(g.pl[p].hand[i]))}
+function play(g,p,i,t){const P=g.pl[p],id=P.hand[i],d=D(id);P.en-=d.c;P.hand.splice(i,1);
+ if(d.t==='creature')summon(g,p,id);
+ else if(d.t==='piege'){P.trap=id;log(g,`${P.name} pose un piège face cachée.`)}
+ else if(d.t==='enchant'){if(t&&t.k==='e'){const old=P.ench.splice(t.i,1)[0];P.grave.push(old);log(g,`${P.name} sacrifie ${D(old).n}.`)}P.ench.push(id);log(g,`${P.name} pose ${d.n}.`)}
+ else if(d.t==='artefact'){P.arts.push({u:g.uid++,id});log(g,`${P.name} pose ${d.n} sur le terrain.`)}
+ else if(d.t==='equip'){const[,c]=findC(g,t.u);c.eq.push(id);EQUIP[id](c);log(g,`${P.name} équipe ${D(c.id).n} : ${d.n}.`)}
+ else if(d.t==='rituel'){const[,c]=findC(g,t.u);log(g,`${P.name} sacrifie ${D(c.id).n} : ${d.n} !`);removeC(g,p,c,'grave');SPELL[id](g,p,t);P.grave.push(id)}
+ else{log(g,`${P.name} lance ${d.n}.`);if(trap(g,1-p,'spell',{id}))log(g,`${d.n} est annulé.`);else SPELL[id](g,p,t);P.grave.push(id)}
+ cleanup(g)}
+
+function canAtk(g,p,c){return g.over==null&&g.turn===p&&!c.done&&!c.noAtk&&!c.sick&&atkOf(g,p,c)>0}
+function atkTargets(g,p,c){if(!canAtk(g,p,c))return[];const o=1-p,en=g.pl[o].board,gu=en.filter(x=>x.kw.gardien);
+ if(gu.length&&!c.kw.vol)return gu.map(x=>({k:'c',u:x.u}));return[{k:'p',p:o},...en.map(x=>({k:'c',u:x.u}))]}
+function attack(g,p,u,t){const[,c]=findC(g,u),o=1-p;c.done=true;const nm=D(c.id).n;
+ if(trap(g,o,'attack',{c,p})||!g.pl[p].board.includes(c)){cleanup(g);return}
+ if(t.k==='p'){const n=atkOf(g,p,c);g.pl[o].hp-=n;log(g,`${nm} attaque ${g.pl[o].name} : −${n} PV.`);if(c.kw.drain)heal(g,p,n)}
+ else{const[,d]=findC(g,t.u);if(!d){cleanup(g);return}
+  const a1=atkOf(g,p,c)+adv(c,d),a2=atkOf(g,o,d)+adv(d,c),x=hurt(g,o,d,a1),y=hurt(g,p,c,a2);
+  log(g,`${nm} attaque ${D(d.id).n} : ${x} dégât${x>1?'s':''} infligé${x>1?'s':''}, ${y} reçu${y>1?'s':''}.`);
+  if(c.kw.drain)heal(g,p,x);if(d.kw.drain)heal(g,o,y);if(c.kw.gel&&x>0)d.frozen=true;if(d.kw.gel&&y>0)c.frozen=true}
+ cleanup(g)}
+
+function cval(g,p,c){const k=c.kw;return atkOf(g,p,c)*1.3+c.hp+(k.gardien?1.5:0)+(k.vol?1.2:0)+c.arm*1.5+(k.drain?1:0)+(k.gel?.8:0)}
+function fuseMats(g,p,f){const d=D(f),P=g.pl[p];if(g.over!=null||g.turn!==p||!P.fusion.includes(f)||d.c>P.en)return null;
+ const b=[...P.board].sort((x,y)=>cval(g,p,x)-cval(g,p,y));
+ for(const a of b)if(hasEl(D(a.id),d.mat[0]))for(const c of b)if(c!==a&&hasEl(D(c.id),d.mat[1]))return[a,c];return null}
+function fuse(g,p,f){const m=fuseMats(g,p,f),P=g.pl[p];P.en-=D(f).c;P.fusion.splice(P.fusion.indexOf(f),1);
+ log(g,`${P.name} fusionne ${D(m[0].id).n} et ${D(m[1].id).n} !`);for(const c of m)removeC(g,p,c,'grave');summon(g,p,f,true)}
+
+function startTurn(g,p){g.turn=p;g.turnNo++;const P=g.pl[p];P.inked=false;P.en=maxEn(P);if(g.turnNo>1)draw(g,p);if(g.over!=null)return;
+ for(const c of P.board){c.sick=false;c.done=false;c.noAtk=c.frozen;c.frozen=false}
+ for(const id of [...P.ench,...P.arts.map(a=>a.id)])if(START[id])START[id](g,p);cleanup(g)}
+function canInk(g,p){const P=g.pl[p];return g.over==null&&g.turn===p&&!P.inked&&P.hand.length>0}
+function inkCard(g,p,i){const P=g.pl[p],id=P.hand.splice(i,1)[0];P.ink.push(id);P.inked=true;P.en++;log(g,`${P.name} pose une carte en énergie (${maxEn(P)}).`)}
+function pickInk(g,p){const P=g.pl[p],m=maxEn(P);let best=0,bv=Infinity;P.hand.forEach((id,i)=>{const d=D(id);let v=Math.random()*.5;
+  if(P.hand.filter(x=>x===id).length>1)v-=1.5;if(d.c>m+3)v-=1;if(m>=5&&d.c<=1)v-=1.5;if(d.t==='piege'&&P.trap)v-=1;if(d.t==='enchant'&&P.ench.length>=2)v-=.8;if(d.t==='creature'&&d.c<=m+1)v+=1;
+  if(v<bv){bv=v;best=i}});return best}
+function endTurn(g){if(g.over==null)startTurn(g,1-g.turn)}
+
+// ===== Bots =====
+function evalS(g,p,hard){if(g.over!=null)return g.over===p?1e6:-1e6;const M=g.pl[p],O=g.pl[1-p];
+ let s=(M.hp-O.hp)*1.1;
+ s+=M.board.reduce((a,c)=>a+cval(g,p,c),0)-O.board.reduce((a,c)=>a+cval(g,1-p,c),0)*1.1;
+ s+=M.hand.length*.7-O.hand.length*.3;
+ const supV=P=>P.ench.length*3.2+P.arts.length*3.2+(P.trap?2.2:0)+P.ink.length*1.5;s+=supV(M)-supV(O);
+ s+=O.board.filter(c=>c.frozen).length*1.2;
+ if(hard){const guard=M.board.some(c=>c.kw.gardien);const threat=O.board.reduce((a,c)=>a+(c.frozen||(guard&&!c.kw.vol)?0:atkOf(g,1-p,c)),0);
+  if(threat>=M.hp)s-=60;else s-=threat*.4;
+  const mine=M.board.reduce((a,c)=>a+(c.frozen?0:atkOf(g,p,c)),0);if(mine>=O.hp&&!O.board.some(c=>c.kw.gardien))s+=25}
+ return s}
+function actions(g,p){const P=g.pl[p],A=[],seen=new Set();
+ P.hand.forEach((id,i)=>{if(seen.has(id))return;seen.add(id);for(const t of playable(g,p,i))A.push({t:'play',i,tg:t})});
+ for(const c of P.board)for(const t of atkTargets(g,p,c))A.push({t:'atk',u:c.u,tg:t});
+ for(const f of P.fusion)if(fuseMats(g,p,f))A.push({t:'fuse',f});return A}
+function act(g,p,a){if(a.t==='ink')inkCard(g,p,a.i);else if(a.t==='play')play(g,p,a.i,a.tg);else if(a.t==='atk')attack(g,p,a.u,a.tg);else fuse(g,p,a.f)}
+function simul(g,p,a){const s=structuredClone({...g,log:[]});s.sim=true;s.pl[1-p].trap=null;act(s,p,a);return s}
+function choose(g,p){const P=g.pl[p],L=g.level;if(canInk(g,p)&&(maxEn(P)<7||P.hand.length>=4))return{t:'ink',i:L==='facile'?rnd(P.hand.length):pickInk(g,p)};const A=actions(g,p);if(!A.length)return null;
+ if(L==='facile'){if(Math.random()<.15)return null;const pl=A.filter(a=>a.t!=='atk'),pool=pl.length&&Math.random()<.6?pl:A;return pool[rnd(pool.length)]}
+ const hard=L==='difficile',base=evalS(g,p,hard);let best=null,bs=-Infinity;
+ for(const a of A){const s=simul(g,p,a);let v=evalS(s,p,hard);
+  if(hard&&s.over==null)for(const b of actions(s,p))v=Math.max(v,evalS(simul(s,p,b),p,hard));
+  if(!hard)v+=Math.random()*8;if(v>bs){bs=v;best=a}}
+ return bs>base+.3?best:null}
+
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+let G=null,mode=null,busy=false,level='normal';window.__game=()=>G;
+try{level=localStorage.getItem('ee-level')||'normal'}catch(e){}
+const col=d=>[EL[d.el][1],EL[d.e2||d.el][1]];
+const sty=d=>{const[a,b]=col(d);return`--c1:${a};--c2:${b}`};
+const dots=d=>`<span class="dots">${els(d).map(e=>`<i style="background:${EL[e][1]}" title="${EL[e][0]}"></i>`).join('')}</span>`;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)}
+onTrap=(id,o)=>toast((o===0?'Ton piège : ':'Piège adverse : ')+D(id).n);
+
+$('shards').innerHTML=Object.values(EL).map(([,c])=>`<i style="background:${c}"></i>`).join('');
+function segUI(){for(const b of $('seg').children)b.classList.toggle('on',b.dataset.l===level)}
+segUI();
+$('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;level=b.dataset.l;try{localStorage.setItem('ee-level',level)}catch(e){}segUI()};
+$('go').onclick=start;
+
+function start(){G=newGame(level,['Toi','Bot '+level]);mode=null;$('menu').classList.add('hidden');closeSheet();render();if(G.turn===1)botTurn()}
+
+const isT=(k,v)=>mode&&mode.targets.some(t=>t&&(k==='p'?t.k==='p'&&t.p===v:t.k==='c'&&t.u===v));
+function barHTML(p){const P=G.pl[p];let pips='';for(let i=0;i<Math.max(maxEn(P),1);i++)pips+=`<i class="${i<P.en?'on':''}"></i>`;
+ const av=`<div class="av ${isT('p',p)?'tgt':''}" data-pl="${p}"><span class="pic">${p?'B':'T'}</span><span class="hpv ${P.hp<=6?'low':''}">${P.hp}<small>PV</small></span></div>`;
+ const fz=p===0?`<button class="fuse ${P.fusion.some(f=>fuseMats(G,0,f))?'ready':''}" id="fuseBtn">Fusion · ${P.fusion.length}</button>`:'';
+ const ik=p===0&&G.turn===0?`<span style="color:${P.inked?'var(--mute)':'#9fd0ff'}">${P.inked?'Énergie posée ce tour':'Tu peux poser 1 carte en énergie'}</span>`:'';
+ return av+fz+`<div class="meta"><span class="pips">${pips}<b>${P.en}/${maxEn(P)}</b></span>${ik}<span>${p?`Main ${P.hand.length} · `:''}Deck ${P.deck.length} · Cim. ${P.grave.length}</span></div>`}
+function crHTML(p,c){const d=D(c.id),tags=Object.keys(c.kw).filter(k=>c.kw[k]&&k!=='armure').map(k=>KW[k]);if(c.arm)tags.push('Armure '+c.arm);
+ const cls=[p===0&&G.turn===0&&!busy&&atkTargets(G,0,c).length?'ready':'',c.sick&&p===G.turn?'sick':'',c.frozen||(c.noAtk&&p===G.turn)?'frozen':'',isT('c',c.u)?'tgt':'',mode&&mode.u===c.u?'sel':''].join(' ');
+ return`<div class="cr ${cls}" data-u="${c.u}" style="${sty(d)}"><div class="nm">${d.n}</div><div class="tg">${tags.join(' · ')}</div>${c.eq.length?`<i class="eqd">${c.eq.length}</i>`:''}<div class="st"><b class="at">${atkOf(G,p,c)}</b><b class="hp ${c.hp<c.max?'hurt':''}">${c.hp}</b></div></div>`}
+function artHTML(p,a,i){const d=D(a.id);return`<div class="cr art" data-art="${p}:${i}" style="${sty(d)}"><div class="nm">${d.n}</div><div class="tg">Artefact</div></div>`}
+function boardHTML(p){const P=G.pl[p];let h=P.board.map(c=>crHTML(p,c)).join('')+P.arts.map((a,i)=>artHTML(p,a,i)).join('');for(let i=slots(P);i<5;i++)h+='<div class="slot"></div>';return h}
+function supHTML(p){const P=G.pl[p];let h=P.ench.map((id,i)=>{const d=D(id);return`<div class="sp full ${isE(p,i)?'tgt':''}" data-s="${p}:e:${i}" style="${sty(d)}">${d.n}</div>`}).join('');for(let i=P.ench.length;i<2;i++)h+='<div class="sp">Enchantement</div>';
+ h+=P.trap?`<div class="sp down" data-s="${p}:t">${p===0?D(P.trap).n:'Piège ?'}</div>`:'<div class="sp">Piège</div>';return h}
+const isE=(p,i)=>p===0&&mode&&mode.targets.some(t=>t&&t.k==='e'&&t.i===i);
+function handHTML(){const P=G.pl[0];if(!P.hand.length)return'<span class="empty">Ta main est vide.</span>';
+ return P.hand.map((id,i)=>{const d=D(id),ok=!busy&&playable(G,0,i).length;return`<button class="card ${ok?'ok':''} ${mode&&mode.i===i?'sel':''}" data-h="${i}" style="${sty(d)}"><span class="cost">${d.c}</span><span class="cn">${d.n}</span>${dots(d)}<span class="ct">${TY[d.t]}</span>${d.t==='creature'?`<span class="st"><b class="at">${d.a}</b><b class="hp">${d.h}</b></span>`:`<span class="cx">${d.tx||''}</span>`}</button>`}).join('')}
+function render(){if(!G)return;
+ $('oppBar').innerHTML=barHTML(1);$('myBar').innerHTML=barHTML(0);$('oppSup').innerHTML=supHTML(1);$('mySup').innerHTML=supHTML(0);
+ $('oppBoard').innerHTML=boardHTML(1);$('myBoard').innerHTML=boardHTML(0);$('hand').innerHTML=handHTML();
+ $('log').innerHTML=G.log.slice(-3).map(m=>`<div>${m}</div>`).join('');
+ $('midBtn').innerHTML=mode?'<button class="btn ghost" id="cancelBtn">Annuler</button>':`<button class="btn" id="endBtn" ${G.turn!==0||busy||G.over!=null?'disabled':''}>${G.turn===0?'Fin du tour':'Tour du bot…'}</button>`;
+ if(mode)$('log').innerHTML=`<div class="turn">${mode.msg}</div>`;
+ if(G.over!=null)setTimeout(endScreen,700)}
+
+function bigHTML(d,c,p){const kw=c?c.kw:(d.kw||{}),arm=c?c.arm:(kw.armure||0);const ks=Object.keys(kw).filter(k=>kw[k]&&k!=='armure');
+ const kl=[...ks.map(k=>`<li><b>${KW[k]}</b> : ${KWT[k]}</li>`),arm?`<li><b>Armure ${arm}</b> : réduit chaque dégât subi de ${arm}.</li>`:''].join('');
+ const stats=(d.t==='creature'||d.t==='fusion')?`<span class="chip">ATK ${c?atkOf(G,p,c):d.a}</span><span class="chip">PV ${c?c.hp+' / '+c.max:d.h}</span>`:'';
+ const extra=[d.mat?`Fusion : une créature ${EL[d.mat[0]][0]} + une créature ${EL[d.mat[1]][0]}.`:'',c&&c.eq.length?'Équipée : '+c.eq.map(e=>D(e).n).join(', ')+'.':'',c&&c.sick&&p===G.turn?'Vient d\'arriver : attaquera au prochain tour.':'',c&&(c.frozen||c.noAtk&&p===G.turn)?'Gelée : ne peut pas attaquer ce tour-ci ou le prochain.':''].filter(Boolean).map(x=>`<p style="font-size:13px;color:#fffc">${x}</p>`).join('');
+ return`<div class="big" style="${sty(d)}"><h3>${d.n}</h3><div class="line"><span class="chip">Coût ${d.c}</span><span class="chip">${TY[d.t]}</span>${els(d).map(e=>`<span class="chip" style="border-color:${EL[e][1]}">${EL[e][0]}</span>`).join('')}${stats}</div>${d.tx?`<p>${d.tx}</p>`:''}${kl?`<ul class="kwl">${kl}</ul>`:''}${extra}</div>`}
+function openSheet(h){$('sheet').innerHTML=h;$('sheetWrap').classList.remove('hidden')}
+function closeSheet(){$('sheetWrap').classList.add('hidden')}
+$('sheetWrap').onclick=e=>{if(e.target===$('sheetWrap'))closeSheet();const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;closeSheet();
+ if(a==='close')return;
+ if(a==='play'){const i=+b.dataset.i,ts=playable(G,0,i);if(ts.length===1&&ts[0]===null){play(G,0,i,null);render()}else{const d=D(G.pl[0].hand[i]);mode={i,targets:ts,msg:d.t==='enchant'?'Zone pleine : touche l\'enchantement à sacrifier':'Choisis une cible pour '+d.n};render()}}
+ if(a==='ink'){inkCard(G,0,+b.dataset.i);render()}
+ if(a==='atk'){const u=+b.dataset.u;mode={u,targets:atkTargets(G,0,findC(G,u)[1]),msg:'Choisis la cible de l\'attaque'};render()}
+ if(a==='fuse'){fuse(G,0,b.dataset.f);render()}
+ if(a==='menu'){$('menu').classList.remove('hidden')}
+ if(a==='again')start()};
+const btns=(main,label,ok,attrs,why,more='')=>`${why?`<div class="why">${why}</div>`:''}<div class="row"><button class="btn ghost" data-a="close">Fermer</button>${more}${main?`<button class="btn" data-a="${main}" ${attrs} ${ok?'':'disabled'}>${label}</button>`:''}</div>`;
+
+$('app').onclick=e=>{if(!G)return;const el=e.target.closest('[data-u],[data-h],[data-pl],[data-s],[data-art],#endBtn,#fuseBtn,#cancelBtn,#log');if(!el)return;
+ if(mode){let t=null;if(el.dataset.u&&isT('c',+el.dataset.u))t={k:'c',u:+el.dataset.u};else if(el.dataset.pl&&isT('p',+el.dataset.pl))t={k:'p',p:+el.dataset.pl};
+  else if(el.dataset.s){const q=el.dataset.s.split(':');if(q[0]==='0'&&q[1]==='e'&&isE(0,+q[2]))t={k:'e',i:+q[2]}}
+  const m=mode;mode=null;if(t){if(m.u!=null)attack(G,0,m.u,t);else play(G,0,m.i,t)}render();return}
+ if(el.id==='endBtn'){if(G.turn===0&&!busy){endTurn(G);render();botTurn()}return}
+ if(el.id==='log'){openSheet(`<h3 style="font-family:Cinzel;margin:0 0 10px">Journal</h3><div style="font-size:14px;color:#ddd3ea">${G.log.slice().reverse().map(m=>`<div style="padding:4px 0;border-bottom:1px solid #ffffff10">${m}</div>`).join('')}</div>${btns()}`);return}
+ if(el.id==='fuseBtn'){const P=G.pl[0];openSheet(`<h3 style="font-family:Cinzel;margin:0 0 10px">Extra deck (${P.fusion.length} cartes)</h3><div class="fl">${P.fusion.length?[...new Set(P.fusion)].map(f=>{const m=fuseMats(G,0,f);return bigHTML(D(f))+`<button class="btn" data-a="fuse" data-f="${f}" ${m&&!busy?'':'disabled'}>${m?`Fusionner ${D(m[0].id).n} + ${D(m[1].id).n}`:'Conditions non remplies'}</button>`}).join(''):'<p>Ta réserve est vide.</p>'}</div>${btns()}`);return}
+ if(el.dataset.h!=null){const i=+el.dataset.h,d=D(G.pl[0].hand[i]),why=busy?'Attends la fin du tour du bot':whyNot(G,0,i);const ink=!busy&&canInk(G,0)?`<button class="btn ghost" data-a="ink" data-i="${i}">En énergie</button>`:'';openSheet(bigHTML(d)+btns('play','Jouer',!why,`data-i="${i}"`,why,ink));return}
+ if(el.dataset.u){const[p,c]=findC(G,+el.dataset.u);const ok=p===0&&!busy&&atkTargets(G,0,c).length;openSheet(bigHTML(D(c.id),c,p)+btns(p===0?'atk':'','Attaquer',ok,`data-u="${c.u}"`,p===0&&!ok&&G.turn===0?(c.done?'Elle a déjà attaqué ce tour.':c.sick?'Elle vient d\'arriver.':c.noAtk?'Elle est gelée.':''):''));return}
+ if(el.dataset.art){const[p,i]=el.dataset.art.split(':').map(Number);openSheet(bigHTML(D(G.pl[p].arts[i].id))+btns());return}
+ if(el.dataset.s){const q=el.dataset.s.split(':'),p=+q[0],P=G.pl[p],x=q[1]==='t'?{id:P.trap,down:true}:{id:P.ench[+q[2]],down:false};if(x.down&&p===1){openSheet(`<div class="big" style="--c1:#4a3866;--c2:#2a2038"><h3>Carte face cachée</h3><p>Un piège adverse. Il se déclenchera tout seul pendant ton tour si sa condition est remplie.</p></div>${btns()}`);return}openSheet(bigHTML(D(x.id))+(x.down?'<p class="why" style="color:#d8c8f0">Posé face cachée. Il se déclenchera pendant le tour adverse.</p>':'')+btns());return}
+};
+
+async function botTurn(){busy=true;render();let n=0;
+ while(G.turn===1&&G.over==null&&n++<40){await wait(750);const a=choose(G,1);if(!a)break;act(G,1,a);render()}
+ if(G.over==null){await wait(500);endTurn(G)}busy=false;render()}
+function endScreen(){if(!$('sheetWrap').classList.contains('hidden')&&$('sheet').querySelector('.end'))return;const win=G.over===0;
+ openSheet(`<div class="end" style="text-align:center"><h2 style="color:${win?'var(--gold)':'var(--red)'}">${win?'Victoire !':'Défaite'}</h2><p style="color:var(--mute)">Niveau ${G.level} · ${G.turnNo} tours · tes PV : ${Math.max(0,G.pl[0].hp)}, PV du bot : ${Math.max(0,G.pl[1].hp)}</p><div class="row"><button class="btn ghost" data-a="menu">Menu</button><button class="btn" data-a="again">Rejouer</button></div></div>`)}
+}
+</script>
+<script>
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>
