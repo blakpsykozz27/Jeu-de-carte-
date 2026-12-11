@@ -196,6 +196,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <p><b>Mal d'invocation</b> : une créature qui arrive ne peut attaquer qu'au tour suivant, sauf Célérité.</p><p><b>Engagée</b> : une créature qui attaque est engagée jusqu'à ton prochain tour. Elle ne peut pas bloquer, et on ne peut attaquer que les créatures non engagées. Les Gardiens non engagés doivent être attaqués en premier, sauf par Vol.</p>
   <p>Avantages : Eau bat Feu, Feu bat Vent, Vent bat Terre, Terre bat Eau, Lumière et Ténèbres se battent mutuellement. Avantage = +1 dégât contre une créature.</p>
   <p><b>Pièges</b> : quand la condition de ton piège est remplie pendant le tour adverse, on te demande si tu veux l'activer. Tu peux le garder pour plus tard.</p><p><b>Effets</b> : certaines cartes agissent au début de chaque tour, d'autres ont un effet « Activer » (entourées de violet quand c'est possible) : touche-les pour l'utiliser, une fois par tour.</p><p><b>Jetons</b> : certaines cartes créent des jetons, de petites créatures qui ne viennent pas de ton deck. Elles occupent une zone du terrain et disparaissent si elles le quittent.</p><p><b>Fusion</b> : sacrifie deux créatures des bons éléments pour invoquer une carte de ton extra deck (10 cartes). Une fusion n'a pas le mal d'invocation.</p>
+  <p><b>Nouveaux effets</b> : <b>Percée</b> (les dégâts en trop sur une créature passent au joueur), <b>Riposte X</b> (blesse l'attaquante avant le combat), <b>Dernier souffle</b> (quand la créature est détruite), <b>Attaque</b> (quand la créature attaque).</p>
   <p><b>Commandant</b> : il ne fait pas partie des 60 cartes et attend dans sa zone (à côté de tes PV). Une fois par tour, tu peux l'engager pour son <b>Ordre</b>, un petit effet. Quand sa condition d'<b>Éveil</b> est remplie, tu peux le faire descendre sur le terrain sans payer d'énergie. S'il est détruit, il revient dans sa zone.</p>
   <p>Astuce : garde le doigt appuyé sur n'importe quelle carte pour la voir en grand.</p>
  </details>
@@ -260,7 +261,7 @@ function start(){G=newGame(level,['Toi','Bot '+level],[cmdSel]);mode=null;busy=f
 // ===== dessin des cartes =====
 function textHTML(d,c,p){const kw=c?c.kw:(d.kw||{}),arm=c?c.arm:(kw.armure||0),ks=Object.keys(kw).filter(k=>kw[k]&&k!=='armure');
  let h=d.tx?`<p>${d.tx}</p>`:'';if(d.cmd)h+=`<p><b>Ordre</b> (dans sa zone, engage-le, une fois par tour) : ${d.ord}</p><p><b>Éveil</b> (descend sur le terrain sans payer) : ${d.wk}</p>`;
- const li=[...ks.map(k=>`<li><b>${KW[k]}</b> : ${KWT[k]}</li>`),arm?`<li><b>Armure ${arm}</b> : réduit chaque dégât subi de ${arm}.</li>`:''].filter(Boolean);
+ const li=[...ks.map(k=>`<li><b>${KW[k]}${k==='riposte'?' '+kw[k]:''}</b> : ${KWT[k]}</li>`),arm?`<li><b>Armure ${arm}</b> : réduit chaque dégât subi de ${arm}.</li>`:''].filter(Boolean);
  if(li.length)h+=`<ul>${li.join('')}</ul>`;
  const ex=[d.mat?`Fusion : une créature ${EL[d.mat[0]][0]} + une créature ${EL[d.mat[1]][0]}. Pas de mal d'invocation : elle attaque dès son arrivée.`:'',c&&c.eq.length?'Équipée : '+c.eq.map(e=>D(e).n).join(', ')+'.':'',
   c&&c.sick&&p===G.turn?'Mal d\'invocation : elle vient d\'arriver et attaquera au prochain tour.':'',c&&(c.frozen||c.noAtk&&p===G.turn)?'Gelée : ne peut ni attaquer ni bloquer pour le moment.':'',
@@ -275,7 +276,7 @@ const elIcon=e=>`<i class="eli" style="background:${EL[e][1]}" title="${EL[e][0]
 const RAR={c:'Commune',u:'Peu commune',r:'Rare',m:'Majestueuse'};
 function cardHTML(d,o={}){const c=o.c,p=o.p,cr=d.t==='creature'||d.t==='fusion';
  const kind=d.token?'Jeton':d.cmd?'Commandant':TY[d.t];let ty=`${kind} — ${d.st}`;
- if(c&&!o.big){const t=Object.keys(c.kw).filter(k=>c.kw[k]&&k!=='armure').map(k=>KW[k]);if(c.arm)t.push('Armure '+c.arm);if(t.length)ty=t.join(' · ')}
+ if(c&&!o.big){const t=Object.keys(c.kw).filter(k=>c.kw[k]&&k!=='armure').map(k=>k==='riposte'?'Riposte '+c.kw[k]:KW[k]);if(c.arm)t.push('Armure '+c.arm);if(t.length)ty=t.join(' · ')}
  const st=cr?`<span class="stats"><b class="at">${c?atkOf(G,p,c):d.a}</b><b class="hp ${c&&c.hp<c.max?'hurt':''}">${c?c.hp:d.h}</b></span>`:'';
  return`<div class="cf ${o.cls||''}" ${o.attrs||''} style="${sty(d)}${o.fs?';font-size:'+o.fs:''}"><div class="in"><div class="hd">${d.token||d.cmd?'':`<span class="cost">${d.c}</span>`}<div class="nb">${d.n}</div><div class="els">${els(d).map(elIcon).join('')}</div></div><div class="art img a-${d.id}"></div><div class="ty">${ty}${d.r?`<i class="rar r-${d.r}" title="${RAR[d.r]}"></i>`:''}</div><div class="tx">${o.big?textHTML(d,c,p):''}</div><div class="foot"></div></div>${st}${c&&c.eq.length?`<i class="eqd">+${c.eq.length} éq.</i>`:''}</div>`}
 

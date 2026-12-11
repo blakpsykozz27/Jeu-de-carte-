@@ -202,6 +202,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <p><b>Mal d'invocation</b> : une créature qui arrive ne peut attaquer qu'au tour suivant, sauf Célérité.</p><p><b>Engagée</b> : une créature qui attaque est engagée jusqu'à ton prochain tour. Elle ne peut pas bloquer, et on ne peut attaquer que les créatures non engagées. Les Gardiens non engagés doivent être attaqués en premier, sauf par Vol.</p>
   <p>Avantages : Eau bat Feu, Feu bat Vent, Vent bat Terre, Terre bat Eau, Lumière et Ténèbres se battent mutuellement. Avantage = +1 dégât contre une créature.</p>
   <p><b>Pièges</b> : quand la condition de ton piège est remplie pendant le tour adverse, on te demande si tu veux l'activer. Tu peux le garder pour plus tard.</p><p><b>Effets</b> : certaines cartes agissent au début de chaque tour, d'autres ont un effet « Activer » (entourées de violet quand c'est possible) : touche-les pour l'utiliser, une fois par tour.</p><p><b>Jetons</b> : certaines cartes créent des jetons, de petites créatures qui ne viennent pas de ton deck. Elles occupent une zone du terrain et disparaissent si elles le quittent.</p><p><b>Fusion</b> : sacrifie deux créatures des bons éléments pour invoquer une carte de ton extra deck (10 cartes). Une fusion n'a pas le mal d'invocation.</p>
+  <p><b>Nouveaux effets</b> : <b>Percée</b> (les dégâts en trop sur une créature passent au joueur), <b>Riposte X</b> (blesse l'attaquante avant le combat), <b>Dernier souffle</b> (quand la créature est détruite), <b>Attaque</b> (quand la créature attaque).</p>
   <p><b>Commandant</b> : il ne fait pas partie des 60 cartes et attend dans sa zone (à côté de tes PV). Une fois par tour, tu peux l'engager pour son <b>Ordre</b>, un petit effet. Quand sa condition d'<b>Éveil</b> est remplie, tu peux le faire descendre sur le terrain sans payer d'énergie. S'il est détruit, il revient dans sa zone.</p>
   <p>Astuce : garde le doigt appuyé sur n'importe quelle carte pour la voir en grand.</p>
  </details>
@@ -214,8 +215,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 const EL={eau:['Eau','#2f7de1'],feu:['Feu','#e24a2b'],terre:['Terre','#a0703a'],vent:['Vent','#3fae8c'],chaos:['Chaos','#b23fb5'],lumiere:['Lumière','#e9b92f'],tenebres:['Ténèbres','#5a468c'],acier:['Acier','#8e9aa8'],glace:['Glace','#7fd3ee'],elec:['Électrique','#e6d21f']};
 const BEATS={eau:'feu',feu:'vent',vent:'terre',terre:'eau',lumiere:'tenebres',tenebres:'lumiere'};
 const TY={creature:'Créature',ephemere:'Éphémère',enchant:'Enchantement magique',piege:'Piège',rituel:'Rituel',artefact:'Artefact',equip:'Artefact équipement',fusion:'Fusion'};
-const KW={gardien:'Gardien',vol:'Vol',celerite:'Célérité',armure:'Armure',drain:'Drain',gel:'Gel'};
-const KWT={gardien:'Tant qu\'elle n\'est pas engagée, elle doit être attaquée en premier (sauf par une créature avec Vol).',vol:'Ignore les Gardiens adverses.',celerite:'Pas de mal d\'invocation : peut attaquer dès son arrivée.',armure:'Réduit chaque dégât subi de 1.',drain:'Les dégâts qu\'elle inflige te rendent autant de PV.',gel:'La créature qu\'elle blesse ne peut pas attaquer à son prochain tour.'};
+const KW={gardien:'Gardien',vol:'Vol',celerite:'Célérité',armure:'Armure',drain:'Drain',gel:'Gel',perce:'Percée',riposte:'Riposte'};
+const KWT={gardien:'Tant qu\'elle n\'est pas engagée, elle doit être attaquée en premier (sauf par une créature avec Vol).',vol:'Ignore les Gardiens adverses.',celerite:'Pas de mal d\'invocation : peut attaquer dès son arrivée.',armure:'Réduit chaque dégât subi de 1.',drain:'Les dégâts qu\'elle inflige te rendent autant de PV.',gel:'La créature qu\'elle blesse ne peut pas attaquer à son prochain tour.',perce:'Quand elle attaque une créature, les dégâts en trop passent au joueur adverse.',riposte:'Quand elle est attaquée, elle inflige ce nombre de dégâts à l\'attaquante avant le combat.'};
 const CARDS={
  salamandre:{n:'Salamandre des braises',st:'Salamandre',t:'creature',el:'feu',c:1,a:2,h:1,r:'c'},
  loup:{n:'Loup de cendre',st:'Bête',t:'creature',el:'feu',c:3,a:3,h:2,tx:'Arrivée : inflige 1 dégât au joueur adverse.',r:'c'},
@@ -266,13 +267,21 @@ const CARDS={
  vaelis:{n:'Vaëlis, gardienne des brumes',st:'Sentinelle',t:'creature',cmd:1,el:'eau',e2:'glace',c:0,a:4,h:6,kw:{gel:1},r:'m',tx:'Arrivée : gèle toutes les créatures adverses.',ord:'Rends 2 PV à ton joueur.',wk:'Tu as au moins 5 cartes en énergie.'},
  borak:{n:'Borak, bouclier de l\'aube',st:'Paladin',t:'creature',cmd:1,el:'terre',e2:'lumiere',c:0,a:3,h:7,kw:{gardien:1},r:'m',tx:'Arrivée : crée un jeton Rempart 0/3 avec Gardien.',ord:'Tes créatures récupèrent 1 PV.',wk:'Tu contrôles au moins 3 cartes sur le terrain.'},
  sylfe:{n:'Sylfe, reine des orages',st:'Esprit',t:'creature',cmd:1,el:'vent',e2:'elec',c:0,a:4,h:4,kw:{vol:1},r:'m',tx:'Arrivée : pioche 2 cartes.',ord:'Inflige 1 dégât à une créature adverse au hasard.',wk:'Le joueur adverse a 14 PV ou moins.'},
+ rhino:{n:'Rhinocéros de lave',st:'Bête',t:'creature',el:'feu',e2:'terre',c:4,a:4,h:4,kw:{perce:1},r:'u'},
+ herisson:{n:'Hérisson des glaces',st:'Bête',t:'creature',el:'eau',e2:'glace',c:2,a:1,h:3,kw:{riposte:1},r:'c'},
+ corail:{n:'Gardien de corail',st:'Esprit des eaux',t:'creature',el:'eau',c:3,a:2,h:4,kw:{riposte:1},r:'c'},
+ martyr:{n:'Martyr de cendre',st:'Fanatique',t:'creature',el:'feu',e2:'tenebres',c:2,a:2,h:1,tx:'Dernier souffle : inflige 1 dégât au joueur adverse.',r:'c'},
+ chrysalide:{n:'Chrysalide',st:'Insecte',t:'creature',el:'vent',c:2,a:1,h:1,tx:'Dernier souffle : crée un jeton Essaim 1/1 avec Vol.',r:'u'},
+ ancien:{n:'Ancien du marais',st:'Sylvain',t:'creature',el:'terre',e2:'eau',c:5,a:3,h:5,kw:{gardien:1},tx:'Dernier souffle : pioche 2 cartes.',r:'r'},
+ chevaucheur:{n:'Chevaucheur de foudre',st:'Cavalier',t:'creature',el:'vent',e2:'elec',c:3,a:3,h:2,kw:{celerite:1},tx:'Attaque : inflige 1 dégât à une créature adverse au hasard.',r:'u'},
+ berserker:{n:'Berserker des braises',st:'Guerrier',t:'creature',el:'feu',c:3,a:2,h:3,tx:'Attaque : gagne +1 ATK pour toujours.',r:'u'},
  titanTok:{n:'Titan de magma',st:'Géant',t:'creature',el:'feu',c:0,a:7,h:7,kw:{gardien:1},token:1},
  salamTok:{n:'Salamandrin',st:'Salamandre',t:'creature',el:'feu',c:0,a:1,h:1,token:1},
  loupTok:{n:'Loup des steppes',st:'Bête',t:'creature',el:'terre',c:0,a:2,h:2,token:1},
  essaimTok:{n:'Essaim',st:'Insecte',t:'creature',el:'vent',c:0,a:1,h:1,kw:{vol:1},token:1},
  rempartTok:{n:'Rempart',st:'Golem',t:'creature',el:'terre',c:0,a:0,h:3,kw:{gardien:1},token:1}
 };
-const DECK_COUNTS={nid:1,appel:2,mere:2,sculpteur:2,chef:1,salamandre:2,loup:2,ondine:2,tortue:1,golem:1,sanglier:2,faucon:2,esprit:2,chevalier:2,pretresse:2,rodeur:1,diablotin:1,anguille:2,trait:2,reflux:1,souffle:1,eclair:1,aura:1,sanctuaire:1,ronces:1,druide:2,braise:2,chaman:2,forge:1,puits:1,cercle:1,miroir:1,voile:2,embuscade:2,titan:1,offrande:2,totem:2,prisme:1,lame:1,ailes:1};
+const DECK_COUNTS={rhino:1,herisson:1,corail:1,martyr:1,chrysalide:1,ancien:1,chevaucheur:1,berserker:1,nid:1,appel:2,mere:2,sculpteur:2,chef:1,salamandre:1,loup:2,ondine:2,tortue:1,golem:1,sanglier:1,faucon:1,esprit:2,chevalier:2,pretresse:2,rodeur:1,diablotin:1,anguille:2,trait:2,reflux:1,souffle:1,eclair:1,aura:1,sanctuaire:1,ronces:1,druide:1,braise:2,chaman:2,forge:1,puits:1,cercle:1,miroir:1,voile:1,embuscade:1,titan:1,offrande:1,totem:1,prisme:1,lame:1,ailes:1};
 const EXTRA_COUNTS={hydre:2,colosse:2,leviathan:2,wyverne:2,phenix:2};
 const expand=o=>Object.entries(o).flatMap(([k,n])=>Array(n).fill(k));
 const CMDS=['pyra','vaelis','borak','sylfe'];
@@ -305,8 +314,9 @@ function makeToken(g,p,id,n=1){const P=g.pl[p];let k=0;for(let i=0;i<n;i++){if(s
  if(k)log(g,`${P.name} crée ${k} jeton${k>1?'s':''} ${D(id).n}.`);return k}
 function hurt(g,p,c,n){const k=Math.max(0,n-c.arm);c.hp-=k;return k}
 function heal(g,p,n){const P=g.pl[p];P.hp=Math.min(30,P.hp+n)}
-function cleanup(g){
- for(let p=0;p<2;p++){const P=g.pl[p];P.board=P.board.filter(c=>{if(c.hp>0)return true;log(g,`${D(c.id).n} est détruite.`);if(D(c.id).cmd){toZone(P,c);return false}if(!D(c.id).token)P.grave.push(c.id);P.grave.push(...c.eq);return false})}
+function cleanup(g){const dead=[];
+ for(let p=0;p<2;p++){const P=g.pl[p];P.board=P.board.filter(c=>{if(c.hp>0)return true;if(DEATH[c.id])dead.push([p,c.id]);log(g,`${D(c.id).n} est détruite.`);if(D(c.id).cmd){toZone(P,c);return false}if(!D(c.id).token)P.grave.push(c.id);P.grave.push(...c.eq);return false})}
+ for(const[p,id]of dead){log(g,`Dernier souffle : ${D(id).n}.`);DEATH[id](g,p)}if(dead.length)return cleanup(g);
  const[a,b]=g.pl;if(g.over==null&&(a.hp<=0||b.hp<=0))g.over=(a.hp<=0&&b.hp<=0)?1-g.turn:(a.hp<=0?1:0)}
 function toZone(P,c){P.grave.push(...c.eq);P.cmd.at='zone';P.cmd.tired=true}
 function removeC(g,p,c,where){const P=g.pl[p];P.board=P.board.filter(x=>x!==c);if(D(c.id).cmd){toZone(P,c);return}P.grave.push(...c.eq);if(D(c.id).token)return;if(where==='hand'&&D(c.id).t==='fusion'){P.fusion.push(c.id);return}if(where==='hand'&&P.hand.length<10)P.hand.push(c.id);else P.grave.push(c.id)}
@@ -334,6 +344,15 @@ const SPELL={
  eclair(g,p){for(const d of g.pl[1-p].board)hurt(g,1-p,d,2)},
  titan(g,p){summon(g,p,'titanTok')},
  offrande(g,p){const b=g.pl[1-p].board;if(b.length){const d=b.reduce((m,x)=>atkOf(g,1-p,x)>atkOf(g,1-p,m)?x:m);log(g,`${D(d.id).n} est détruite par l'Offrande.`);removeC(g,1-p,d,'grave')}draw(g,p)}
+};
+const DEATH={
+ martyr(g,p){g.pl[1-p].hp-=1},
+ chrysalide(g,p){makeToken(g,p,'essaimTok',1)},
+ ancien(g,p){draw(g,p,2)}
+};
+const ONATK={
+ chevaucheur(g,p){const e=g.pl[1-p].board;if(!e.length)return;const d=e[rnd(e.length)];hurt(g,1-p,d,1);log(g,`Le Chevaucheur foudroie ${D(d.id).n}.`)},
+ berserker(g,p,c){c.atk++;log(g,'Le Berserker gagne +1 ATK.')}
 };
 const START={
  nid(g,p){makeToken(g,p,'salamTok',1)},
@@ -397,15 +416,16 @@ function atkTargets(g,p,c){if(!canAtk(g,p,c))return[];const o=1-p,en=g.pl[o].boa
 function canBlock(g,o,b,c){return !b.done&&!b.blk&&!b.frozen&&(!c.kw.vol||!!b.kw.vol)}
 function blockersFor(g,o,c){return g.pl[o].board.filter(b=>canBlock(g,o,b,c))}
 function preview(g,p,c,o,d){return{x:Math.max(0,atkOf(g,p,c)+adv(c,d)-d.arm),y:Math.max(0,atkOf(g,o,d)+adv(d,c)-c.arm)}}
-function fight(g,p,c,o,d,blocked){const nm=D(c.id).n,a1=atkOf(g,p,c)+adv(c,d),a2=atkOf(g,o,d)+adv(d,c),x=hurt(g,o,d,a1),y=hurt(g,p,c,a2);
+function fight(g,p,c,o,d,blocked){const nm=D(c.id).n,a1=atkOf(g,p,c)+adv(c,d),a2=atkOf(g,o,d)+adv(d,c),dh=d.hp,x=hurt(g,o,d,a1),y=hurt(g,p,c,a2);
+ if(!blocked&&c.kw.perce&&x>dh&&dh>0){g.pl[o].hp-=x-dh;log(g,`Percée : ${g.pl[o].name} −${x-dh} PV.`)}
  log(g,blocked?`${D(d.id).n} bloque ${nm} : ${y} dégât${y>1?'s':''} infligé${y>1?'s':''}, ${x} reçu${x>1?'s':''}.`:`${nm} attaque ${D(d.id).n} : ${x} dégât${x>1?'s':''} infligé${x>1?'s':''}, ${y} reçu${y>1?'s':''}.`);
  if(c.kw.drain)heal(g,p,x);if(d.kw.drain)heal(g,o,y);if(c.kw.gel&&x>0)d.frozen=true;if(d.kw.gel&&y>0)c.frozen=true}
-function declareAttack(g,p,u){const[,c]=findC(g,u);if(!c)return false;c.done=true;const stop=trap(g,1-p,'attack',{c,p});cleanup(g);return !stop&&g.pl[p].board.includes(c)&&c.hp>0&&g.over==null}
+function declareAttack(g,p,u){const[,c]=findC(g,u);if(!c)return false;c.done=true;const stop=trap(g,1-p,'attack',{c,p});cleanup(g);if(!stop&&c.hp>0&&g.pl[p].board.includes(c)&&ONATK[c.id]){ONATK[c.id](g,p,c);cleanup(g)}return !stop&&g.pl[p].board.includes(c)&&c.hp>0&&g.over==null}
 function resolveAttack(g,p,u,t,blk){const[,c]=findC(g,u),o=1-p;if(!c||g.over!=null)return;
  if(t.k==='p'){const b=blk!=null?findC(g,blk)[1]:null;
   if(b&&g.pl[o].board.includes(b)&&canBlock(g,o,b,c)){b.blk=true;fight(g,p,c,o,b,true)}
   else{const n=atkOf(g,p,c);g.pl[o].hp-=n;log(g,`${D(c.id).n} attaque ${g.pl[o].name} : −${n} PV.`);if(c.kw.drain)heal(g,p,n)}}
- else{const[,d]=findC(g,t.u);if(d)fight(g,p,c,o,d,false)}
+ else{const[,d]=findC(g,t.u);if(d&&d.kw.riposte){const r=hurt(g,p,c,d.kw.riposte);log(g,`Riposte : ${D(d.id).n} inflige ${r} dégât${r>1?'s':''} à ${D(c.id).n}.`);if(c.hp<=0){cleanup(g);return}}if(d)fight(g,p,c,o,d,false)}
  cleanup(g)}
 function attack(g,p,u,t,blk){if(!declareAttack(g,p,u))return;const c=findC(g,u)[1];
  if(blk===undefined)blk=t.k==='p'?botBlock(g,1-p,c,p):null;resolveAttack(g,p,u,t,blk)}
@@ -419,7 +439,7 @@ function botBlock(g,o,c,p){const B=blockersFor(g,o,c);if(!B.length)return null;c
 function nextAllAttack(g,p){for(const c of g.pl[p].board){const T=atkTargets(g,p,c);if(!T.length)continue;
  const pt=T.find(t=>t.k==='p');if(pt)return{u:c.u,t:pt};return{u:c.u,t:T.reduce((m,t)=>findC(g,t.u)[1].hp<findC(g,m.u)[1].hp?t:m)}}return null}
 
-function cval(g,p,c){const k=c.kw;return atkOf(g,p,c)*1.3+c.hp+(k.gardien?1.5:0)+(k.vol?1.2:0)+c.arm*1.5+(k.drain?1:0)+(k.gel?.8:0)}
+function cval(g,p,c){const k=c.kw;return atkOf(g,p,c)*1.3+c.hp+(k.gardien?1.5:0)+(k.vol?1.2:0)+c.arm*1.5+(k.drain?1:0)+(k.gel?.8:0)+(k.perce?.8:0)+(k.riposte||0)*.8}
 function fuseMats(g,p,f){const d=D(f),P=g.pl[p];if(g.over!=null||g.turn!==p||!P.fusion.includes(f)||d.c>P.en)return null;
  const b=[...P.board].sort((x,y)=>cval(g,p,x)-cval(g,p,y));
  for(const a of b)if(hasEl(D(a.id),d.mat[0]))for(const c of b)if(c!==a&&hasEl(D(c.id),d.mat[1]))return[a,c];return null}
@@ -547,7 +567,7 @@ function start(){G=newGame(level,['Toi','Bot '+level],[cmdSel]);mode=null;busy=f
 // ===== dessin des cartes =====
 function textHTML(d,c,p){const kw=c?c.kw:(d.kw||{}),arm=c?c.arm:(kw.armure||0),ks=Object.keys(kw).filter(k=>kw[k]&&k!=='armure');
  let h=d.tx?`<p>${d.tx}</p>`:'';if(d.cmd)h+=`<p><b>Ordre</b> (dans sa zone, engage-le, une fois par tour) : ${d.ord}</p><p><b>Éveil</b> (descend sur le terrain sans payer) : ${d.wk}</p>`;
- const li=[...ks.map(k=>`<li><b>${KW[k]}</b> : ${KWT[k]}</li>`),arm?`<li><b>Armure ${arm}</b> : réduit chaque dégât subi de ${arm}.</li>`:''].filter(Boolean);
+ const li=[...ks.map(k=>`<li><b>${KW[k]}${k==='riposte'?' '+kw[k]:''}</b> : ${KWT[k]}</li>`),arm?`<li><b>Armure ${arm}</b> : réduit chaque dégât subi de ${arm}.</li>`:''].filter(Boolean);
  if(li.length)h+=`<ul>${li.join('')}</ul>`;
  const ex=[d.mat?`Fusion : une créature ${EL[d.mat[0]][0]} + une créature ${EL[d.mat[1]][0]}. Pas de mal d'invocation : elle attaque dès son arrivée.`:'',c&&c.eq.length?'Équipée : '+c.eq.map(e=>D(e).n).join(', ')+'.':'',
   c&&c.sick&&p===G.turn?'Mal d\'invocation : elle vient d\'arriver et attaquera au prochain tour.':'',c&&(c.frozen||c.noAtk&&p===G.turn)?'Gelée : ne peut ni attaquer ni bloquer pour le moment.':'',
@@ -562,7 +582,7 @@ const elIcon=e=>`<i class="eli" style="background:${EL[e][1]}" title="${EL[e][0]
 const RAR={c:'Commune',u:'Peu commune',r:'Rare',m:'Majestueuse'};
 function cardHTML(d,o={}){const c=o.c,p=o.p,cr=d.t==='creature'||d.t==='fusion';
  const kind=d.token?'Jeton':d.cmd?'Commandant':TY[d.t];let ty=`${kind} — ${d.st}`;
- if(c&&!o.big){const t=Object.keys(c.kw).filter(k=>c.kw[k]&&k!=='armure').map(k=>KW[k]);if(c.arm)t.push('Armure '+c.arm);if(t.length)ty=t.join(' · ')}
+ if(c&&!o.big){const t=Object.keys(c.kw).filter(k=>c.kw[k]&&k!=='armure').map(k=>k==='riposte'?'Riposte '+c.kw[k]:KW[k]);if(c.arm)t.push('Armure '+c.arm);if(t.length)ty=t.join(' · ')}
  const st=cr?`<span class="stats"><b class="at">${c?atkOf(G,p,c):d.a}</b><b class="hp ${c&&c.hp<c.max?'hurt':''}">${c?c.hp:d.h}</b></span>`:'';
  return`<div class="cf ${o.cls||''}" ${o.attrs||''} style="${sty(d)}${o.fs?';font-size:'+o.fs:''}"><div class="in"><div class="hd">${d.token||d.cmd?'':`<span class="cost">${d.c}</span>`}<div class="nb">${d.n}</div><div class="els">${els(d).map(elIcon).join('')}</div></div><div class="art img a-${d.id}"></div><div class="ty">${ty}${d.r?`<i class="rar r-${d.r}" title="${RAR[d.r]}"></i>`:''}</div><div class="tx">${o.big?textHTML(d,c,p):''}</div><div class="foot"></div></div>${st}${c&&c.eq.length?`<i class="eqd">+${c.eq.length} éq.</i>`:''}</div>`}
 
