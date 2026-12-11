@@ -151,6 +151,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .seg button{min-height:46px;border-radius:10px;font-weight:700;color:var(--mute)}
 .cmdseg{grid-template-columns:repeat(3,1fr)}.cmdseg button{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}.cmdseg small{font-size:10.5px;font-weight:600;opacity:.75}
 .seg button.on{background:#f3eee6;color:#1b1424}
+#pick{align-items:center;background:radial-gradient(90% 60% at 50% 30%,#3a2552,#100c15 80%)}
+.pick h2{font:800 26px Cinzel,serif;margin:4px 0;color:#fff3c9}.pick .row{display:flex;gap:10px;margin-top:14px;position:sticky;bottom:0;padding:8px 0;background:#100c15e6}.pick .row .btn{flex:1}
+.cmdlist{display:flex;flex-direction:column;gap:8px;text-align:left}
+.cmdo{text-align:left;display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;border:2px solid #0b0a0e;background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 70%,#100c15),color-mix(in srgb,var(--c2) 55%,#100c15));box-shadow:0 0 0 1px #ffffff20;width:100%;color:inherit}
+.cmdo.on{box-shadow:0 0 0 3px #f0c75e,0 0 14px #f0c75e88}
+.cmdo .cf{font-size:6.2px;flex:none;pointer-events:none}
+.cmdo b{display:block;font:800 15px Cinzel,serif;color:#fff}.cmdo i{display:block;font-style:normal;font-size:12px;color:#f3e6c8;font-weight:700;margin:1px 0 3px}.cmdo span{display:block;font-size:12.5px;color:#eee6f5;line-height:1.3}
 .menu .btn{width:100%;font-size:18px;min-height:54px}
 .menu details{margin-top:18px;text-align:left;font-size:14px;color:#ddd3ea;background:#0004;border-radius:12px;padding:10px 14px}
 .menu summary{font-weight:700;cursor:pointer;color:var(--ink)}
@@ -192,7 +199,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
  <h1>Éclats Élémentaires</h1>
  <p class="sub">Prototype v0.9 · contre un bot</p>
  <div class="seg" id="seg"><button data-l="facile">Facile</button><button data-l="normal">Normal</button><button data-l="difficile">Difficile</button></div>
- <p class="sub" style="margin:0 0 6px">Ton commandant et son deck</p><div class="seg cmdseg" id="cmdseg"><button data-c="pyra">Pyra<small>Feu + Terre</small></button><button data-c="vaelis">Vaëlis<small>Eau + Vent</small></button><button data-c="borak">Borak<small>Terre + Eau</small></button><button data-c="sylfe">Sylfe<small>Vent + Feu</small></button><button data-c="zephine">Zéphine<small>Eau + Feu</small></button><button data-c="morvak">Morvak<small>Terre + Vent</small></button><button data-c="ilyra">Ilyra<small>Vent (sorts)</small></button></div>
  <button class="btn" id="go">Jouer</button>
  <details><summary>Règles rapides</summary>
   <p>Réduis les 20 PV de l'adversaire à 0. Si tu dois piocher et que ton deck (60 cartes) est vide, tu perds.</p>
@@ -209,6 +215,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <p><b>Commandant</b> : il ne fait pas partie des 60 cartes et attend dans sa zone (à côté de tes PV). Une fois par tour, tu peux l'engager pour son <b>Ordre</b>, un petit effet. Quand sa condition d'<b>Éveil</b> est remplie, tu peux le faire descendre sur le terrain sans payer d'énergie. S'il est détruit, il revient dans sa zone et doit attendre quelques tours avant de s'éveiller à nouveau.</p><p><b>Deck</b> : chaque commandant a son deck de 60 cartes, avec un ou deux éléments primaires (dont celui du commandant) et au plus un élément secondaire, celui du commandant. 3 exemplaires maximum par carte.</p>
   <p>Astuce : garde le doigt appuyé sur n'importe quelle carte pour la voir en grand.</p>
  </details>
+</div></div>
+<div id="pick" class="scrim hidden"><div class="menu pick">
+ <h2>Choisis ton commandant</h2>
+ <p class="sub" id="pickLvl"></p>
+ <div id="cmdList" class="cmdlist"></div>
+ <div class="row"><button class="btn ghost" id="pickBack">Retour</button><button class="btn" id="pickGo">Commencer</button></div>
 </div></div>
 <div id="zoom"></div>
 <div id="show"></div>
@@ -777,11 +789,16 @@ function artSVG(id){const d=D(id),[c1,c2]=col(d);let h=7;for(const ch of id)h=(h
 let trapAns=false;trapGate=(g,o,id,ev,ctx)=>{if(o===0){const a=trapAns;trapAns=false;return a}return botTrapUse(g,o,id,ctx)};
 
 $('shards').innerHTML=Object.values(EL).map(([,c])=>`<i style="background:${c}"></i>`).join('');
-function segUI(){for(const b of $('seg').children)b.classList.toggle('on',b.dataset.l===level);for(const b of $('cmdseg').children)b.classList.toggle('on',b.dataset.c===cmdSel)}
-$('cmdseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;cmdSel=b.dataset.c;try{localStorage.setItem('ee-cmd',cmdSel)}catch(e){}segUI()};
+function segUI(){for(const b of $('seg').children)b.classList.toggle('on',b.dataset.l===level);}
+
 segUI();
 $('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;level=b.dataset.l;try{localStorage.setItem('ee-level',level)}catch(e){}segUI()};
-$('go').onclick=start;
+const ARCHTX={pyra:['Coulée de lave','Feu + Terre · Acier','Des Dragons volants qui se renforcent entre eux.'],vaelis:['Brumes','Eau + Vent · Glace','Gèle, renvoie en main et pioche.'],borak:['Marécage','Terre + Eau · Lumière','Fait défausser l\'adversaire et l\'affaiblit avec des marqueurs −1/−1.'],sylfe:['Tempête de cendres','Vent + Feu · Électrique','Attaque vite et transforme la Charge en dégâts.'],zephine:['Vapeur','Eau + Feu · Chaos','Accumule la Vapeur avec des machines, puis la convertit en +1/+1, pioche ou dégâts.'],morvak:['Meute','Terre + Vent · Ténèbres','Remplit le cimetière, fait revenir ses créatures et crée des loups.'],ilyra:['Arcanes','Vent · Chaos','Enchaîne éphémères, rituels et pièges.']};
+function pickUI(){$('pickLvl').textContent='Niveau '+level+' · un deck de 60 cartes par commandant';$('cmdList').innerHTML=CMDS.map(c=>{const d=D(c),a=ARCHTX[c];return`<button class="cmdo ${c===cmdSel?'on':''}" data-c="${c}" style="${sty(d)}">${cardHTML(d)}<div><b>${d.n}</b><i>${a[0]} · ${a[1]}</i><span>${a[2]}</span></div></button>`}).join('')}
+$('cmdList').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cmdSel=b.dataset.c;try{localStorage.setItem('ee-cmd',cmdSel)}catch(e){}pickUI()};
+$('go').onclick=()=>{pickUI();$('menu').classList.add('hidden');$('pick').classList.remove('hidden')};
+$('pickBack').onclick=()=>{$('pick').classList.add('hidden');$('menu').classList.remove('hidden')};
+$('pickGo').onclick=()=>{$('pick').classList.add('hidden');start()};
 function start(){G=newGame(level,['Toi','Bot '+level],[cmdSel]);mode=null;busy=false;seen=new Set();$('menu').classList.add('hidden');closeSheet();render();if(G.turn===1)botTurn()}
 
 // ===== dessin des cartes =====
