@@ -45,9 +45,18 @@ const CARDS={
  forge:{n:'Forge des éclats',t:'artefact',el:'feu',e2:'acier',c:2,tx:'Activer (2 énergie, une fois par tour) : une de tes créatures gagne +1 ATK pour toujours.'},
  puits:{n:'Puits d\'énergie',t:'artefact',el:'eau',e2:'chaos',c:1,tx:'Activer (une fois par tour, si tu as au moins 4 cartes en énergie) : reprends une carte de ta zone Énergie dans ta main.'},
  cercle:{n:'Cercle des sacrifices',t:'enchant',el:'feu',e2:'tenebres',c:2,tx:'Activer (une fois par tour) : sacrifie une de tes créatures pour infliger 3 dégâts au joueur adverse.'},
- titanTok:{n:'Titan de magma',t:'creature',el:'feu',c:0,a:7,h:7,kw:{gardien:1},token:1}
+ nid:{n:'Nid de salamandres',t:'artefact',el:'feu',c:3,tx:'Au début de ton tour : crée un jeton Salamandrin 1/1 (Feu).'},
+ appel:{n:'Appel de la meute',t:'ephemere',el:'terre',e2:'vent',c:3,tx:'Crée deux jetons Loup des steppes 2/2 (Terre).'},
+ mere:{n:'Mère des essaims',t:'creature',el:'vent',c:4,a:2,h:3,tx:'Arrivée : crée deux jetons Essaim 1/1 avec Vol (Vent).'},
+ sculpteur:{n:'Sculpteur de pierre',t:'creature',el:'terre',c:3,a:2,h:2,tx:'Activer (2 énergie, une fois par tour) : crée un jeton Rempart 0/3 avec Gardien (Terre).'},
+ chef:{n:'Chef de meute',t:'creature',el:'feu',e2:'acier',c:3,a:2,h:3,tx:'Tes jetons ont +1 ATK.'},
+ titanTok:{n:'Titan de magma',t:'creature',el:'feu',c:0,a:7,h:7,kw:{gardien:1},token:1},
+ salamTok:{n:'Salamandrin',t:'creature',el:'feu',c:0,a:1,h:1,token:1},
+ loupTok:{n:'Loup des steppes',t:'creature',el:'terre',c:0,a:2,h:2,token:1},
+ essaimTok:{n:'Essaim',t:'creature',el:'vent',c:0,a:1,h:1,kw:{vol:1},token:1},
+ rempartTok:{n:'Rempart',t:'creature',el:'terre',c:0,a:0,h:3,kw:{gardien:1},token:1}
 };
-const DECK_COUNTS={salamandre:2,loup:2,ondine:2,tortue:2,golem:2,sanglier:2,faucon:2,esprit:2,chevalier:2,pretresse:2,rodeur:2,diablotin:2,anguille:2,trait:2,reflux:2,souffle:2,eclair:1,aura:2,sanctuaire:2,ronces:1,druide:2,braise:2,chaman:2,forge:1,puits:1,cercle:1,miroir:1,voile:2,embuscade:2,titan:1,offrande:2,totem:2,prisme:1,lame:1,ailes:1};
+const DECK_COUNTS={nid:1,appel:2,mere:2,sculpteur:2,chef:1,salamandre:2,loup:2,ondine:2,tortue:1,golem:1,sanglier:2,faucon:2,esprit:2,chevalier:2,pretresse:2,rodeur:1,diablotin:1,anguille:2,trait:2,reflux:1,souffle:1,eclair:1,aura:1,sanctuaire:1,ronces:1,druide:2,braise:2,chaman:2,forge:1,puits:1,cercle:1,miroir:1,voile:2,embuscade:2,titan:1,offrande:2,totem:2,prisme:1,lame:1,ailes:1};
 const EXTRA_COUNTS={hydre:2,colosse:2,leviathan:2,wyverne:2,phenix:2};
 const expand=o=>Object.entries(o).flatMap(([k,n])=>Array(n).fill(k));
 const DECK=expand(DECK_COUNTS),FUSIONS=expand(EXTRA_COUNTS);
@@ -72,7 +81,11 @@ function draw(g,p,n=1){const P=g.pl[p];for(let i=0;i<n;i++){
  const id=P.deck.pop();if(P.hand.length>=10){P.grave.push(id);log(g,`${P.name} a la main pleine : ${D(id).n} est détruite.`)}else P.hand.push(id)}}
 function mkC(g,id){const d=D(id);return{u:g.uid++,id,atk:d.a,hp:d.h,max:d.h,arm:(d.kw&&d.kw.armure)||0,kw:{...(d.kw||{})},sick:true,done:false,blk:false,frozen:false,noAtk:false,eq:[]}}
 function findC(g,u){for(let p=0;p<2;p++){const c=g.pl[p].board.find(x=>x.u===u);if(c)return[p,c]}return[-1,null]}
-function atkOf(g,p,c){return c.atk+g.pl[p].ench.filter(id=>id==='aura').length}
+function atkOf(g,p,c){const P=g.pl[p];return c.atk+P.ench.filter(id=>id==='aura').length+(D(c.id).token?P.board.filter(x=>x.id==='chef').length:0)}
+const MAXZ=7; // zones de terrain (créatures, jetons et artefacts)
+// Jetons : créatures créées par un effet, hors deck. Un jeton qui quitte le terrain disparaît.
+function makeToken(g,p,id,n=1){const P=g.pl[p];let k=0;for(let i=0;i<n;i++){if(slots(P)>=MAXZ)break;const c=mkC(g,id);if(c.kw.celerite)c.sick=false;P.board.push(c);k++}
+ if(k)log(g,`${P.name} crée ${k} jeton${k>1?'s':''} ${D(id).n}.`);return k}
 function hurt(g,p,c,n){const k=Math.max(0,n-c.arm);c.hp-=k;return k}
 function heal(g,p,n){const P=g.pl[p];P.hp=Math.min(30,P.hp+n)}
 function cleanup(g){
@@ -81,6 +94,7 @@ function cleanup(g){
 function removeC(g,p,c,where){const P=g.pl[p];P.board=P.board.filter(x=>x!==c);P.grave.push(...c.eq);if(D(c.id).token)return;if(where==='hand'&&D(c.id).t==='fusion'){P.fusion.push(c.id);return}if(where==='hand'&&P.hand.length<10)P.hand.push(c.id);else P.grave.push(c.id)}
 
 const CRI={
+ mere(g,p){makeToken(g,p,'essaimTok',2)},
  loup(g,p){g.pl[1-p].hp-=1;log(g,`Le Loup de cendre inflige 1 dégât à ${g.pl[1-p].name}.`)},
  ondine(g,p){draw(g,p)},
  pretresse(g,p){heal(g,p,3);log(g,`${g.pl[p].name} récupère 3 PV.`)},
@@ -91,6 +105,7 @@ const CRI={
  phenix(g,p){g.pl[1-p].hp-=2;log(g,`Le Phénix brûle ${g.pl[1-p].name} (−2 PV).`)}
 };
 const SPELL={
+ appel(g,p){makeToken(g,p,'loupTok',2)},
  trait(g,p,t){if(t.k==='p')g.pl[t.p].hp-=3;else{const[q,d]=findC(g,t.u);hurt(g,q,d,3)}},
  reflux(g,p,t){const[q,d]=findC(g,t.u);removeC(g,q,d,'hand')},
  souffle(g,p,t){const[q,d]=findC(g,t.u);hurt(g,q,d,1);d.frozen=true},
@@ -99,6 +114,7 @@ const SPELL={
  offrande(g,p){const b=g.pl[1-p].board;if(b.length){const d=b.reduce((m,x)=>atkOf(g,1-p,x)>atkOf(g,1-p,m)?x:m);log(g,`${D(d.id).n} est détruite par l'Offrande.`);removeC(g,1-p,d,'grave')}draw(g,p)}
 };
 const START={
+ nid(g,p){makeToken(g,p,'salamTok',1)},
  sanctuaire(g,p){heal(g,p,2);log(g,`Sanctuaire : ${g.pl[p].name} +2 PV.`)},
  druide(g,p){for(const c of g.pl[p].board)c.hp=Math.min(c.max,c.hp+1);log(g,'Druide des racines : tes créatures récupèrent 1 PV.')},
  braise(g,p,c){if(c&&c.atk<5){c.atk++;log(g,'Cœur de braise gagne +1 ATK.')}},
@@ -137,7 +153,7 @@ function targetsFor(g,p,d){if(d.t==='enchant'){const E=g.pl[p].ench;return E.len
  if(!k)return[null];if(k==='ownC')return me;if(k==='enemyC')return en;if(k==='anyC')return[...en,...me];return[{k:'p',p:o},...en,...me]}
 function whyNot(g,p,i){const P=g.pl[p],d=D(P.hand[i]);
  if(g.over!=null)return'Partie terminée';if(g.turn!==p)return'Ce n\'est pas ton tour';if(d.c>P.en)return'Pas assez d\'énergie';
- if((d.t==='creature'||d.t==='artefact')&&slots(P)>=5)return'Plus de place sur le terrain (5 zones)';
+ if((d.t==='creature'||d.t==='artefact')&&slots(P)>=MAXZ)return`Plus de place sur le terrain (${MAXZ} zones)`;
  if(d.t==='piege'&&P.trap)return'Ta zone Piège est occupée tant que ton piège n\'est pas activé';
  if(!targetsFor(g,p,d).length)return needT(d)==='ownC'?'Il te faut une créature':'Aucune cible possible';return''}
 function playable(g,p,i){return whyNot(g,p,i)?[]:targetsFor(g,p,D(g.pl[p].hand[i]))}
@@ -190,6 +206,7 @@ function fuse(g,p,f){const m=fuseMats(g,p,f),P=g.pl[p];P.en-=D(f).c;P.fusion.spl
 
 // ===== Effets à activer =====
 const ABIL={
+ sculpteur:{c:2,why:(g,p)=>slots(g.pl[p])<MAXZ?'':'Plus de place sur le terrain.',run(g,p){makeToken(g,p,'rempartTok',1)}},
  chaman:{c:1,why:(g,p)=>maxEn(g.pl[p])>=4?'':'Il te faut au moins 4 cartes en énergie.',run(g,p){draw(g,p);log(g,`${g.pl[p].name} active le Chaman : pioche 1 carte.`)}},
  forge:{c:2,tg:'ownC',run(g,p,t){const[,c]=findC(g,t.u);c.atk++;log(g,`Forge des éclats : ${D(c.id).n} gagne +1 ATK.`)}},
  puits:{c:0,tg:'ink',why:(g,p)=>maxEn(g.pl[p])>=4?'':'Il te faut au moins 4 cartes en énergie.',run(g,p,t){const P=g.pl[p],id=P.ink.splice(t.i,1)[0];if(P.hand.length<10)P.hand.push(id);else P.grave.push(id);P.en=Math.min(P.en,maxEn(P));log(g,`${P.name} reprend une carte de sa zone Énergie.`)}},

@@ -12,7 +12,7 @@
 <style>
 /* VOICE: veillée de jeu, mystérieuse mais lisible d'un coup d'oeil sur un petit écran.
    IDEA: une table de jeu en feutre sombre, les cartes sont des éclats de couleur élémentaire dans un cadre doré.
-   LAYOUT: colonne unique plein écran, adversaire en haut, toi en bas ; chaque camp a ses 5 zones de terrain
+   LAYOUT: colonne unique plein écran, adversaire en haut, toi en bas ; chaque camp a ses 7 zones de terrain
    et une rangée Énergie / Enchantement / Enchantement / Piège ; la main défile à l'horizontale. */
 :root{color-scheme:dark;--bg:#16121d;--felt:#211a2b;--felt2:#2a2236;--ink:#f3eee6;--mute:#a99fb8;--gold:#f0c75e;--red:#ef5a4a;--blue:#58a6ff;--line:#3a3049;--frame:#d9b866}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -43,9 +43,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .enc{margin-left:6px;font-weight:800;font-size:15px;line-height:1;color:#9fd0ff}.enc small{display:block;font-size:9px;color:var(--mute);font-weight:600}
 .zone .cb.trap{position:relative;width:32px;height:44px;font-size:4.4px}
 /* terrain */
-.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:4px 10px;height:90px;flex:none;place-items:center}
+.board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:4px 8px;height:80px;flex:none;place-items:center}
 .slot{border-radius:9px;border:1.5px dashed #ffffff16;display:flex;align-items:center;justify-content:center;font-size:9px;color:#ffffff24}
-.board .cf{font-size:7.9px}
+.board .cf{font-size:min(6.7px,calc((100vw - 40px) / 7 / 7.4))}
 .board .slot{width:100%;height:100%}
 .mid{display:flex;align-items:center;flex:1 1 auto;min-height:56px;max-height:120px;gap:6px;padding:4px 10px;border-block:1px solid #ffffff10;background:#0003}
 #log{flex:1;font-size:11.5px;color:var(--mute);line-height:1.25;overflow:hidden;display:flex;flex-direction:column;justify-content:center;text-align:left;cursor:pointer;max-height:100%}
@@ -85,7 +85,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .cf.ok{box-shadow:0 .25em 0 #0009,0 0 0 .16em #9fd0ff,0 0 .9em #58a6ffaa}
 .cf.off{filter:saturate(.5) brightness(.72)}
 .cf.ready{box-shadow:0 .25em 0 #0009,0 0 0 .18em var(--gold),0 0 1em #f0c75e99}
-.cf.tapped{transform:rotate(90deg) scale(.8);filter:saturate(.6) brightness(.7)}
+.cf.tapped{transform:rotate(90deg) scale(.7);filter:saturate(.6) brightness(.7)}
 .cf.tapped::after{content:"ENGAGÉE";position:absolute;left:0;right:0;top:44%;text-align:center;font:800 .7em/1.6 Inter;background:#c0483aee;color:#fff;z-index:4;letter-spacing:.05em}
 .cf.can{box-shadow:0 .25em 0 #0009,0 0 0 .18em #c88cff,0 0 1em #c88cffaa}
 .zone.can{box-shadow:0 0 0 2px #c88cff,0 0 12px #c88cff88}
@@ -157,8 +157,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .fly{position:fixed;z-index:24;pointer-events:none;margin:0}
 .num{position:fixed;z-index:26;pointer-events:none;font:800 22px Inter;text-shadow:0 2px 3px #000,0 0 8px #000;transform:translate(-50%,-50%)}
 .end h2{font:800 40px/1 Cinzel,serif;margin:0 0 8px}
-@media (max-height:740px){.board{height:82px}.board .cf{font-size:7.2px}.sup{height:58px}.hand{height:118px}.hand .cf{font-size:9.6px}.mid{min-height:48px}}
-@media (max-height:620px){.board{height:72px}.board .cf{font-size:6.3px}.sup{height:52px}.hand{height:100px}.hand .cf{font-size:8.2px}}
+@media (max-height:740px){.board{height:76px}.sup{height:58px}.hand{height:118px}.hand .cf{font-size:9.6px}.mid{min-height:48px}}
+@media (max-height:620px){.board{height:70px}.sup{height:52px}.hand{height:100px}.hand .cf{font-size:8.2px}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -182,18 +182,18 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 <div id="menu" class="scrim"><div class="menu">
  <div class="shards" id="shards"></div>
  <h1>Éclats Élémentaires</h1>
- <p class="sub">Prototype v0.4 · contre un bot</p>
+ <p class="sub">Prototype v0.5 · contre un bot</p>
  <div class="seg" id="seg"><button data-l="facile">Facile</button><button data-l="normal">Normal</button><button data-l="difficile">Difficile</button></div>
  <button class="btn" id="go">Jouer</button>
  <details><summary>Règles rapides</summary>
   <p>Réduis les 20 PV de l'adversaire à 0. Si tu dois piocher et que ton deck (60 cartes) est vide, tu perds.</p>
   <p><b>Énergie</b> : une fois par tour, pose une carte de ta main face cachée dans ta zone Énergie. Chaque carte posée donne 1 énergie, rechargée à chaque tour.</p>
-  <p><b>Terrain</b> : 5 zones pour tes créatures et tes artefacts, 2 zones Enchantement (pour en poser un 3e, sacrifie-en un), 1 zone Piège occupée tant que le piège n'est pas activé.</p>
+  <p><b>Terrain</b> : 7 zones pour tes créatures, tes jetons et tes artefacts, 2 zones Enchantement (pour en poser un 3e, sacrifie-en un), 1 zone Piège occupée tant que le piège n'est pas activé.</p>
   <p><b>Attaquer</b> : touche une de tes créatures entourée d'or, puis choisis sa cible : le joueur adverse ou une de ses créatures. « Attaquer avec tout » envoie toutes tes créatures prêtes sur le joueur adverse.</p>
   <p><b>Bloquer</b> : quand une créature attaque directement un joueur, celui-ci peut la bloquer avec une de ses créatures. Les deux créatures se battent et le joueur ne perd pas de PV. Une créature qui a attaqué à son tour ne peut pas bloquer, une créature gelée non plus, et chaque créature bloque une seule fois par tour. Une créature avec Vol ne peut être bloquée que par une créature avec Vol.</p>
   <p><b>Mal d'invocation</b> : une créature qui arrive ne peut attaquer qu'au tour suivant, sauf Célérité.</p><p><b>Engagée</b> : une créature qui attaque est engagée jusqu'à ton prochain tour. Elle ne peut pas bloquer, et on ne peut attaquer que les créatures non engagées. Les Gardiens non engagés doivent être attaqués en premier, sauf par Vol.</p>
   <p>Avantages : Eau bat Feu, Feu bat Vent, Vent bat Terre, Terre bat Eau, Lumière et Ténèbres se battent mutuellement. Avantage = +1 dégât contre une créature.</p>
-  <p><b>Pièges</b> : quand la condition de ton piège est remplie pendant le tour adverse, on te demande si tu veux l'activer. Tu peux le garder pour plus tard.</p><p><b>Effets</b> : certaines cartes agissent au début de chaque tour, d'autres ont un effet « Activer » (entourées de violet quand c'est possible) : touche-les pour l'utiliser, une fois par tour.</p><p><b>Fusion</b> : sacrifie deux créatures des bons éléments pour invoquer une carte de ton extra deck (10 cartes). Une fusion n'a pas le mal d'invocation.</p>
+  <p><b>Pièges</b> : quand la condition de ton piège est remplie pendant le tour adverse, on te demande si tu veux l'activer. Tu peux le garder pour plus tard.</p><p><b>Effets</b> : certaines cartes agissent au début de chaque tour, d'autres ont un effet « Activer » (entourées de violet quand c'est possible) : touche-les pour l'utiliser, une fois par tour.</p><p><b>Jetons</b> : certaines cartes créent des jetons, de petites créatures qui ne viennent pas de ton deck. Elles occupent une zone du terrain et disparaissent si elles le quittent.</p><p><b>Fusion</b> : sacrifie deux créatures des bons éléments pour invoquer une carte de ton extra deck (10 cartes). Une fusion n'a pas le mal d'invocation.</p>
   <p>Astuce : garde le doigt appuyé sur n'importe quelle carte pour la voir en grand.</p>
  </details>
 </div></div>
@@ -248,9 +248,18 @@ const CARDS={
  forge:{n:'Forge des éclats',t:'artefact',el:'feu',e2:'acier',c:2,tx:'Activer (2 énergie, une fois par tour) : une de tes créatures gagne +1 ATK pour toujours.'},
  puits:{n:'Puits d\'énergie',t:'artefact',el:'eau',e2:'chaos',c:1,tx:'Activer (une fois par tour, si tu as au moins 4 cartes en énergie) : reprends une carte de ta zone Énergie dans ta main.'},
  cercle:{n:'Cercle des sacrifices',t:'enchant',el:'feu',e2:'tenebres',c:2,tx:'Activer (une fois par tour) : sacrifie une de tes créatures pour infliger 3 dégâts au joueur adverse.'},
- titanTok:{n:'Titan de magma',t:'creature',el:'feu',c:0,a:7,h:7,kw:{gardien:1},token:1}
+ nid:{n:'Nid de salamandres',t:'artefact',el:'feu',c:3,tx:'Au début de ton tour : crée un jeton Salamandrin 1/1 (Feu).'},
+ appel:{n:'Appel de la meute',t:'ephemere',el:'terre',e2:'vent',c:3,tx:'Crée deux jetons Loup des steppes 2/2 (Terre).'},
+ mere:{n:'Mère des essaims',t:'creature',el:'vent',c:4,a:2,h:3,tx:'Arrivée : crée deux jetons Essaim 1/1 avec Vol (Vent).'},
+ sculpteur:{n:'Sculpteur de pierre',t:'creature',el:'terre',c:3,a:2,h:2,tx:'Activer (2 énergie, une fois par tour) : crée un jeton Rempart 0/3 avec Gardien (Terre).'},
+ chef:{n:'Chef de meute',t:'creature',el:'feu',e2:'acier',c:3,a:2,h:3,tx:'Tes jetons ont +1 ATK.'},
+ titanTok:{n:'Titan de magma',t:'creature',el:'feu',c:0,a:7,h:7,kw:{gardien:1},token:1},
+ salamTok:{n:'Salamandrin',t:'creature',el:'feu',c:0,a:1,h:1,token:1},
+ loupTok:{n:'Loup des steppes',t:'creature',el:'terre',c:0,a:2,h:2,token:1},
+ essaimTok:{n:'Essaim',t:'creature',el:'vent',c:0,a:1,h:1,kw:{vol:1},token:1},
+ rempartTok:{n:'Rempart',t:'creature',el:'terre',c:0,a:0,h:3,kw:{gardien:1},token:1}
 };
-const DECK_COUNTS={salamandre:2,loup:2,ondine:2,tortue:2,golem:2,sanglier:2,faucon:2,esprit:2,chevalier:2,pretresse:2,rodeur:2,diablotin:2,anguille:2,trait:2,reflux:2,souffle:2,eclair:1,aura:2,sanctuaire:2,ronces:1,druide:2,braise:2,chaman:2,forge:1,puits:1,cercle:1,miroir:1,voile:2,embuscade:2,titan:1,offrande:2,totem:2,prisme:1,lame:1,ailes:1};
+const DECK_COUNTS={nid:1,appel:2,mere:2,sculpteur:2,chef:1,salamandre:2,loup:2,ondine:2,tortue:1,golem:1,sanglier:2,faucon:2,esprit:2,chevalier:2,pretresse:2,rodeur:1,diablotin:1,anguille:2,trait:2,reflux:1,souffle:1,eclair:1,aura:1,sanctuaire:1,ronces:1,druide:2,braise:2,chaman:2,forge:1,puits:1,cercle:1,miroir:1,voile:2,embuscade:2,titan:1,offrande:2,totem:2,prisme:1,lame:1,ailes:1};
 const EXTRA_COUNTS={hydre:2,colosse:2,leviathan:2,wyverne:2,phenix:2};
 const expand=o=>Object.entries(o).flatMap(([k,n])=>Array(n).fill(k));
 const DECK=expand(DECK_COUNTS),FUSIONS=expand(EXTRA_COUNTS);
@@ -275,7 +284,11 @@ function draw(g,p,n=1){const P=g.pl[p];for(let i=0;i<n;i++){
  const id=P.deck.pop();if(P.hand.length>=10){P.grave.push(id);log(g,`${P.name} a la main pleine : ${D(id).n} est détruite.`)}else P.hand.push(id)}}
 function mkC(g,id){const d=D(id);return{u:g.uid++,id,atk:d.a,hp:d.h,max:d.h,arm:(d.kw&&d.kw.armure)||0,kw:{...(d.kw||{})},sick:true,done:false,blk:false,frozen:false,noAtk:false,eq:[]}}
 function findC(g,u){for(let p=0;p<2;p++){const c=g.pl[p].board.find(x=>x.u===u);if(c)return[p,c]}return[-1,null]}
-function atkOf(g,p,c){return c.atk+g.pl[p].ench.filter(id=>id==='aura').length}
+function atkOf(g,p,c){const P=g.pl[p];return c.atk+P.ench.filter(id=>id==='aura').length+(D(c.id).token?P.board.filter(x=>x.id==='chef').length:0)}
+const MAXZ=7; // zones de terrain (créatures, jetons et artefacts)
+// Jetons : créatures créées par un effet, hors deck. Un jeton qui quitte le terrain disparaît.
+function makeToken(g,p,id,n=1){const P=g.pl[p];let k=0;for(let i=0;i<n;i++){if(slots(P)>=MAXZ)break;const c=mkC(g,id);if(c.kw.celerite)c.sick=false;P.board.push(c);k++}
+ if(k)log(g,`${P.name} crée ${k} jeton${k>1?'s':''} ${D(id).n}.`);return k}
 function hurt(g,p,c,n){const k=Math.max(0,n-c.arm);c.hp-=k;return k}
 function heal(g,p,n){const P=g.pl[p];P.hp=Math.min(30,P.hp+n)}
 function cleanup(g){
@@ -284,6 +297,7 @@ function cleanup(g){
 function removeC(g,p,c,where){const P=g.pl[p];P.board=P.board.filter(x=>x!==c);P.grave.push(...c.eq);if(D(c.id).token)return;if(where==='hand'&&D(c.id).t==='fusion'){P.fusion.push(c.id);return}if(where==='hand'&&P.hand.length<10)P.hand.push(c.id);else P.grave.push(c.id)}
 
 const CRI={
+ mere(g,p){makeToken(g,p,'essaimTok',2)},
  loup(g,p){g.pl[1-p].hp-=1;log(g,`Le Loup de cendre inflige 1 dégât à ${g.pl[1-p].name}.`)},
  ondine(g,p){draw(g,p)},
  pretresse(g,p){heal(g,p,3);log(g,`${g.pl[p].name} récupère 3 PV.`)},
@@ -294,6 +308,7 @@ const CRI={
  phenix(g,p){g.pl[1-p].hp-=2;log(g,`Le Phénix brûle ${g.pl[1-p].name} (−2 PV).`)}
 };
 const SPELL={
+ appel(g,p){makeToken(g,p,'loupTok',2)},
  trait(g,p,t){if(t.k==='p')g.pl[t.p].hp-=3;else{const[q,d]=findC(g,t.u);hurt(g,q,d,3)}},
  reflux(g,p,t){const[q,d]=findC(g,t.u);removeC(g,q,d,'hand')},
  souffle(g,p,t){const[q,d]=findC(g,t.u);hurt(g,q,d,1);d.frozen=true},
@@ -302,6 +317,7 @@ const SPELL={
  offrande(g,p){const b=g.pl[1-p].board;if(b.length){const d=b.reduce((m,x)=>atkOf(g,1-p,x)>atkOf(g,1-p,m)?x:m);log(g,`${D(d.id).n} est détruite par l'Offrande.`);removeC(g,1-p,d,'grave')}draw(g,p)}
 };
 const START={
+ nid(g,p){makeToken(g,p,'salamTok',1)},
  sanctuaire(g,p){heal(g,p,2);log(g,`Sanctuaire : ${g.pl[p].name} +2 PV.`)},
  druide(g,p){for(const c of g.pl[p].board)c.hp=Math.min(c.max,c.hp+1);log(g,'Druide des racines : tes créatures récupèrent 1 PV.')},
  braise(g,p,c){if(c&&c.atk<5){c.atk++;log(g,'Cœur de braise gagne +1 ATK.')}},
@@ -340,7 +356,7 @@ function targetsFor(g,p,d){if(d.t==='enchant'){const E=g.pl[p].ench;return E.len
  if(!k)return[null];if(k==='ownC')return me;if(k==='enemyC')return en;if(k==='anyC')return[...en,...me];return[{k:'p',p:o},...en,...me]}
 function whyNot(g,p,i){const P=g.pl[p],d=D(P.hand[i]);
  if(g.over!=null)return'Partie terminée';if(g.turn!==p)return'Ce n\'est pas ton tour';if(d.c>P.en)return'Pas assez d\'énergie';
- if((d.t==='creature'||d.t==='artefact')&&slots(P)>=5)return'Plus de place sur le terrain (5 zones)';
+ if((d.t==='creature'||d.t==='artefact')&&slots(P)>=MAXZ)return`Plus de place sur le terrain (${MAXZ} zones)`;
  if(d.t==='piege'&&P.trap)return'Ta zone Piège est occupée tant que ton piège n\'est pas activé';
  if(!targetsFor(g,p,d).length)return needT(d)==='ownC'?'Il te faut une créature':'Aucune cible possible';return''}
 function playable(g,p,i){return whyNot(g,p,i)?[]:targetsFor(g,p,D(g.pl[p].hand[i]))}
@@ -393,6 +409,7 @@ function fuse(g,p,f){const m=fuseMats(g,p,f),P=g.pl[p];P.en-=D(f).c;P.fusion.spl
 
 // ===== Effets à activer =====
 const ABIL={
+ sculpteur:{c:2,why:(g,p)=>slots(g.pl[p])<MAXZ?'':'Plus de place sur le terrain.',run(g,p){makeToken(g,p,'rempartTok',1)}},
  chaman:{c:1,why:(g,p)=>maxEn(g.pl[p])>=4?'':'Il te faut au moins 4 cartes en énergie.',run(g,p){draw(g,p);log(g,`${g.pl[p].name} active le Chaman : pioche 1 carte.`)}},
  forge:{c:2,tg:'ownC',run(g,p,t){const[,c]=findC(g,t.u);c.atk++;log(g,`Forge des éclats : ${D(c.id).n} gagne +1 ATK.`)}},
  puits:{c:0,tg:'ink',why:(g,p)=>maxEn(g.pl[p])>=4?'':'Il te faut au moins 4 cartes en énergie.',run(g,p,t){const P=g.pl[p],id=P.ink.splice(t.i,1)[0];if(P.hand.length<10)P.hand.push(id);else P.grave.push(id);P.en=Math.min(P.en,maxEn(P));log(g,`${P.name} reprend une carte de sa zone Énergie.`)}},
@@ -506,12 +523,14 @@ function textHTML(d,c,p){const kw=c?c.kw:(d.kw||{}),arm=c?c.arm:(kw.armure||0),k
   c&&c.sick&&p===G.turn?'Mal d\'invocation : elle vient d\'arriver et attaquera au prochain tour.':'',c&&(c.frozen||c.noAtk&&p===G.turn)?'Gelée : ne peut ni attaquer ni bloquer pour le moment.':'',
   c&&c.done?'Engagée : elle a attaqué. Jusqu\'à son prochain tour, elle ne peut pas bloquer et ne peut pas être attaquée.':''].filter(Boolean);
  h+=ex.map(x=>`<p class="fl">${x}</p>`).join('');
+ if(d.token)h+='<p class="fl">Jeton : créé par un effet, il disparaît s\'il quitte le terrain.</p>';
  return h||'<p class="fl">Pas d\'effet spécial.</p>'}
 function cardHTML(d,o={}){const c=o.c,p=o.p,cr=d.t==='creature'||d.t==='fusion';
- let ty=TY[d.t];if(o.big)ty+=' · '+els(d).map(e=>EL[e][0]).join(' / ');
+ let ty=d.token?'Jeton':TY[d.t];if(o.big)ty+=' · '+els(d).map(e=>EL[e][0]).join(' / ');
  else if(c){const t=Object.keys(c.kw).filter(k=>c.kw[k]&&k!=='armure').map(k=>KW[k]);if(c.arm)t.push('Armure '+c.arm);ty=t.length?t.join(' · '):els(d).map(e=>EL[e][0]).join(' / ')}
+ if(d.token&&!o.big)ty='Jeton';
  const st=cr?`<b class="at">${c?atkOf(G,p,c):d.a}</b><b class="hp ${c&&c.hp<c.max?'hurt':''}">${c?c.hp:d.h}</b>`:'';
- return`<div class="cf ${o.cls||''}" ${o.attrs||''} style="${sty(d)}${o.fs?';font-size:'+o.fs:''}"><div class="in"><div class="nb">${d.n}</div><div class="art img a-${d.id}"><span class="dots">${els(d).map(e=>`<i style="background:${EL[e][1]}"></i>`).join('')}</span></div><div class="ty">${ty}</div><div class="tx">${o.big?textHTML(d,c,p):''}</div><div class="foot"></div></div><span class="cost">${d.c}</span>${st}${c&&c.eq.length?`<i class="eqd">+${c.eq.length} éq.</i>`:''}</div>`}
+ return`<div class="cf ${o.cls||''}" ${o.attrs||''} style="${sty(d)}${o.fs?';font-size:'+o.fs:''}"><div class="in"><div class="nb">${d.n}</div><div class="art img a-${d.id}"><span class="dots">${els(d).map(e=>`<i style="background:${EL[e][1]}"></i>`).join('')}</span></div><div class="ty">${ty}</div><div class="tx">${o.big?textHTML(d,c,p):''}</div><div class="foot"></div></div>${d.token?'':`<span class="cost">${d.c}</span>`}${st}${c&&c.eq.length?`<i class="eqd">+${c.eq.length} éq.</i>`:''}</div>`}
 
 // ===== rendu =====
 const isT=(k,v)=>mode&&mode.targets.some(t=>t&&(k==='p'?t.k==='p'&&t.p===v:t.k==='c'&&t.u===v));
@@ -527,7 +546,7 @@ function crHTML(p,c){const ready=p===0&&myTurn()&&atkTargets(G,0,c).length,fro=c
  const cls=[ready?'ready':(p===0&&canAb('c'+c.u)?'can':''),c.sick&&p===G.turn?'sick':'',fro?'frozen':(c.done?'tapped':''),isT('c',c.u)?'tgt':'',seen.has(c.u)?'':'new'].join(' ');
  return cardHTML(D(c.id),{c,p,cls,attrs:`data-u="${c.u}"`})}
 function boardHTML(p){const P=G.pl[p];let h=P.board.map(c=>crHTML(p,c)).join('')+P.arts.map((a,i)=>cardHTML(D(a.id),{attrs:`data-art="${p}:${i}"`,cls:(seen.has('a'+a.u)?'':'new')+(p===0&&canAb('a'+a.u)?' can':'')})).join('');
- for(let i=slots(P);i<5;i++)h+=`<div class="slot">${p===0&&i===slots(P)?'Terrain':''}</div>`;return h}
+ for(let i=slots(P);i<MAXZ;i++)h+=`<div class="slot">${p===0&&i===slots(P)?'Terrain':''}</div>`;return h}
 function supHTML(p){const P=G.pl[p];let h=`<div class="zone en ${P.ink.length?'full':''}" id="en${p}" data-z="${p}"><span class="lb">Énergie</span>${P.ink.length?`<div class="pile">${P.ink.slice(-4).map((_,i)=>`<div class="cb" style="transform:translate(${i*2}px,${-i*2}px)"></div>`).join('')}</div><div class="enc">${P.en}/${maxEn(P)}<small>dispo</small></div>`:'<span class="vide">vide</span>'}</div>`;
  for(let i=0;i<2;i++){const id=P.ench[i];h+=id?`<div class="zone ec full ${isE(p,i)?'tgt':''} ${p===0&&canAb('e'+i)?'can':''}" data-s="${p}:e:${i}"><span class="lb">Enchant.</span><div class="mini" style="${sty(D(id))}">${D(id).n}</div></div>`:`<div class="zone ec"><span class="lb">Enchant.</span><span class="vide">vide</span></div>`}
  h+=P.trap?`<div class="zone tr full" data-s="${p}:t"><span class="lb">Piège</span><div class="cb trap"></div></div>`:`<div class="zone tr"><span class="lb">Piège</span><span class="vide">vide</span></div>`;return h}
