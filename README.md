@@ -9,24 +9,25 @@ Le jeu s'installe sur l'écran d'accueil du téléphone comme une appli (PWA) et
 |---|---|
 | `src/engine.js` | Le moteur : règles, cartes et bots (sans affichage). |
 | `src/ui.html` | L'interface du jeu. La ligne `/*ENGINE*/` est remplacée par le moteur au moment du build. |
-| `public/` | **Le site prêt à mettre en ligne** : `index.html` (jeu complet), `manifest.webmanifest`, `sw.js` (hors connexion), `icons/`. |
-| `build.mjs` | Reconstruit `public/index.html` à partir de `src/`. |
-| `netlify.toml`, `public/_headers` | Réglages pour Netlify et Cloudflare Pages. |
+| `docs/` | **Le site prêt à mettre en ligne** : `index.html` (jeu complet), `manifest.webmanifest`, `sw.js` (hors connexion), `icons/`. |
+| `build.mjs` | Reconstruit `docs/index.html` à partir de `src/`. |
+| `netlify.toml`, `docs/_headers` | Réglages pour Netlify et Cloudflare Pages. |
 
 ## Mettre à jour le jeu
 
 1. Modifier `src/engine.js` ou `src/ui.html`.
 2. Lancer `node build.mjs` (il faut Node.js 18 ou plus).
-3. Committer `src/` **et** `public/`. L'hébergeur publie le dossier `public/` tel quel, sans étape de build.
+3. Committer `src/` **et** `docs/`. L'hébergeur publie le dossier `docs/` tel quel, sans étape de build.
 
-Le build change aussi la version du cache dans `public/sw.js`, ce qui fait que les téléphones récupèrent la nouvelle version.
+Le build change aussi la version du cache dans `docs/sw.js`, ce qui fait que les téléphones récupèrent la nouvelle version.
 
-## Héberger
+## Héberger (GitHub Pages)
 
-Le dépôt est privé, donc on passe par **Netlify** ou **Cloudflare Pages** (GitHub Pages demande un dépôt public ou un abonnement payant).
+Le dépôt est public, le site est publié par GitHub Pages depuis le dossier `docs/` :
+Settings → Pages → Source « Deploy from a branch » → branche `main`, dossier `/docs` → Save.
+Adresse : https://blakpsykozz27.github.io/Jeu-de-carte-/
 
-- Dossier à publier : `public`
-- Commande de build : aucune (laisser vide)
+Le dossier `docs/` marche aussi tel quel sur Netlify ou Cloudflare Pages (dossier à publier : `docs`, sans build).
 
 ## Installer sur le téléphone
 

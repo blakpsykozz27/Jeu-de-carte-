@@ -1,4 +1,4 @@
-// Construit public/index.html à partir de src/ui.html + src/engine.js,
+// Construit docs/index.html à partir de src/ui.html + src/engine.js,
 // ajoute ce qu'il faut pour l'installation sur téléphone (PWA),
 // et donne une nouvelle version au cache du service worker.
 // Usage : node build.mjs
@@ -24,9 +24,9 @@ if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWo
 let html = ui.replace('/*ENGINE*/', () => engine);
 html = html.replace('</head>', head + '</head>');
 html = html.replace(/<\/body>(?![\s\S]*<\/body>)/, register + '</body>');
-writeFileSync('public/index.html', html);
+writeFileSync('docs/index.html', html);
 
 const version = createHash('sha256').update(html).digest('hex').slice(0, 10);
-const sw = readFileSync('public/sw.js', 'utf8').replace(/const VERSION = '[^']*';/, `const VERSION = '${version}';`);
-writeFileSync('public/sw.js', sw);
-console.log(`public/index.html construit (${html.length} octets), version du cache ${version}`);
+const sw = readFileSync('docs/sw.js', 'utf8').replace(/const VERSION = '[^']*';/, `const VERSION = '${version}';`);
+writeFileSync('docs/sw.js', sw);
+console.log(`docs/index.html construit (${html.length} octets), version du cache ${version}`);
