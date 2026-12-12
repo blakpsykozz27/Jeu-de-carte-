@@ -105,6 +105,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .endb:disabled{color:#c9bfd8;background:radial-gradient(circle at 50% 30%,#5a4d6e,#2c2140);box-shadow:0 0 0 3px #0b0a0e,0 0 0 5px #6b4fa055}
 .endb:disabled::after{content:"";position:absolute;width:66px;height:66px;border-radius:50%;border:3px solid transparent;border-top-color:#b78cf0;animation:spin 1s linear infinite}
 .endb{position:relative}
+.pauseb{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;color:#f3eee6;background:#0b0a0ecc;box-shadow:0 0 0 1px #ffffff30,0 2px 6px #000a}.pauseb svg{width:20px;height:20px}
+.pmenu{display:grid;gap:10px;margin-top:6px}.pmenu .btn{width:100%;min-height:50px;font-size:16px}
 .allb{line-height:1.1;font-size:12px;min-height:46px;padding:0 10px;border-radius:14px}
 .btn{min-height:44px;padding:0 14px;border-radius:12px;font-weight:800;background:var(--gold);color:#2a1a00;box-shadow:0 3px 0 #9b7a26;font-size:14px;white-space:nowrap}
 .btn:disabled{background:#4a4058;color:#9a90a8;box-shadow:none}
@@ -243,7 +245,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 <body>
 <div id="app">
  <div class="side opp" id="sideOpp"><header class="hud" id="oppBar"></header><div class="sup" id="oppSup"></div><div class="board" id="oppBoard"></div></div>
- <div class="mid"><div id="log"></div><div id="midBtn"></div></div>
+ <div class="mid"><button class="pauseb" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg></button><div id="log"></div><div id="midBtn"></div></div>
  <div class="side me" id="sideMe"><div class="board" id="myBoard"></div><div class="sup" id="mySup"></div><div class="hud" id="myBar"></div></div>
  <div class="hand" id="hand"></div>
 </div>
@@ -1065,7 +1067,9 @@ $('cmdList').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cmdSe
 $('go').onclick=()=>{pickUI();$('menu').classList.add('hidden');$('pick').classList.remove('hidden')};
 $('pickBack').onclick=()=>{$('pick').classList.add('hidden');$('menu').classList.remove('hidden')};
 $('pickGo').onclick=()=>{$('pick').classList.add('hidden');start()};
-function start(){handPrev=null;lastTurn=null;G=newGame(level,['Toi','Bot '+level],[cmdSel]);mode=null;busy=false;seen=new Set();$('menu').classList.add('hidden');closeSheet();render();if(G.turn===1)botTurn()}
+let gid=0,paused=false,stepping=0;
+const gate=async my=>{while(paused&&my===gid)await wait(120);return my===gid};
+function start(){gid++;paused=false;handPrev=null;lastTurn=null;G=newGame(level,['Toi','Bot '+level],[cmdSel]);mode=null;busy=false;seen=new Set();$('menu').classList.add('hidden');closeSheet();render();if(G.turn===1)botTurn()}
 
 // ===== dessin des cartes =====
 function textHTML(d,c,p){const kw=c?c.kw:(d.kw||{}),arm=c?c.arm:(kw.armure||0),ks=Object.keys(kw).filter(k=>kw[k]&&k!=='armure');
@@ -1142,7 +1146,7 @@ function render(){if(!G)return;fitBoard();
  $('log').innerHTML=`<div class="hint">${hint()}</div>${mode?'':`<div class="last">${G.log[G.log.length-1]||''}</div>`}`;
  $('midBtn').innerHTML=mode?'<button class="btn ghost sm" id="cancelBtn">Annuler</button>':
   (myTurn()&&attackers().length?'<button class="btn red sm allb" id="allBtn">Tout<br>attaquer</button>':'')+`<button class="endb ${myTurn()&&hint().startsWith('Plus rien')?'go':''}" id="endBtn" ${myTurn()?'':'disabled'}>${G.turn===0?'Fin du<br>tour':'Bot'}</button>`;
- if(G.over!=null)setTimeout(endScreen,900)}
+ if(G.over!=null){const my=gid;setTimeout(()=>{if(my===gid&&G)endScreen()},900)}}
 
 // ===== effets visuels =====
 const R=sel=>{const e=document.querySelector(sel);return e?e.getBoundingClientRect():null};
@@ -1197,26 +1201,33 @@ addEventListener('pointerup',endLp);addEventListener('pointercancel',endLp);addE
 
 // ===== feuilles =====
 function openSheet(h){$('sheet').innerHTML=h;$('sheetWrap').classList.remove('hidden')}
-function closeSheet(){$('sheetWrap').classList.add('hidden')}
+function closeSheet(){$('sheetWrap').classList.add('hidden');paused=false}
 const bigC=(d,c,p)=>`<div class="big">${cardHTML(d,{c,p,big:true})}</div>`;
 function abilRow(k){if(!abilId(G,0,k))return'';const w=G.turn===0&&!busy?abilWhy(G,0,k):'Seulement pendant ton tour.';return`${w?`<div class="why">Activer : ${w}</div>`:''}<button class="btn" style="width:100%;margin-top:12px;background:#b78cf0;box-shadow:0 3px 0 #6a4f93" data-a="abil" data-k="${k}" ${w?'disabled':''}>Activer l'effet</button>`}
 const btns=(main,label,ok,attrs,why,more='')=>`${why?`<div class="why">${why}</div>`:''}<div class="row"><button class="btn ghost" data-a="close">Fermer</button>${more}${main?`<button class="btn" data-a="${main}" ${attrs} ${ok?'':'disabled'}>${label}</button>`:''}</div>`;
 function resolvePending(v){if(pending){const r=pending;pending=null;r(v)}}
 $('sheetWrap').onclick=async e=>{if(e.target===$('sheetWrap')){if(!pending)closeSheet();return}const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;closeSheet();
+ if(a==='pResume')return;
+ if(a==='pRestart'||a==='pQuit'||a==='pCmd'){paused=true;openSheet(`<h3>${a==='pRestart'?'Recommencer la partie ?':a==='pCmd'?'Changer de commandant ?':'Quitter la partie ?'}</h3><div style="color:#d5cbe3;font-size:14px">La partie en cours sera perdue.</div><div class="row"><button class="btn ghost" data-a="pause">Retour</button><button class="btn red" data-a="${a}Y">${a==='pRestart'?'Recommencer':a==='pCmd'?'Changer':'Quitter'}</button></div>`);return}
+ if(a==='pause'){openPause();return}
+ if(a==='pRestartY'||a==='pQuitY'||a==='pCmdY'){paused=true;const my=gid;while(stepping&&my===gid)await wait(100);gid++;paused=false;busy=false;mode=null;if(a==='pRestartY')start();else{G=null;if(a==='pCmdY'){pickUI();$('pick').classList.remove('hidden')}else $('menu').classList.remove('hidden')}return}
+ stepping++;try{
  if(a==='blk')return resolvePending(+b.dataset.u);if(a==='noblk')return resolvePending(null);
  if(a==='trapY')return resolvePending(true);if(a==='trapN')return resolvePending(false);
  if(a==='close')return;
  if(a==='play'){const i=+b.dataset.i,ts=playable(G,0,i);if(ts.length===1&&ts[0]===null){await fx(()=>play(G,0,i,null))}else{const d=D(G.pl[0].hand[i]);mode={i,targets:ts,msg:d.t==='enchant'?'Zones pleines : touche l\'enchantement à sacrifier.':'Touche la cible de '+d.n+'.'};render()}}
  if(a==='ink'){busy=true;await animInk(0,+b.dataset.i);busy=false;render()}
  if(a==='atkT'){const t=b.dataset.k==='p'?{k:'p',p:1}:{k:'c',u:+b.dataset.t};busy=true;render();await doAttack(0,+b.dataset.u,t);busy=false;render()}
- if(a==='all'){busy=true;render();let x;while(G.over==null&&(x=nextAllAttack(G,0)))await doAttack(0,x.u,x.t);busy=false;render()}
+ if(a==='all'){busy=true;render();let x;const my=gid;while(my===gid&&G.over==null&&(x=nextAllAttack(G,0)))await doAttack(0,x.u,x.t);busy=false;render()}
  if(a==='fuse'){busy=true;await animFuse(0,b.dataset.f);await showcase(cardHTML(D(b.dataset.f),{big:true}),'Fusion !');await fx(()=>fuse(G,0,b.dataset.f));busy=false;render()}
  if(a==='abil'){const k=b.dataset.k,T=abilTargets(G,0,k),id=abilId(G,0,k);if(T.length===1&&T[0]===null){await fx(()=>activate(G,0,k,null))}
   else openSheet(`<h3>${D(id).n} : choisis</h3><div style="color:#d5cbe3;font-size:13.5px">${D(id).tx}</div><div class="opts">${T.map(t=>{const cid=t.k==='c'?findC(G,t.u)[1].id:G.pl[0].ink[t.i];return`<button class="opt" data-a="abilT" data-k="${k}" data-t='${JSON.stringify(t)}'><span class="ico c" style="${sty(D(cid))}"></span><div><b>${D(cid).n}</b><span>${t.k==='c'?`Ta créature (${atkOf(G,0,findC(G,t.u)[1])}/${findC(G,t.u)[1].hp})`:'Carte de ta zone Énergie'}</span></div></button>`}).join('')}</div>${btns()}`)}
  if(a==='wake'){busy=true;await showcase(cardHTML(D(G.pl[0].cmd.id),{big:true}),'Ton commandant s\'éveille !');busy=false;await fx(()=>wake(G,0))}
  if(a==='abilT'){const t=JSON.parse(b.dataset.t);await fx(()=>activate(G,0,b.dataset.k,t))}
  if(a==='menu')$('menu').classList.remove('hidden');
- if(a==='again')start()};
+ if(a==='again')start()}finally{stepping--}};
+function openPause(){if(!G)return;paused=true;const me=D(G.pl[0].cmd.id).n.split(',')[0],op=D(G.pl[1].cmd.id).n.split(',')[0];
+ openSheet(`<h3>Pause</h3><div style="color:#d5cbe3;font-size:14px;margin-bottom:12px">${me} contre ${op} · niveau ${G.level} · tour ${G.turnNo}</div><div class="pmenu"><button class="btn" data-a="pResume">Reprendre</button><button class="btn ghost" data-a="pRestart">Recommencer</button><button class="btn ghost" data-a="pCmd">Changer de commandant</button><button class="btn ghost" data-a="pQuit">Quitter vers le menu</button></div>`)}
 
 function openAttack(c){const T=atkTargets(G,0,c),n=atkOf(G,0,c);let h=`<h3>Attaquer avec ${D(c.id).n}</h3><div style="color:#d5cbe3;font-size:13.5px">Choisis ce que tu attaques.</div><div class="opts">`;
  for(const t of T){if(t.k==='p'){const B=blockersFor(G,1,c);h+=`<button class="opt" data-a="atkT" data-u="${c.u}" data-k="p"><span class="ico">B</span><div><b>Le bot : −${n} PV</b><span>${B.length?`Il peut bloquer avec ${B.length} créature${pl(B.length)}.`:'Il ne peut pas bloquer.'}</span></div></button>`}
@@ -1236,7 +1247,7 @@ async function doAttack(p,u,t){const o=1-p;let alive=false;if(p===1){const c=fin
  await lunge(`[data-u="${u}"]`,blk!=null?`[data-u="${blk}"]`:t.k==='p'?'#av'+o:`[data-u="${t.u}"]`);
  await fx(()=>resolveAttack(G,p,u,t,blk),380)}
 
-$('app').onclick=async e=>{if(swallow){swallow=false;return}if(!G)return;const el=e.target.closest('[data-u],[data-h],[data-pl],[data-s],[data-art],[data-z],#endBtn,#allBtn,#fuseBtn,#cancelBtn,#log,[data-cmd],[data-vap],[data-chg],[data-gv]');if(!el)return;
+$('app').onclick=async e=>{if(swallow){swallow=false;return}if(!G)return;if(e.target.closest('#pauseBtn')){openPause();return}const el=e.target.closest('[data-u],[data-h],[data-pl],[data-s],[data-art],[data-z],#endBtn,#allBtn,#fuseBtn,#cancelBtn,#log,[data-cmd],[data-vap],[data-chg],[data-gv]');if(!el)return;
  if(mode){let t=null;if(el.dataset.u&&isT('c',+el.dataset.u))t={k:'c',u:+el.dataset.u};else if(el.dataset.pl&&isT('p',+el.dataset.pl))t={k:'p',p:+el.dataset.pl};
   else if(el.dataset.s){const q=el.dataset.s.split(':');if(q[0]==='0'&&q[1]==='e'&&isE(0,+q[2]))t={k:'e',i:+q[2]}}
   const m=mode;if(!t&&el.id!=='cancelBtn')return;mode=null;if(t)await fx(()=>play(G,0,m.i,t));else render();return}
@@ -1261,8 +1272,8 @@ $('app').onclick=async e=>{if(swallow){swallow=false;return}if(!G)return;const e
   openSheet(bigC(D(P.ench[+q[2]]))+(p===0?abilRow('e'+q[2]):'')+btns());return}
 };
 
-async function botTurn(){busy=true;render();let n=0;
- while(G.turn===1&&G.over==null&&n++<40){await wait(600);const a=choose(G,1);if(!a)break;
+async function botTurn(){busy=true;render();let n=0;const my=gid;
+ while(G&&G.turn===1&&G.over==null&&n++<40){await wait(600);if(!await gate(my))return;const a=choose(G,1);if(!a)break;stepping++;try{
   if(a.t==='ink')await animInk(1,a.i);
   else if(a.t==='play'){const d=D(G.pl[1].hand[a.i]);await showcase(d.t==='piege'?'<div class="cb"></div>':cardHTML(d,{big:true}),d.t==='piege'?'Le bot pose un piège face cachée':'Le bot joue');
    if(d.t==='ephemere')await maybeTrap('spell',`Le bot lance ${d.n}.`);else if(d.t==='creature'||d.id==='titan')await maybeTrap('summon',`Le bot invoque ${d.id==='titan'?'un Titan de magma':d.n}.`);
@@ -1270,8 +1281,8 @@ async function botTurn(){busy=true;render();let n=0;
   else if(a.t==='fuse'){await animFuse(1,a.f);await showcase(cardHTML(D(a.f),{big:true}),'Le bot fusionne');await maybeTrap('summon',`Le bot invoque ${D(a.f).n}.`);await fx(()=>act(G,1,a));trapAns=false}
   else if(a.t==='wake'){await showcase(cardHTML(D(G.pl[1].cmd.id),{big:true}),'Le commandant du bot s\'éveille !');await maybeTrap('summon',`Le bot éveille ${D(G.pl[1].cmd.id).n}.`);await fx(()=>act(G,1,a));trapAns=false}
   else if(a.t==='abil'){const id=abilId(G,1,a.k);await showcase(cardHTML(D(id),{big:true}),a.k==='cmd'?'Ordre du commandant':'Le bot active');await fx(()=>act(G,1,a))}
-  else await doAttack(1,a.u,a.tg)}
- if(G.over==null){await wait(400);endTurn(G)}busy=false;render()}
+  else await doAttack(1,a.u,a.tg)}finally{stepping--}}
+ if(my!==gid)return;if(G.over==null){await wait(400);if(!await gate(my))return;endTurn(G)}busy=false;render()}
 function endScreen(){if(!$('sheetWrap').classList.contains('hidden')&&$('sheet').querySelector('.end'))return;const win=G.over===0;
  openSheet(`<div class="end" style="text-align:center"><h2 style="color:${win?'var(--gold)':'var(--red)'}">${win?'Victoire !':'Défaite'}</h2><p style="color:var(--mute)">Niveau ${G.level} · ${G.turnNo} tours · tes PV : ${Math.max(0,G.pl[0].hp)}, PV du bot : ${Math.max(0,G.pl[1].hp)}</p><div class="row"><button class="btn ghost" data-a="menu">Menu</button><button class="btn" data-a="again">Rejouer</button></div></div>`)}
 }
