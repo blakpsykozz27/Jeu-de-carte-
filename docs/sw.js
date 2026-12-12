@@ -1,6 +1,6 @@
 // Service worker : permet de jouer hors connexion et d'installer l'appli.
 // VERSION est mise à jour automatiquement par build.mjs.
-const VERSION = '26c0454e8e';
+const VERSION = '88ca723d89';
 const CACHE = 'eclats-' + VERSION;
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon.png'];
 
