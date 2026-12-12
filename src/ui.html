@@ -18,21 +18,54 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%;margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
-#app{height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:radial-gradient(120% 60% at 50% 50%,var(--felt2),var(--bg) 75%)}
-.bar{display:flex;align-items:center;gap:8px;padding:4px 10px;min-height:46px}
-.av{display:flex;align-items:center;gap:7px;padding:3px 10px 3px 3px;border-radius:999px;background:#0006;border:2px solid transparent;transition:border-color .2s}
-.av .pic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:800 14px Cinzel,serif;background:linear-gradient(145deg,#6b4fa0,#2c2140)}
-.me .av .pic{background:linear-gradient(145deg,#d7863b,#7a2f1d)}
-.hpv{font-weight:800;font-size:21px;line-height:1}.hpv small{font-size:11px;color:var(--mute);font-weight:600;margin-left:2px}
-.hpv.low{color:var(--red)}
-.meta{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:11.5px;color:var(--mute);text-align:right}
-.cmdz{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:3px 9px;min-height:38px;border-radius:10px;border:2px solid #0b0a0e;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 0 0 1px #ffffff30;max-width:30vw;text-align:left;transition:rotate .25s,filter .25s}.cmdz b{font:800 12px Cinzel,serif;text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.cmdz small{font-size:10px;color:#fff;opacity:.9;white-space:nowrap}.cmdz.eng{filter:brightness(.6) saturate(.6);rotate:-6deg}.cmdz.can{box-shadow:0 0 0 2px #b78cf0,0 0 12px #b78cf0}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);position:relative;isolation:isolate;
+ background:radial-gradient(90% 38% at 50% 0%,color-mix(in srgb,var(--oc,#6b4fa0) 30%,transparent),transparent 70%),radial-gradient(90% 38% at 50% 100%,color-mix(in srgb,var(--mc,#d7863b) 30%,transparent),transparent 70%),radial-gradient(120% 60% at 50% 50%,#2a2236,#0f0c14 80%)}
+/* texture de la table : fines lignes de runes, très discrètes */
+#app::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.5;background:repeating-linear-gradient(60deg,#ffffff05 0 1px,transparent 1px 26px),repeating-linear-gradient(-60deg,#ffffff05 0 1px,transparent 1px 26px)}
+.side{display:flex;flex-direction:column;position:relative;border-radius:18px;margin:0 4px;transition:box-shadow .4s,background .4s}
+.side.turn{background:linear-gradient(180deg,#ffffff07,#ffffff02);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sc) 45%,transparent),inset 0 0 22px color-mix(in srgb,var(--sc) 22%,transparent)}
+.side.opp{--sc:var(--oc,#6b4fa0)}.side.me{--sc:var(--mc,#d7863b)}
+/* bandeau joueur : portrait, PV, commandant en carte, ressources, piles */
+.hud{display:flex;align-items:center;gap:8px;padding:4px 10px;height:var(--hh);flex:none}
+#app{--hh:100px;--ck:.7;--hk:1.1}
+.av{position:relative;flex:none;width:66px;height:74px;display:flex;flex-direction:column;align-items:center;border-radius:14px;transition:filter .2s}
+.av .por{width:62px;height:62px;border-radius:50%;background:#2c2140 center 22%/cover no-repeat;box-shadow:0 0 0 2.5px #0b0a0e,0 0 0 4px var(--sc),0 4px 10px #000a;transition:box-shadow .3s}
+.av.act .por{box-shadow:0 0 0 2.5px #0b0a0e,0 0 0 4px var(--sc),0 0 16px var(--sc)}
+.av .hpg{position:absolute;bottom:2px;left:50%;translate:-50% 0;min-width:34px;height:22px;padding:0 6px;border-radius:11px;display:grid;place-items:center;font:800 15px/1 Inter;color:#fff;background:linear-gradient(180deg,#e2574a,#8e1f17);box-shadow:0 0 0 2px #0b0a0e,0 2px 4px #000a}
+.av .hpg.low{background:linear-gradient(180deg,#ff3b2f,#5a0b06);animation:beat 1s infinite}
+.av .who{position:absolute;top:-1px;left:50%;translate:-50% 0;white-space:nowrap;font:700 9px/1 Inter;color:#fff;background:#0b0a0ecc;padding:2px 5px;border-radius:6px;display:none}
+.av.tgt{border-radius:50%}.av.tgt .por{animation:pulse 1s infinite alternate}
+@keyframes beat{50%{scale:1.1}}
+.cmdc{position:relative;flex:none;width:calc(93.6px * var(--ck) + 4px);height:calc(130px * var(--ck) + 4px);border-radius:8px;transition:rotate .3s,filter .3s}
+.cmdc .cs{position:absolute;inset:0}
+.cmdc .cf{position:absolute;left:50%;top:50%;font-size:13px;translate:-50% -50%;scale:var(--ck);box-shadow:0 .3em .6em #000a}
+.cmdc .tag{position:absolute;left:50%;top:-4px;translate:-50% 0;z-index:5;white-space:nowrap;font:800 9px/1 Inter;padding:2px 5px;border-radius:6px;background:#0b0a0ee6;color:#f3e6c8;box-shadow:0 0 0 1px #ffffff30}
+.cmdc.eng .cs{rotate:90deg;scale:.74;filter:brightness(.65) saturate(.7)}
+.cmdc.out .cf,.cmdc.rest .cf{filter:grayscale(.75) brightness(.55)}
+.cmdc.can .cf{box-shadow:0 0 0 .2em #c88cff,0 0 1.2em #c88cff;animation:glow 1.4s infinite alternate}
+.cmdc.wk .cf{box-shadow:0 0 0 .2em var(--gold),0 0 1.4em var(--gold)}
+@keyframes glow{to{box-shadow:0 0 0 .3em #e0c4ff,0 0 2em #c88cff}}
+.opp .cmdc .tag{top:auto;bottom:-4px}
+.zone.en .pile{margin-top:5px}
+.res{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.hud .sp{flex:1}
+.piles{display:flex;gap:6px;flex:none}
+.pl{position:relative;width:34px;height:46px;flex:none}
+.pl .cb{position:absolute;inset:0;font-size:4.6px;box-shadow:.12em .12em 0 #0b0a0e,.24em .24em 0 #0b0a0e99}
+.pl .gvc{position:absolute;inset:0;border-radius:5px;background:#0b0a0e;box-shadow:inset 0 0 0 1.5px #ffffff25;display:grid;place-items:center}
+.pl .gvc svg{width:18px;height:18px;opacity:.55}
+.pl b{position:absolute;bottom:-4px;right:-4px;min-width:20px;height:18px;padding:0 4px;border-radius:9px;display:grid;place-items:center;font:800 11px/1 Inter;background:#f3eee6;color:#1b1424;box-shadow:0 0 0 1.5px #0b0a0e}
+.pl i{position:absolute;top:-5px;left:50%;translate:-50% 0;font:700 8px/1 Inter;font-style:normal;color:var(--mute);white-space:nowrap;display:none}
+/* main adverse : dos de cartes en éventail */
+.oh{position:relative;height:40px;width:86px;flex:none}
+.oh .cb{position:absolute;bottom:0;left:50%;font-size:3.2px;transform-origin:50% 140%}
+.oh b{position:absolute;top:-4px;left:50%;translate:-50% 0;font:800 11px/1 Inter;background:#0b0a0ee6;padding:2px 5px;border-radius:7px;z-index:3}
 .vapz{display:flex;align-items:center;gap:3px;padding:3px 8px;min-height:34px;border-radius:999px;background:linear-gradient(135deg,#2f7de1,#e24a2b);border:2px solid #0b0a0e;font-weight:800;font-size:14px}.vapz.chg{background:linear-gradient(135deg,#3fae8c,#e2c02b)}.vapz svg{width:18px;height:18px}
 .fuse{padding:6px 10px;border-radius:10px;background:#3b2a55;font-weight:700;font-size:12.5px;border:1px solid #6a4f93;min-height:38px}
 .fuse.ready{background:linear-gradient(135deg,#7b3fc4,#c0483a);border-color:var(--gold);box-shadow:0 0 12px #c0483a88}
 /* rangée de soutien : Énergie, 2 Enchantements, Piège */
-.sup{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:6px;padding:3px 10px;height:66px}
-.zone{position:relative;border-radius:9px;border:1.5px dashed #ffffff30;background:#00000038;display:flex;align-items:center;justify-content:center;overflow:visible;padding:14px 4px 4px}
+.sup{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:6px;padding:3px 10px;height:58px}
+.zone{position:relative;border-radius:9px;border:1.5px dashed #ffffff30;background:#00000038;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:13px 4px 3px}
 .zone>.lb{position:absolute;top:2px;left:6px;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
 .zone.en{border-color:#58a6ff77}.zone.en>.lb{color:#9fd0ff}
 .zone.ec{border-color:#c88cff77}.zone.ec>.lb{color:#d9b3ff}
@@ -40,31 +73,53 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .zone .vide{font-size:10px;color:#ffffff38}
 .zone.full{border-style:solid}
 .zone .mini{width:100%;height:100%;border-radius:6px;font:700 9.5px/1.1 Cinzel,serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px 4px;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 70%,#16121d),color-mix(in srgb,var(--c2) 50%,#16121d));border:1.5px solid var(--frame);text-shadow:0 1px 2px #000}
-.pile{position:relative;width:34px;height:44px;flex:none}
-.pile .cb{position:absolute;inset:0;font-size:4.4px}
+.pile{position:relative;width:24px;height:33px;flex:none}
+.pile .cb{position:absolute;inset:0;font-size:3.3px}
 .enc{margin-left:6px;font-weight:800;font-size:15px;line-height:1;color:#9fd0ff}.enc small{display:block;font-size:9px;color:var(--mute);font-weight:600}
-.zone .cb.trap{position:relative;width:32px;height:44px;font-size:4.4px}
+.zone .cb.trap{position:relative;width:24px;height:33px;font-size:3.3px}
 /* terrain */
-.board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:4px 8px;height:80px;flex:none;place-items:center}
-.slot{border-radius:9px;border:1.5px dashed #ffffff16;display:flex;align-items:center;justify-content:center;font-size:9px;color:#ffffff24}
+.board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:4px 8px;height:90px;flex:none;place-items:center}
+.slot{border-radius:9px;border:1px solid #ffffff12;background:radial-gradient(circle,#ffffff08,#0000);box-shadow:inset 0 0 8px #0006;display:flex;align-items:center;justify-content:center;font-size:9px;color:#ffffff24}
 /* terrain : carte dessinée en grand puis réduite, car Android impose 8px minimum aux textes */
 .board .bs{position:relative;width:100%;height:100%}
 .board .cf{font-size:13px;position:absolute;left:50%;top:50%;translate:-50% -50%;scale:var(--k,.5)}
 .board .cf .nb{font-size:8px;letter-spacing:-.04em}
 .board .cf .ty{font-size:8px}
+.hand .cf .ty,.cmdc .cf .ty{font-size:8px}.hand .cf .nb,.cmdc .cf .nb{font-size:8.2px}
 .board .cf .eqd,.board .cf::after{font-size:8.5px!important}
 .board .slot{width:100%;height:100%}
-.mid{display:flex;align-items:center;flex:1 1 auto;min-height:56px;max-height:120px;gap:6px;padding:4px 10px;border-block:1px solid #ffffff10;background:#0003}
-#log{flex:1;font-size:11.5px;color:var(--mute);line-height:1.25;overflow:hidden;display:flex;flex-direction:column;justify-content:center;text-align:left;cursor:pointer;max-height:100%}
+.mid{position:relative;display:flex;align-items:center;flex:1 1 auto;min-height:58px;gap:8px;padding:4px 10px}
+/* emblème au centre de la table (cercle de runes, propre au jeu) */
+.mid::before{content:"";position:absolute;left:50%;top:50%;width:min(62vw,250px);aspect-ratio:1;translate:-50% -50%;z-index:-1;pointer-events:none;opacity:.22;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23f0c75e'%3E%3Ccircle cx='50' cy='50' r='48' stroke-width='.6'/%3E%3Ccircle cx='50' cy='50' r='40' stroke-width='.4' stroke-dasharray='2 3'/%3E%3Ccircle cx='50' cy='50' r='22' stroke-width='.6'/%3E%3Cpath d='M50 4 L90 73 H10Z M50 96 L10 27 H90Z' stroke-width='.4'/%3E%3C/svg%3E") center/contain no-repeat;animation:spin 90s linear infinite}
+.mid::after{content:"";position:absolute;left:6%;right:6%;top:50%;height:1px;z-index:-1;background:linear-gradient(90deg,transparent,#f0c75e55,transparent)}
+@keyframes spin{to{rotate:360deg}}
+#log{flex:1;font-size:12px;color:var(--mute);line-height:1.25;overflow:hidden;display:flex;flex-direction:column;justify-content:center;text-align:left;cursor:pointer;max-height:100%;background:#0b0a0eb0;border:1px solid #ffffff1a;border-radius:12px;padding:6px 10px;min-height:46px;backdrop-filter:blur(3px)}
 #log .hint{color:var(--gold);font-weight:700}
-#log .last{color:var(--ink)}
+#log .last{color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#midBtn{display:flex;gap:6px;align-items:center}
+.endb{width:66px;height:66px;border-radius:50%;flex:none;display:grid;place-items:center;text-align:center;font:800 11.5px/1.1 Inter;color:#2a1a00;background:radial-gradient(circle at 50% 30%,#ffe9a8,#f0c75e 45%,#b8892a);box-shadow:0 0 0 3px #0b0a0e,0 0 0 5px #f0c75e66,0 4px 10px #000c;transition:transform .15s,filter .2s}
+.endb:active{transform:scale(.94)}
+.endb.go{animation:endp 1.2s infinite}
+@keyframes endp{50%{box-shadow:0 0 0 3px #0b0a0e,0 0 0 7px #f0c75eaa,0 0 22px #f0c75e}}
+.endb:disabled{color:#c9bfd8;background:radial-gradient(circle at 50% 30%,#5a4d6e,#2c2140);box-shadow:0 0 0 3px #0b0a0e,0 0 0 5px #6b4fa055}
+.endb:disabled::after{content:"";position:absolute;width:66px;height:66px;border-radius:50%;border:3px solid transparent;border-top-color:#b78cf0;animation:spin 1s linear infinite}
+.endb{position:relative}
+.allb{line-height:1.1;font-size:12px;min-height:46px;padding:0 10px;border-radius:14px}
 .btn{min-height:44px;padding:0 14px;border-radius:12px;font-weight:800;background:var(--gold);color:#2a1a00;box-shadow:0 3px 0 #9b7a26;font-size:14px;white-space:nowrap}
 .btn:disabled{background:#4a4058;color:#9a90a8;box-shadow:none}
 .btn.ghost{background:#ffffff14;color:var(--ink);box-shadow:none;border:1px solid #ffffff22}
 .btn.red{background:#d9493a;color:#fff;box-shadow:0 3px 0 #8a2a20}
 .btn.sm{min-height:42px;padding:0 10px;font-size:13px}
-.hand{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;padding:8px 12px 10px;height:148px;flex:none;scroll-snap-type:x proximity;align-items:flex-start}
-.hand .cf{font-size:12.4px;scroll-snap-align:start}
+/* main en éventail : cartes dessinées à 13px puis réduites (règle des 8px d'Android) */
+.hand{position:relative;height:190px;flex:none;overflow:visible;z-index:5}
+.hand .cf{position:absolute;left:0;bottom:12px;font-size:13px;transform-origin:50% 100%;
+ transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(var(--hk));transition:transform .22s ease-out,box-shadow .2s,filter .2s,translate .3s;z-index:var(--z)}
+.hand .cf.press,.hand .cf.sel{transform:translate(var(--x),calc(var(--y) - 30px)) rotate(0deg) scale(calc(var(--hk) * 1.1));z-index:40}
+.hand .cf.dr{animation:draw .55s cubic-bezier(.2,.8,.3,1) backwards}
+@keyframes draw{from{translate:160px -90px;opacity:0}}
+@media (prefers-reduced-motion:reduce){.hand .cf.dr{animation:none}.mid::before{animation:none}}
+.hand .empty{position:absolute;inset:0;display:grid;place-items:center}
 .empty{color:var(--mute);font-size:13px;align-self:center;padding:0 8px}
 /* ===== cadre de carte (modèle de Flow) : cadre noir ; à gauche le coût puis les éléments ;
    au milieu le type et le sous-type ; dessous le texte ; ATK et PV en bas à droite. Tout en em. ===== */
@@ -171,20 +226,19 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .flash{position:fixed;inset:0;z-index:23;pointer-events:none;background:radial-gradient(circle at 50% 45%,#fff 0,#ffe7a8 18%,#c88cff55 40%,transparent 65%)}
 .fly{position:fixed;z-index:24;pointer-events:none;margin:0}
 .num{position:fixed;z-index:26;pointer-events:none;font:800 22px Inter;text-shadow:0 2px 3px #000,0 0 8px #000;transform:translate(-50%,-50%)}
+#banner{position:fixed;left:0;right:0;top:46%;z-index:21;pointer-events:none;display:grid;place-items:center;opacity:0}
+#banner span{font:800 26px/1 Cinzel,serif;letter-spacing:.06em;color:#fff;padding:12px 40px;background:linear-gradient(90deg,transparent,var(--bc,#d7863b) 20%,var(--bc,#d7863b) 80%,transparent);text-shadow:0 2px 6px #000}
+.burst{position:fixed;z-index:25;pointer-events:none;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffd27a 25%,#ff5a3a88 50%,transparent 70%)}
 .end h2{font:800 40px/1 Cinzel,serif;margin:0 0 8px}
-@media (max-height:740px){.board{height:76px}.sup{height:58px}.hand{height:118px}.hand .cf{font-size:9.6px}.mid{min-height:48px}}
-@media (max-height:620px){.board{height:70px}.sup{height:52px}.hand{height:100px}.hand .cf{font-size:8.2px}}
+@media (max-height:780px){#app{--hh:84px;--ck:.58;--hk:.98}.board{height:82px}.sup{height:52px}.hand{height:158px}.av{width:58px;height:64px}.av .por{width:52px;height:52px}}
+@media (max-height:660px){#app{--hh:66px;--ck:.44;--hk:.74}.board{height:72px}.sup{height:48px}.hand{height:120px}.av{width:50px;height:58px}.av .por{width:42px;height:42px}.endb,.endb:disabled::after{width:56px;height:56px}}
 </style>
 </head>
 <body>
 <div id="app">
- <header class="bar opp" id="oppBar"></header>
- <div class="sup" id="oppSup"></div>
- <div class="board" id="oppBoard"></div>
- <div class="mid"><div id="log"></div><div id="midBtn" style="display:flex;gap:6px"></div></div>
- <div class="board" id="myBoard"></div>
- <div class="sup" id="mySup"></div>
- <div class="bar me" id="myBar"></div>
+ <div class="side opp" id="sideOpp"><header class="hud" id="oppBar"></header><div class="sup" id="oppSup"></div><div class="board" id="oppBoard"></div></div>
+ <div class="mid"><div id="log"></div><div id="midBtn"></div></div>
+ <div class="side me" id="sideMe"><div class="board" id="myBoard"></div><div class="sup" id="mySup"></div><div class="hud" id="myBar"></div></div>
  <div class="hand" id="hand"></div>
 </div>
 <div id="sheetWrap" class="scrim hidden"><div class="sheet" id="sheet"></div></div>
@@ -219,8 +273,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 <div id="zoom"></div>
 <div id="show"></div>
 <div id="toast"></div>
+<div id="banner"></div>
 <script>
 /*ENGINE*/
+</script>
+<script>
+/*PORTRAITS*/
 </script>
 <script>
 {
@@ -263,7 +321,7 @@ function artSVG(id){const d=D(id),[c1,c2]=col(d);let h=7;for(const ch of id)h=(h
  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 70" preserveAspectRatio="xMidYMid slice">${g}</svg>`}
 // Illustrations : une image dans src/illustrations/<id de la carte>.webp (ou .jpg/.png) remplace le dessin généré (ajoutée par build.mjs)
 const ILLU=/*ILLU*/{};
-{const st=document.createElement('style');st.textContent=Object.keys(CARDS).map(id=>`.cf .art.a-${id}{background-image:url("${ILLU[id]||'data:image/svg+xml,'+encodeURIComponent(artSVG(id))}")}`).join('\n')+Object.keys(ILLU).map(id=>`\n.cmdz.ill-${id}{background:linear-gradient(#0009,#0009),url("${ILLU[id]}") center/cover}`).join('');document.head.append(st)}
+{const st=document.createElement('style');st.textContent=Object.keys(CARDS).map(id=>`.cf .art.a-${id}{background-image:url("${ILLU[id]||'data:image/svg+xml,'+encodeURIComponent(artSVG(id))}")}`).join('\n')+CMDS.map(id=>{const u=ILLU[id]||(PORTRAITS[id]?'data:image/svg+xml,'+encodeURIComponent(PORTRAITS[id]):'');if(!u)return'';return`\n.por.ill-${id}{background-image:url("${u}")}`+(ILLU[id]?'':`\n.cf .art.a-${id}{background-image:url("${u}");background-position:center 30%}`)}).join('');document.head.append(st)}
 // pièges : décision du joueur demandée avant l'action du bot
 let trapAns=false;trapGate=(g,o,id,ev,ctx)=>{if(o===0){const a=trapAns;trapAns=false;return a}return botTrapUse(g,o,id,ctx)};
 
@@ -278,7 +336,7 @@ $('cmdList').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cmdSe
 $('go').onclick=()=>{pickUI();$('menu').classList.add('hidden');$('pick').classList.remove('hidden')};
 $('pickBack').onclick=()=>{$('pick').classList.add('hidden');$('menu').classList.remove('hidden')};
 $('pickGo').onclick=()=>{$('pick').classList.add('hidden');start()};
-function start(){G=newGame(level,['Toi','Bot '+level],[cmdSel]);mode=null;busy=false;seen=new Set();$('menu').classList.add('hidden');closeSheet();render();if(G.turn===1)botTurn()}
+function start(){handPrev=null;lastTurn=null;G=newGame(level,['Toi','Bot '+level],[cmdSel]);mode=null;busy=false;seen=new Set();$('menu').classList.add('hidden');closeSheet();render();if(G.turn===1)botTurn()}
 
 // ===== dessin des cartes =====
 function textHTML(d,c,p){const kw=c?c.kw:(d.kw||{}),arm=c?c.arm:(kw.armure||0),ks=Object.keys(kw).filter(k=>kw[k]&&k!=='armure');
@@ -308,14 +366,18 @@ const isE=(p,i)=>p===0&&mode&&mode.targets.some(t=>t&&t.k==='e'&&t.i===i);
 const myTurn=()=>G&&G.turn===0&&!busy&&G.over==null;
 const attackers=()=>G.pl[0].board.filter(c=>atkTargets(G,0,c).length);
 const canAb=k=>myTurn()&&!!abilId(G,0,k)&&!abilWhy(G,0,k);
-function barHTML(p){const P=G.pl[p];
- const av=`<div class="av ${isT('p',p)?'tgt':''}" data-pl="${p}" id="av${p}"><span class="pic">${p?'B':'T'}</span><span class="hpv ${P.hp<=6?'low':''}">${P.hp}<small>PV</small></span></div>`;
- const C=P.cmd,cd=D(C.id),cok=p===0&&myTurn()&&(!abilWhy(G,0,'cmd')||!wakeWhy(G,0));
- const cz=`<button class="cmdz ill-${C.id} ${C.at==='zone'&&(P.used||[]).includes('cmd')?'eng':''} ${cok?'can':''}" data-cmd="${p}" style="${sty(cd)}"><b>${cd.n.split(',')[0]}</b><small>${C.at==='field'?'Sur le terrain':(P.used||[]).includes('cmd')?'Engagé':!wakeWhy(G,p)||(G.turn!==p&&WAKE[C.id](G,p))?'Prêt à s\'éveiller':'Commandant'}</small></button>`;
+function hudHTML(p){const P=G.pl[p],C=P.cmd,cd=D(C.id),used=(P.used||[]).includes('cmd');
+ const cok=p===0&&myTurn()&&(!abilWhy(G,0,'cmd')||!wakeWhy(G,0)),wk=C.at==='zone'&&!C.tired&&(!wakeWhy(G,p)||(G.turn!==p&&WAKE[C.id](G,p)));
+ const tag=C.at==='field'?'Au combat':C.tired?'Repos · '+C.tired:used?'Engagé':wk?'Éveil prêt':'';
+ const av=`<div class="av ${isT('p',p)?'tgt':''} ${G.turn===p?'act':''}" data-pl="${p}" id="av${p}"><div class="por ill-${C.id}"></div><span class="hpg ${P.hp<=6?'low':''}">${P.hp}</span></div>`;
+ const cz=`<button class="cmdc ${C.at==='field'?'out':''} ${C.tired?'rest':''} ${C.at==='zone'&&used?'eng':''} ${cok?'can':wk?'wk':''}" data-cmd="${p}" aria-label="Commandant ${cd.n}"><div class="cs">${cardHTML(cd)}</div>${tag?`<span class="tag">${tag}</span>`:''}</button>`;
  const fz=p===0?`<button class="fuse ${P.fusion.some(f=>fuseMats(G,0,f))?'ready':''}" id="fuseBtn">Fusion · ${P.fusion.length}</button>`:'';
  const vp=C.id==='zephine'||P.vap?`<button class="vapz" data-vap="${p}" title="Vapeur"><svg viewBox="0 0 24 24"><path d="M7 18c-2.2 0-4-1.6-4-3.6 0-1.8 1.4-3.3 3.2-3.6C6.8 8 9.1 6 12 6c2.6 0 4.8 1.7 5.4 4.1 2 .2 3.6 1.9 3.6 3.9 0 2.2-1.8 4-4 4z" fill="#e8f1ff"/></svg><b>${P.vap||0}</b></button>`:'';
  const ch=C.id==='sylfe'||P.chg?`<button class="vapz chg" data-chg="${p}" title="Charge"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#fff6b0"/></svg><b>${P.chg||0}</b></button>`:'';
- return av+cz+vp+ch+fz+`<div class="meta"><span>${p?`Main ${P.hand.length} · `:''}Deck ${P.deck.length}</span><span>Cimetière ${P.grave.length}</span></div>`}
+ const n=P.hand.length,oh=p===1?`<div class="oh">${P.hand.slice(0,10).map((_,i)=>{const r=(i-(Math.min(n,10)-1)/2)*7;return`<div class="cb" style="transform:translateX(-50%) rotate(${r}deg)"></div>`}).join('')}<b>${n}</b></div>`:'';
+ const top=P.grave[P.grave.length-1];
+ const piles=`<div class="piles"><div class="pl" data-gv="${p}" title="Cimetière">${top?`<div class="gvc" style="${sty(D(top))};background:linear-gradient(160deg,color-mix(in srgb,var(--c1) 60%,#0b0a0e),#0b0a0e)"><svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 0-7 7v4l2 2v4h3v-2h4v2h3v-4l2-2v-4a7 7 0 0 0-7-7zm-3 8a1.5 1.5 0 1 1 0 .01zm6 0a1.5 1.5 0 1 1 0 .01z" fill="#fff"/></svg></div>`:`<div class="gvc"><svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 0-7 7v4l2 2v4h3v-2h4v2h3v-4l2-2v-4a7 7 0 0 0-7-7z" fill="#fff"/></svg></div>`}<b>${P.grave.length}</b></div><div class="pl" id="deck${p}" title="Deck"><div class="cb"></div><b>${P.deck.length}</b></div></div>`;
+ return av+cz+`<div class="res">${vp}${ch}${fz}</div><div class="sp"></div>`+oh+piles}
 function crHTML(p,c){const ready=p===0&&myTurn()&&atkTargets(G,0,c).length,fro=c.frozen||(c.noAtk&&p===G.turn);
  const cls=[ready?'ready':(p===0&&canAb('c'+c.u)?'can':''),c.sick&&p===G.turn?'sick':'',fro?'frozen':(c.done?'tapped':''),isT('c',c.u)?'tgt':'',seen.has(c.u)?'':'new'].join(' ');
  return '<div class="bs">'+cardHTML(D(c.id),{c,p,cls,attrs:`data-u="${c.u}"`})+'</div>'}
@@ -324,22 +386,33 @@ function boardHTML(p){const P=G.pl[p];let h=P.board.map(c=>crHTML(p,c)).join('')
 function supHTML(p){const P=G.pl[p];let h=`<div class="zone en ${P.ink.length?'full':''}" id="en${p}" data-z="${p}"><span class="lb">Énergie</span>${P.ink.length?`<div class="pile">${P.ink.slice(-4).map((_,i)=>`<div class="cb" style="transform:translate(${i*2}px,${-i*2}px)"></div>`).join('')}</div><div class="enc">${P.en}/${maxEn(P)}<small>dispo</small></div>`:'<span class="vide">vide</span>'}</div>`;
  for(let i=0;i<2;i++){const id=P.ench[i];h+=id?`<div class="zone ec full ${isE(p,i)?'tgt':''} ${p===0&&canAb('e'+i)?'can':''}" data-s="${p}:e:${i}"><span class="lb">Enchant.</span><div class="mini" style="${sty(D(id))}">${D(id).n}</div></div>`:`<div class="zone ec"><span class="lb">Enchant.</span><span class="vide">vide</span></div>`}
  h+=P.trap?`<div class="zone tr full" data-s="${p}:t"><span class="lb">Piège</span><div class="cb trap"></div></div>`:`<div class="zone tr"><span class="lb">Piège</span><span class="vide">vide</span></div>`;return h}
+let handPrev=null,lastTurn=null;
 function handHTML(){const P=G.pl[0];if(!P.hand.length)return'<span class="empty">Ta main est vide.</span>';
- return P.hand.map((id,i)=>{const ok=myTurn()&&playable(G,0,i).length;return cardHTML(D(id),{attrs:`data-h="${i}" role="button"`,cls:(myTurn()?(ok?'ok':'off'):'')+(mode&&mode.i===i?' sel':'')})}).join('')}
+ const old=handPrev||[];const fresh=P.hand.length>old.length&&P.hand.slice(0,old.length).every((x,i)=>x===old[i])?old.length:P.hand.length;
+ return P.hand.map((id,i)=>{const ok=myTurn()&&playable(G,0,i).length;return cardHTML(D(id),{attrs:`data-h="${i}" role="button"`,cls:(myTurn()?(ok?'ok':'off'):'')+(mode&&mode.i===i?' sel':'')+(i>=fresh&&handPrev?' dr':'')})}).join('')}
+// éventail : position, rotation et chevauchement selon le nombre de cartes
+function fanHand(){const h=$('hand'),cs=[...h.querySelectorAll('.cf')],n=cs.length;if(!n)return;
+ const W=h.clientWidth,k=parseFloat(getComputedStyle(cs[0]).getPropertyValue('--hk'))||1,cw=93.6*k,step=Math.min(4,20/n),tilt=Math.sin(step*(n-1)/2*Math.PI/180)*130*k,gap=n>1?Math.min(cw*.82,(W-12-cw-2*tilt)/(n-1)):0,x0=(W-(cw+gap*(n-1)))/2;
+ cs.forEach((c,i)=>{const m=i-(n-1)/2;c.style.setProperty('--x',(x0+gap*i-(93.6-cw)/2).toFixed(1)+'px');c.style.setProperty('--r',(m*step).toFixed(2)+'deg');c.style.setProperty('--y',(m*m*step*.25).toFixed(1)+'px');c.style.setProperty('--z',i+1);c.style.animationDelay=c.classList.contains('dr')?(i*70)+'ms':''})}
+function banner(t,col){if(RM)return;const b=$('banner');b.innerHTML=`<span>${t}</span>`;b.style.setProperty('--bc',col);
+ b.animate([{opacity:0,transform:'translateX(-40%) scaleY(.4)'},{opacity:1,transform:'none',offset:.2},{opacity:1,transform:'none',offset:.75},{opacity:0,transform:'translateX(30%)'}],{duration:1300,easing:'ease-out'})}
 function hint(){if(G.over!=null)return'Partie terminée';if(mode)return mode.msg;if(G.turn!==0)return'Tour du bot…';if(busy)return'…';
  if(canInk(G,0))return'① Touche une carte de ta main et pose-la en énergie.';
  if(G.pl[0].hand.some((_,i)=>playable(G,0,i).length))return'② Joue tes cartes bleues, puis attaque avec tes créatures dorées.';
  if(abilSources(G,0).some(x=>canAb(x.k)))return'Tu peux activer les cartes entourées de violet, puis attaquer.';
  if(attackers().length)return'③ Attaque : touche une créature dorée ou « Tout attaquer ».';return'Plus rien à faire : termine ton tour.'}
 function fitBoard(){for(const b of document.querySelectorAll('.board')){const w=b.clientWidth-16,h=b.clientHeight-8;if(w>0)b.style.setProperty('--k',Math.min((w-6*4)/7/93.6,h/130).toFixed(3))}}
-addEventListener('resize',fitBoard);
+addEventListener('resize',()=>{fitBoard();fanHand()});
 function render(){if(!G)return;fitBoard();
- $('oppBar').innerHTML=barHTML(1);$('myBar').innerHTML=barHTML(0);$('oppSup').innerHTML=supHTML(1);$('mySup').innerHTML=supHTML(0);
- $('oppBoard').innerHTML=boardHTML(1);$('myBoard').innerHTML=boardHTML(0);$('hand').innerHTML=handHTML();
+ const app=$('app');app.style.setProperty('--oc',EL[D(G.pl[1].cmd.id).el][1]);app.style.setProperty('--mc',EL[D(G.pl[0].cmd.id).el][1]);
+ $('sideOpp').classList.toggle('turn',G.turn===1&&G.over==null);$('sideMe').classList.toggle('turn',G.turn===0&&G.over==null);
+ if(G.turn!==lastTurn&&G.over==null){if(lastTurn!==null||G.turn===0)banner(G.turn===0?'Ton tour':'Tour adverse',G.turn===0?'#c0702b':'#5a3f86');lastTurn=G.turn}
+ $('oppBar').innerHTML=hudHTML(1);$('myBar').innerHTML=hudHTML(0);$('oppSup').innerHTML=supHTML(1);$('mySup').innerHTML=supHTML(0);
+ $('oppBoard').innerHTML=boardHTML(1);$('myBoard').innerHTML=boardHTML(0);$('hand').innerHTML=handHTML();handPrev=G.pl[0].hand.slice();fanHand();
  for(const P of G.pl){for(const c of P.board)seen.add(c.u);for(const a of P.arts)seen.add('a'+a.u)}
  $('log').innerHTML=`<div class="hint">${hint()}</div>${mode?'':`<div class="last">${G.log[G.log.length-1]||''}</div>`}`;
  $('midBtn').innerHTML=mode?'<button class="btn ghost sm" id="cancelBtn">Annuler</button>':
-  (myTurn()&&attackers().length?'<button class="btn red sm" id="allBtn">Tout attaquer</button>':'')+`<button class="btn sm" id="endBtn" ${myTurn()?'':'disabled'}>${G.turn===0?'Fin du tour':'Bot…'}</button>`;
+  (myTurn()&&attackers().length?'<button class="btn red sm allb" id="allBtn">Tout<br>attaquer</button>':'')+`<button class="endb ${myTurn()&&hint().startsWith('Plus rien')?'go':''}" id="endBtn" ${myTurn()?'':'disabled'}>${G.turn===0?'Fin du<br>tour':'Bot'}</button>`;
  if(G.over!=null)setTimeout(endScreen,900)}
 
 // ===== effets visuels =====
@@ -350,9 +423,12 @@ function floatNum(r,n){if(!r)return;const d=document.createElement('div');d.clas
 function ghost(r){const d=document.createElement('div');d.className='fly';Object.assign(d.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',borderRadius:'10px',background:'radial-gradient(circle,#ffd27a,#ff5a3a 45%,transparent 70%)'});
  document.body.append(d);d.animate([{opacity:1,transform:'scale(.6)'},{opacity:0,transform:'scale(1.5)'}],{duration:600}).onfinish=()=>d.remove()}
 function snap(){const m=new Map();for(let p=0;p<2;p++){m.set('p'+p,G.pl[p].hp);for(const c of G.pl[p].board)m.set(c.u,{hp:c.hp,r:R(`[data-u="${c.u}"]`)})}return m}
+function burst(r){if(!r||RM)return;const d=document.createElement('div'),z=Math.max(r.width,r.height)*1.3;d.className='burst';Object.assign(d.style,{left:r.left+r.width/2-z/2+'px',top:r.top+r.height/2-z/2+'px',width:z+'px',height:z+'px'});document.body.append(d);
+ d.animate([{opacity:.95,transform:'scale(.3)'},{opacity:0,transform:'scale(1.4)'}],{duration:450,easing:'ease-out'}).onfinish=()=>d.remove()}
+function shake(){if(RM)return;$('app').animate([{transform:'none'},{transform:'translate(-5px,2px)'},{transform:'translate(5px,-2px)'},{transform:'translate(-3px,1px)'},{transform:'none'}],{duration:320})}
 async function fx(fn,ms=420){const b=snap();fn();render();
- for(const[k,v]of b){if(typeof k==='string'){const n=G.pl[+k[1]].hp;if(n!==v)floatNum(R('#av'+k[1]),n-v);continue}
-  const c=findC(G,k)[1];if(!c){if(v.r)ghost(v.r)}else if(c.hp!==v.hp)floatNum(R(`[data-u="${k}"]`),c.hp-v.hp)}
+ for(const[k,v]of b){if(typeof k==='string'){const n=G.pl[+k[1]].hp;if(n!==v){floatNum(R('#av'+k[1]),n-v);if(n<v){burst(R('#av'+k[1]));shake()}}continue}
+  const c=findC(G,k)[1];if(!c){if(v.r)ghost(v.r)}else if(c.hp!==v.hp){floatNum(R(`[data-u="${k}"]`),c.hp-v.hp);if(c.hp<v.hp)burst(R(`[data-u="${k}"]`))}}
  await wait(ms)}
 async function lunge(from,to){const a=document.querySelector(from),r1=R(from),r2=R(to);if(!a||!r2||RM)return;
  const dx=(r2.left+r2.width/2-(r1.left+r1.width/2))*.75,dy=(r2.top+r2.height/2-(r1.top+r1.height/2))*.75;a.style.position='relative';a.style.zIndex=8;
@@ -383,6 +459,7 @@ function zoomHTML(el){if(el.dataset.u){const[p,c]=findC(G,+el.dataset.u);return 
  if(el.dataset.art){const[p,i]=el.dataset.art.split(':').map(Number);return cardHTML(D(G.pl[p].arts[i].id),{big:true})}
  if(el.dataset.s){const q=el.dataset.s.split(':'),P=G.pl[+q[0]];if(q[1]==='t')return +q[0]===0?cardHTML(D(P.trap),{big:true})+'<div class="cap">Ton piège, face cachée. Tu choisis de l\'activer quand sa condition est remplie pendant le tour adverse.</div>':'<div class="cb" style="font-size:min(30px,8vw)"></div><div class="cap">Piège adverse face cachée.</div>';return cardHTML(D(P.ench[+q[2]]),{big:true})}
  if(el.dataset.z!=null){const P=G.pl[+el.dataset.z];return`<div class="cb" style="font-size:min(30px,8vw)"></div><div class="cap">${P.ink.length} carte${pl(P.ink.length)} en énergie, face cachée.</div>`}return''}
+$('hand').addEventListener('pointerdown',e=>{const c=e.target.closest('.cf');if(c){c.classList.add('press');const off=()=>{c.classList.remove('press');removeEventListener('pointerup',off);removeEventListener('pointercancel',off)};addEventListener('pointerup',off);addEventListener('pointercancel',off)}});
 $('app').addEventListener('pointerdown',e=>{const el=e.target.closest('[data-u],[data-h],[data-s],[data-art],[data-z]');if(!el||!G)return;
  const st={x:e.clientX,y:e.clientY,on:false};st.t=setTimeout(()=>{const h=zoomHTML(el);if(!h)return;$('zoom').innerHTML=h;$('zoom').classList.add('on');st.on=true;if(navigator.vibrate)try{navigator.vibrate(12)}catch(_){}},380);lp=st});
 addEventListener('pointermove',e=>{if(lp&&!lp.on&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10){clearTimeout(lp.t);lp=null}});
@@ -430,7 +507,7 @@ async function doAttack(p,u,t){const o=1-p;let alive=false;if(p===1){const c=fin
  await lunge(`[data-u="${u}"]`,blk!=null?`[data-u="${blk}"]`:t.k==='p'?'#av'+o:`[data-u="${t.u}"]`);
  await fx(()=>resolveAttack(G,p,u,t,blk),380)}
 
-$('app').onclick=async e=>{if(swallow){swallow=false;return}if(!G)return;const el=e.target.closest('[data-u],[data-h],[data-pl],[data-s],[data-art],[data-z],#endBtn,#allBtn,#fuseBtn,#cancelBtn,#log,[data-cmd],[data-vap],[data-chg]');if(!el)return;
+$('app').onclick=async e=>{if(swallow){swallow=false;return}if(!G)return;const el=e.target.closest('[data-u],[data-h],[data-pl],[data-s],[data-art],[data-z],#endBtn,#allBtn,#fuseBtn,#cancelBtn,#log,[data-cmd],[data-vap],[data-chg],[data-gv]');if(!el)return;
  if(mode){let t=null;if(el.dataset.u&&isT('c',+el.dataset.u))t={k:'c',u:+el.dataset.u};else if(el.dataset.pl&&isT('p',+el.dataset.pl))t={k:'p',p:+el.dataset.pl};
   else if(el.dataset.s){const q=el.dataset.s.split(':');if(q[0]==='0'&&q[1]==='e'&&isE(0,+q[2]))t={k:'e',i:+q[2]}}
   const m=mode;if(!t&&el.id!=='cancelBtn')return;mode=null;if(t)await fx(()=>play(G,0,m.i,t));else render();return}
@@ -440,6 +517,7 @@ $('app').onclick=async e=>{if(swallow){swallow=false;return}if(!G)return;const e
   if(p===1){openSheet(bigC(D(C.id))+`<div class="why" style="color:#d8c8f0">Commandant du bot, dans sa zone.</div>`+btns());return}
   const wo=G.turn===0&&!busy?abilWhy(G,0,'cmd'):'Seulement pendant ton tour.',ww=G.turn===0&&!busy?wakeWhy(G,0):'Seulement pendant ton tour.';
   openSheet(bigC(D(C.id))+`${wo?`<div class="why">Ordre : ${wo}</div>`:''}${ww?`<div class="why">Éveil : ${ww}</div>`:''}<div class="row"><button class="btn ghost" data-a="close">Fermer</button><button class="btn" style="background:#b78cf0;box-shadow:0 3px 0 #6a4f93" data-a="abil" data-k="cmd" ${wo?'disabled':''}>Ordre</button><button class="btn" data-a="wake" ${ww?'disabled':''}>Éveiller</button></div>`);return}
+ if(el.dataset.gv!=null){const p=+el.dataset.gv,P=G.pl[p];openSheet(`<h3>Cimetière ${p?'du bot':''} (${P.grave.length})</h3><div style="font-size:14px;color:#ddd3ea">${P.grave.length?P.grave.slice().reverse().map(x=>`<div style="padding:4px 0;border-bottom:1px solid #ffffff10">${D(x).n}</div>`).join(''):'Vide pour l\'instant.'}</div>${btns()}`);return}
  if(el.id==='endBtn'){if(myTurn()){endTurn(G);render();botTurn()}return}
  if(el.id==='allBtn'){const A=attackers(),tot=A.reduce((s,c)=>s+atkOf(G,0,c),0);openSheet(`<h3>Tout attaquer ?</h3><div style="color:#d5cbe3;font-size:14px">Tes ${A.length} créature${pl(A.length)} prête${pl(A.length)} (${A.map(c=>D(c.id).n).join(', ')}) attaquent le bot, jusqu'à ${tot} dégât${pl(tot)}. Si un Gardien le protège, elles l'attaquent d'abord. Le bot peut bloquer.</div><div class="why" style="color:#d5cbe3">Attention : tes attaquantes seront engagées. Elles ne pourront pas bloquer au tour du bot (mais le bot ne pourra pas les attaquer non plus).</div><div class="row"><button class="btn ghost" data-a="close">Annuler</button><button class="btn red" data-a="all">Attaquer</button></div>`);return}
  if(el.id==='log'){openSheet(`<h3>Journal</h3><div style="font-size:14px;color:#ddd3ea">${G.log.slice().reverse().map(m=>`<div style="padding:4px 0;border-bottom:1px solid #ffffff10">${m}</div>`).join('')}</div>${btns()}`);return}
