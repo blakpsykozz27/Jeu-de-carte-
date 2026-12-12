@@ -28,7 +28,8 @@ if (existsSync('src/illustrations')) for (const f of readdirSync('src/illustrati
   const m = f.match(/^([a-z0-9_]+)\.(webp|jpe?g|png)$/i);
   if (m) illu[m[1]] = `data:${MIME[m[2].toLowerCase()]};base64,` + readFileSync('src/illustrations/' + f).toString('base64');
 }
-let html = ui.replace('/*ENGINE*/', () => engine).replace('/*ILLU*/{}', () => JSON.stringify(illu));
+const portraits = existsSync('src/portraits.js') ? readFileSync('src/portraits.js', 'utf8') : 'const PORTRAITS={};';
+let html = ui.replace('/*ENGINE*/', () => engine).replace('/*PORTRAITS*/', () => portraits).replace('/*ILLU*/{}', () => JSON.stringify(illu));
 console.log('Illustrations :', Object.keys(illu).join(', ') || 'aucune');
 html = html.replace('</head>', head + '</head>');
 html = html.replace(/<\/body>(?![\s\S]*<\/body>)/, register + '</body>');
