@@ -261,7 +261,9 @@ function artSVG(id){const d=D(id),[c1,c2]=col(d);let h=7;for(const ch of id)h=(h
  else if(d.t==='equip'){g+=`<path d="M${cx-2} ${cy+16} L${cx-2} ${cy-20} L${cx} ${cy-26} L${cx+2} ${cy-20} L${cx+2} ${cy+16}Z" fill="#e8eef5"/><rect x="${cx-9}" y="${cy+12}" width="18" height="3" fill="#d9b866"/><rect x="${cx-1.5}" y="${cy+15}" width="3" height="8" fill="#5a3b1a"/>`}
  else{g+=`<polygon points="${cx},${cy-22} ${cx+14},${cy-6} ${cx+9},${cy+14} ${cx-9},${cy+14} ${cx-14},${cy-6}" fill="${c2}" stroke="#fff" stroke-width="1.2"/><polygon points="${cx},${cy-22} ${cx+14},${cy-6} ${cx},${cy-2} ${cx-14},${cy-6}" fill="#fff" opacity=".35"/>`}
  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 70" preserveAspectRatio="xMidYMid slice">${g}</svg>`}
-{const st=document.createElement('style');st.textContent=Object.keys(CARDS).map(id=>`.cf .art.a-${id}{background-image:url("data:image/svg+xml,${encodeURIComponent(artSVG(id))}")}`).join('\n');document.head.append(st)}
+// Illustrations : une image dans src/illustrations/<id de la carte>.webp (ou .jpg/.png) remplace le dessin généré (ajoutée par build.mjs)
+const ILLU=/*ILLU*/{};
+{const st=document.createElement('style');st.textContent=Object.keys(CARDS).map(id=>`.cf .art.a-${id}{background-image:url("${ILLU[id]||'data:image/svg+xml,'+encodeURIComponent(artSVG(id))}")}`).join('\n')+Object.keys(ILLU).map(id=>`\n.cmdz.ill-${id}{background:linear-gradient(#0009,#0009),url("${ILLU[id]}") center/cover}`).join('');document.head.append(st)}
 // pièges : décision du joueur demandée avant l'action du bot
 let trapAns=false;trapGate=(g,o,id,ev,ctx)=>{if(o===0){const a=trapAns;trapAns=false;return a}return botTrapUse(g,o,id,ctx)};
 
@@ -309,7 +311,7 @@ const canAb=k=>myTurn()&&!!abilId(G,0,k)&&!abilWhy(G,0,k);
 function barHTML(p){const P=G.pl[p];
  const av=`<div class="av ${isT('p',p)?'tgt':''}" data-pl="${p}" id="av${p}"><span class="pic">${p?'B':'T'}</span><span class="hpv ${P.hp<=6?'low':''}">${P.hp}<small>PV</small></span></div>`;
  const C=P.cmd,cd=D(C.id),cok=p===0&&myTurn()&&(!abilWhy(G,0,'cmd')||!wakeWhy(G,0));
- const cz=`<button class="cmdz ${C.at==='zone'&&(P.used||[]).includes('cmd')?'eng':''} ${cok?'can':''}" data-cmd="${p}" style="${sty(cd)}"><b>${cd.n.split(',')[0]}</b><small>${C.at==='field'?'Sur le terrain':(P.used||[]).includes('cmd')?'Engagé':!wakeWhy(G,p)||(G.turn!==p&&WAKE[C.id](G,p))?'Prêt à s\'éveiller':'Commandant'}</small></button>`;
+ const cz=`<button class="cmdz ill-${C.id} ${C.at==='zone'&&(P.used||[]).includes('cmd')?'eng':''} ${cok?'can':''}" data-cmd="${p}" style="${sty(cd)}"><b>${cd.n.split(',')[0]}</b><small>${C.at==='field'?'Sur le terrain':(P.used||[]).includes('cmd')?'Engagé':!wakeWhy(G,p)||(G.turn!==p&&WAKE[C.id](G,p))?'Prêt à s\'éveiller':'Commandant'}</small></button>`;
  const fz=p===0?`<button class="fuse ${P.fusion.some(f=>fuseMats(G,0,f))?'ready':''}" id="fuseBtn">Fusion · ${P.fusion.length}</button>`:'';
  const vp=C.id==='zephine'||P.vap?`<button class="vapz" data-vap="${p}" title="Vapeur"><svg viewBox="0 0 24 24"><path d="M7 18c-2.2 0-4-1.6-4-3.6 0-1.8 1.4-3.3 3.2-3.6C6.8 8 9.1 6 12 6c2.6 0 4.8 1.7 5.4 4.1 2 .2 3.6 1.9 3.6 3.9 0 2.2-1.8 4-4 4z" fill="#e8f1ff"/></svg><b>${P.vap||0}</b></button>`:'';
  const ch=C.id==='sylfe'||P.chg?`<button class="vapz chg" data-chg="${p}" title="Charge"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#fff6b0"/></svg><b>${P.chg||0}</b></button>`:'';

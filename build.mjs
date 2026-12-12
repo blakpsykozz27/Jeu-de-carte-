@@ -2,7 +2,7 @@
 // ajoute ce qu'il faut pour l'installation sur téléphone (PWA),
 // et donne une nouvelle version au cache du service worker.
 // Usage : node build.mjs
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
 const ui = readFileSync('src/ui.html', 'utf8');
@@ -21,7 +21,15 @@ if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWo
 </script>
 `;
 
-let html = ui.replace('/*ENGINE*/', () => engine);
+// Illustrations : src/illustrations/<id>.webp|jpg|png → intégrées dans la page
+const MIME = { webp: 'image/webp', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png' };
+const illu = {};
+if (existsSync('src/illustrations')) for (const f of readdirSync('src/illustrations')) {
+  const m = f.match(/^([a-z0-9_]+)\.(webp|jpe?g|png)$/i);
+  if (m) illu[m[1]] = `data:${MIME[m[2].toLowerCase()]};base64,` + readFileSync('src/illustrations/' + f).toString('base64');
+}
+let html = ui.replace('/*ENGINE*/', () => engine).replace('/*ILLU*/{}', () => JSON.stringify(illu));
+console.log('Illustrations :', Object.keys(illu).join(', ') || 'aucune');
 html = html.replace('</head>', head + '</head>');
 html = html.replace(/<\/body>(?![\s\S]*<\/body>)/, register + '</body>');
 writeFileSync('docs/index.html', html);
