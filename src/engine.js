@@ -462,7 +462,10 @@ const TRAP={
 };
 let onTrap=null,trapGate=null;
 // Le propriétaire du piège décide de l'activer ou non (trapGate pour le joueur humain, botTrapUse pour un bot).
-function trapReady(g,o,ev){const id=g.pl[o].trap;return !!id&&D(id).ev===ev}
+// Un piège se pose sans payer ; son coût est payé au déclenchement, avec l'énergie qui reste au propriétaire.
+function trapMatch(g,o,ev){const id=g.pl[o].trap;return !!id&&D(id).ev===ev}
+function trapPay(g,o){const id=g.pl[o].trap;return !!id&&costOf(g,o,id)<=g.pl[o].en}
+function trapReady(g,o,ev){return trapMatch(g,o,ev)&&trapPay(g,o)}
 function botTrapUse(g,o,id,ctx){if(g.level==='facile')return Math.random()<.8;const c=ctx.c,p=ctx.p;
  if(id==='ronces')return Math.max(0,3-c.arm)>=c.hp||atkOf(g,p,c)>=3;
  if(id==='miroir')return cval(g,p,c)>=7||D(c.id).t==='fusion'||!!D(c.id).token||atkOf(g,p,c)>=g.pl[o].hp;
@@ -476,11 +479,11 @@ function botTrapUse(g,o,id,ctx){if(g.level==='facile')return Math.random()<.8;co
  if(id==='voile')return D(ctx.id).c>=2;
  if(id==='embuscade')return Math.max(0,2-c.arm)>=c.hp||atkOf(g,p,c)>=3;
  return true}
-function trap(g,o,ev,ctx){const P=g.pl[o],id=P.trap;if(!id||D(id).ev!==ev)return false;
+function trap(g,o,ev,ctx){const P=g.pl[o],id=P.trap;if(!trapReady(g,o,ev))return false;
  if(!(trapGate?trapGate(g,o,id,ev,ctx):botTrapUse(g,o,id,ctx)))return false;
- P.trap=null;P.grave.push(id);log(g,`Piège de ${P.name} : ${D(id).n} !`);if(!g.sim&&onTrap)onTrap(id,o);return TRAP[id](g,o,ctx)}
+ P.en-=costOf(g,o,id);P.trap=null;P.grave.push(id);log(g,`Piège de ${P.name} : ${D(id).n} !`);if(!g.sim&&onTrap)onTrap(id,o);return TRAP[id](g,o,ctx)}
 
-function summon(g,p,id,fus){const c=mkC(g,id);if(fus||c.kw.celerite)c.sick=false;g.pl[p].board.push(c);log(g,`${g.pl[p].name} invoque ${D(id).n}.`);
+function summon(g,p,id,fus){const c=mkC(g,id);if(fus||c.kw.celerite||D(id).cmd)c.sick=false;g.pl[p].board.push(c);log(g,`${g.pl[p].name} invoque ${D(id).n}.`);
  if(CRI[id])CRI[id](g,p,c);cleanup(g);
  if(g.turn===p&&c.hp>0&&g.pl[p].board.includes(c)){trap(g,1-p,'summon',{c,p});cleanup(g)}return c}
 
@@ -488,13 +491,13 @@ function needT(d){if(d.t==='equip'||d.t==='rituel')return'ownC';return d.tg||nul
 function targetsFor(g,p,d){if(d.t==='enchant'){const E=g.pl[p].ench;return E.length<2?[null]:E.map((_,i)=>({k:'e',i}))}const k=needT(d),o=1-p,me=g.pl[p].board.map(c=>({k:'c',u:c.u})),en=g.pl[o].board.map(c=>({k:'c',u:c.u}));
  if(!k)return[null];if(k==='ownC')return me;if(k==='enemyC')return en;if(k==='anyC')return[...en,...me];return[{k:'p',p:o},...en,...me]}
 function whyNot(g,p,i){const P=g.pl[p],d=D(P.hand[i]);
- if(g.over!=null)return'Partie terminée';if(g.turn!==p)return'Ce n\'est pas ton tour';if(costOf(g,p,P.hand[i])>P.en)return'Pas assez d\'énergie';
+ if(g.over!=null)return'Partie terminée';if(g.turn!==p&&d.t!=='ephemere')return'Ce n\'est pas ton tour';if(d.t!=='piege'&&costOf(g,p,P.hand[i])>P.en)return'Pas assez d\'énergie';
  if((d.t==='creature'||d.t==='artefact')&&slots(P)>=MAXZ)return`Plus de place sur le terrain (${MAXZ} zones)`;
  if((P.hand[i]==='decharge'||P.hand[i]==='orage')&&!(P.chg>0))return'Il te faut de la Charge';if(P.hand[i]==='distillation'&&!(P.vap>0))return'Il te faut de la Vapeur';if(P.hand[i]==='soupape'&&!(P.vap>=2))return'Il te faut 2 Vapeur';if(P.hand[i]==='brumechaude'&&!(P.vap>=3))return'Il te faut 3 Vapeur';if(P.hand[i]==='avalanche'&&!(P.chg>0))return'Il te faut de la Charge';
  if(d.t==='piege'&&P.trap)return'Ta zone Piège est occupée tant que ton piège n\'est pas activé';
  if(!targetsFor(g,p,d).length)return needT(d)==='ownC'?'Il te faut une créature':'Aucune cible possible';return''}
 function playable(g,p,i){return whyNot(g,p,i)?[]:targetsFor(g,p,D(g.pl[p].hand[i]))}
-function play(g,p,i,t){const P=g.pl[p],id=P.hand[i],d=D(id);P.en-=costOf(g,p,id);P.hand.splice(i,1);
+function play(g,p,i,t){const P=g.pl[p],id=P.hand[i],d=D(id);if(d.t!=='piege')P.en-=costOf(g,p,id);P.hand.splice(i,1);
  if(P.cmd&&P.cmd.id==='zephine'&&!P.vapT){P.tEl=P.tEl||{};for(const e of els(d))P.tEl[e]=1;if(P.tEl.eau&&P.tEl.feu){P.vapT=1;gainVap(g,p,1)}}
  if(d.t==='creature')summon(g,p,id);
  else if(d.t==='piege'){P.trap=id;log(g,`${P.name} pose un piège face cachée.`)}
@@ -601,7 +604,7 @@ function evalS(g,p,hard){if(g.over!=null)return g.over===p?1e6:-1e6;const M=g.pl
  s+=M.board.reduce((a,c)=>a+cval(g,p,c),0)-O.board.reduce((a,c)=>a+cval(g,1-p,c),0)*1.1;
  s+=M.hand.length*.7-O.hand.length*.3;
  const supV=P=>P.ench.length*3.2+P.arts.length*3.2+(P.trap?2.2:0)+P.ink.length*1.5;s+=supV(M)-supV(O);
- s+=O.board.filter(c=>c.frozen).length*1.2;s+=((M.vap||0)-(O.vap||0))*.6+((M.chg||0)-(O.chg||0))*.6;
+ s+=O.board.filter(c=>c.frozen).length*1.2;if(M.trap&&costOf(g,p,M.trap)<=M.en)s+=1.5;s+=((M.vap||0)-(O.vap||0))*.6+((M.chg||0)-(O.chg||0))*.6;
  if(hard){const guard=M.board.some(c=>c.kw.gardien);const threat=O.board.reduce((a,c)=>a+(c.frozen||(guard&&!c.kw.vol)?0:atkOf(g,1-p,c)),0);
   if(threat>=M.hp)s-=60;else s-=threat*.4;
   const mine=M.board.reduce((a,c)=>a+(c.frozen?0:atkOf(g,p,c)),0);if(mine>=O.hp&&!O.board.some(c=>c.kw.gardien))s+=25}
@@ -613,6 +616,13 @@ function actions(g,p){const P=g.pl[p],A=[],seen=new Set();
  for(const s of abilSources(g,p))if(!abilWhy(g,p,s.k))for(const t of abilTargets(g,p,s.k))A.push({t:'abil',k:s.k,tg:t});if(!wakeWhy(g,p))A.push({t:'wake'});return A}
 function act(g,p,a){if(a.t==='ink')inkCard(g,p,a.i);else if(a.t==='play')play(g,p,a.i,a.tg);else if(a.t==='atk')attack(g,p,a.u,a.tg);else if(a.t==='abil')activate(g,p,a.k,a.tg);else if(a.t==='wake')wake(g,p);else fuse(g,p,a.f)}
 function simul(g,p,a){const s=structuredClone({...g,log:[]});s.sim=true;s.pl[1-p].trap=null;act(s,p,a);return s}
+// Éphémère lancé par un bot pendant le tour adverse (quand on l'attaque, ou à la fin du tour adverse).
+function botResponse(g,p,ctx){if(g.over!=null||g.turn===p)return null;const P=g.pl[p],A=[],seen=new Set();
+ P.hand.forEach((id,i)=>{if(D(id).t!=='ephemere'||seen.has(id))return;seen.add(id);for(const t of playable(g,p,i))A.push({t:'play',i,tg:t})});
+ if(!A.length)return null;if(g.level==='facile')return Math.random()<.25?A[rnd(A.length)]:null;
+ const hard=g.level==='difficile',base=evalS(g,p,hard);let best=null,bs=-Infinity;
+ for(const a of A){let v=evalS(simul(g,p,a),p,hard);if(!hard)v+=Math.random()*2;if(v>bs){bs=v;best=a}}
+ return bs>base+(ctx==='end'?.8:1.5)?best:null}
 function choose(g,p){const P=g.pl[p],L=g.level;if(canInk(g,p)&&(maxEn(P)<7||P.hand.length>=4))return{t:'ink',i:L==='facile'?rnd(P.hand.length):pickInk(g,p)};const A=actions(g,p);if(!A.length)return null;
  if(L==='facile'){if(Math.random()<.15)return null;const pl=A.filter(a=>a.t!=='atk'),pool=pl.length&&Math.random()<.6?pl:A;return pool[rnd(pool.length)]}
  const hard=L==='difficile',base=evalS(g,p,hard);let best=null,bs=-Infinity;
