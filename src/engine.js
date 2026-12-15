@@ -96,7 +96,7 @@ const CARDS={
  chacal:{n:'Chacal des ombres',st:'Bête',t:'creature',el:'vent',e2:'tenebres',c:2,a:2,h:2,kw:{drain:1},r:'c'},
  rite:{n:'Rite de la meute',st:'Sacrifice',t:'rituel',el:'terre',e2:'tenebres',c:3,tx:'Sacrifie une de tes créatures : crée deux jetons Loup des steppes 2/2.',r:'u'},
  hurleur:{n:'Hurleur nocturne',st:'Bête',t:'creature',el:'terre',e2:'tenebres',c:3,a:2,h:1,tx:'Dernier souffle : crée un jeton Loup des steppes 2/2.',r:'u'},
- zephine:{n:'Zéphine, alchimiste du chaos',st:'Alchimiste',t:'creature',cmd:1,el:'eau',e2:'chaos',c:0,a:5,h:6,r:'m',tx:'Arrivée : retire toute ta Vapeur et inflige autant de dégâts répartis au hasard entre les créatures adverses.',ord:'Gagne 1 Vapeur.',wk:'Tu as au moins 4 Vapeur.'},
+ zephine:{n:'Zéphine, l\'alchimiste',st:'Alchimiste',t:'creature',cmd:1,el:'eau',e2:'chaos',c:0,a:5,h:6,r:'m',tx:'Arrivée : retire toute ta Vapeur et inflige autant de dégâts répartis au hasard entre les créatures adverses.',ord:'Gagne 1 Vapeur.',wk:'Tu as au moins 4 Vapeur.'},
  morvak:{n:'Morvak, seigneur de la meute',st:'Seigneur',t:'creature',cmd:1,el:'terre',e2:'tenebres',c:0,a:4,h:5,kw:{drain:1},r:'m',tx:'Arrivée : ramène sur le terrain la créature de coût 4 ou moins la plus forte de ton cimetière.',ord:'Meule 1.',wk:'Ton cimetière contient au moins 10 cartes.'},
  bouilloire:{n:'Bouilloire vivante',st:'Élémentaire',t:'creature',el:'eau',arch:'zephine',c:2,a:1,h:3,tx:'Au début de ton tour : gagne 1 Vapeur.',r:'c'},
  source:{n:'Source chaude',st:'Lieu',t:'artefact',el:'eau',arch:'zephine',c:2,tx:'Au début de ton tour : gagne 1 Vapeur. Activer (retire 2 Vapeur, une fois par tour) : pioche 1 carte.',r:'u'},
