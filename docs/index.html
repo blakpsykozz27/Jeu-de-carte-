@@ -213,7 +213,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .cmdlist{display:flex;flex-direction:column;gap:8px;text-align:left}
 .cmdo{text-align:left;display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;border:2px solid #0b0a0e;background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 70%,#100c15),color-mix(in srgb,var(--c2) 55%,#100c15));box-shadow:0 0 0 1px #ffffff20;width:100%;color:inherit}
 .cmdo.on{box-shadow:0 0 0 3px #f0c75e,0 0 14px #f0c75e88}
-.cmdo .cf{font-size:6.2px;flex:none;pointer-events:none}
+.cmdo .cf{font-size:6.2px;flex:none;cursor:zoom-in}
+#zoom.tap{pointer-events:auto;cursor:pointer}
 .cmdo b{display:block;font:800 15px Cinzel,serif;color:#fff}.cmdo i{display:block;font-style:normal;font-size:12px;color:#f3e6c8;font-weight:700;margin:1px 0 3px}.cmdo span{display:block;font-size:12.5px;color:#eee6f5;line-height:1.3}
 .menu .btn{width:100%;font-size:18px;min-height:54px}
 .menu details{margin-top:18px;text-align:left;font-size:14px;color:#ddd3ea;background:#0004;border-radius:12px;padding:10px 14px}
@@ -1072,8 +1073,10 @@ function segUI(){for(const b of $('seg').children)b.classList.toggle('on',b.data
 segUI();
 $('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;level=b.dataset.l;try{localStorage.setItem('ee-level',level)}catch(e){}segUI()};
 const ARCHTX={pyra:['Coulée de lave','Feu + Terre · Acier','Des Dragons volants qui se renforcent entre eux.'],vaelis:['Brumes','Eau + Vent · Glace','Gèle, renvoie en main et pioche.'],borak:['Marécage','Terre + Eau · Lumière','Fait défausser l\'adversaire et l\'affaiblit avec des marqueurs −1/−1.'],sylfe:['Tempête de cendres','Vent + Feu · Électrique','Attaque vite et transforme la Charge en dégâts.'],zephine:['Vapeur','Eau + Feu · Chaos','Accumule la Vapeur avec des machines, puis la convertit en +1/+1, pioche ou dégâts.'],morvak:['Meute','Terre + Vent · Ténèbres','Remplit le cimetière, fait revenir ses créatures et crée des loups.'],ilyra:['Arcanes','Vent · Chaos','Enchaîne éphémères, rituels et pièges.']};
-function pickUI(){$('pickLvl').textContent='Niveau '+level+' · un deck de 60 cartes par commandant';$('cmdList').innerHTML=CMDS.map(c=>{const d=D(c),a=ARCHTX[c];return`<button class="cmdo ${c===cmdSel?'on':''}" data-c="${c}" style="${sty(d)}">${cardHTML(d)}<div><b>${d.n}</b><i>${a[0]} · ${a[1]}</i><span>${a[2]}</span></div></button>`}).join('')}
-$('cmdList').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cmdSel=b.dataset.c;try{localStorage.setItem('ee-cmd',cmdSel)}catch(e){}pickUI()};
+function pickUI(){$('pickLvl').textContent='Niveau '+level+' · un deck de 60 cartes par commandant · touche une carte pour lire son effet';$('cmdList').innerHTML=CMDS.map(c=>{const d=D(c),a=ARCHTX[c];return`<button class="cmdo ${c===cmdSel?'on':''}" data-c="${c}" style="${sty(d)}">${cardHTML(d)}<div><b>${d.n}</b><i>${a[0]} · ${a[1]}</i><span>${a[2]}</span></div></button>`}).join('')}
+$('cmdList').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const card=e.target.closest('.cf');cmdSel=b.dataset.c;try{localStorage.setItem('ee-cmd',cmdSel)}catch(e){}pickUI();
+ if(card){const z=$('zoom'),a=ARCHTX[cmdSel];z.innerHTML=cardHTML(D(cmdSel),{big:true})+`<div class="cap"><b>${a[0]}</b> · ${a[1]}<br>${a[2]}<br><span style="opacity:.7">Touche pour fermer</span></div>`;z.classList.add('on','tap')}};
+$('zoom').addEventListener('click',()=>{const z=$('zoom');if(z.classList.contains('tap'))z.classList.remove('on','tap')});
 $('go').onclick=()=>{pickUI();$('menu').classList.add('hidden');$('pick').classList.remove('hidden')};
 $('pickBack').onclick=()=>{$('pick').classList.add('hidden');$('menu').classList.remove('hidden')};
 $('pickGo').onclick=()=>{$('pick').classList.add('hidden');start()};
